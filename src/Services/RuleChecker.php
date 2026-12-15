@@ -47,11 +47,10 @@ class RuleChecker
 
     private function ruleMatchesTransaction(SubCategoryTransactionRule $rule, Transaction $transaction): bool
     {
-        // label is not within rule "contains" property (case-insensitive check)
-        // mb_strtolower so accented letters are lowercased too (strtolower only handles A-Z)
-        $lowerCaseTransactionLabel = mb_strtolower($transaction->getLabel());
-        $lowerCaseRuleContains = mb_strtolower($rule->getContains());
-        if (false === strpos($lowerCaseTransactionLabel, $lowerCaseRuleContains)) {
+        // label is not within rule "contains" property (ignoring case, accents and spacing)
+        $normalizedTransactionLabel = self::normalize($transaction->getLabel());
+        $normalizedRuleContains = self::normalize($rule->getContains());
+        if (false === strpos($normalizedTransactionLabel, $normalizedRuleContains)) {
             return false;
         }
 
@@ -79,6 +78,25 @@ class RuleChecker
         }
 
         return true;
+    }
+
+    /**
+     * Lowercase (accented letters included), strip accents, and collapse any run
+     * of whitespace (non-breaking spaces included) into a single space.
+     * "PRÉLÈVEMENT\u{00A0} EDF" becomes "prelevement edf".
+     */
+    private static function normalize(string $text): string
+    {
+        $text = mb_strtolower($text);
+        $decomposed = \Normalizer::normalize($text, \Normalizer::FORM_D);
+
+        if (false !== $decomposed) {
+            // FORM_D splits "é" into "e" + a combining accent (category Mn), removed here
+            $text = preg_replace('/\p{Mn}+/u', '', $decomposed) ?? $text;
+        }
+
+        // preg_replace returns null on invalid UTF-8: keep the text as is then
+        return trim(preg_replace('/[\s\p{Zs}]+/u', ' ', $text) ?? $text);
     }
 
     /**

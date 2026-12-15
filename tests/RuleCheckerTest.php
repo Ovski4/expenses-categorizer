@@ -9,6 +9,7 @@ use App\Entity\Transaction;
 use App\Entity\TransactionType;
 use App\Repository\SubCategoryTransactionRuleRepository;
 use App\Services\RuleChecker;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class RuleCheckerTest extends TestCase
@@ -209,5 +210,51 @@ class RuleCheckerTest extends TestCase
         $transaction = $this->createTransaction('cb café du port', -4);
 
         $this->assertEquals($ruleChecker->getMatchingSubCategory($transaction), $this->createSubCategory());
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function labelsMatchingDespiteAccentsOrSpacingProvider(): array
+    {
+        return [
+            'label without accents, rule with accents' => ['prélèvement edf', 'PRELEVEMENT EDF 12/03'],
+            'label with accents, rule without accents' => ['cafe du port', 'CB CAFÉ DU PORT'],
+            'double space in label' => ['cb carrefour', 'CB  CARREFOUR'],
+            'non-breaking space in label' => ['cb carrefour', "CB\u{00A0}CARREFOUR"],
+            'tab in label' => ['cb carrefour', "CB\tCARREFOUR"],
+            'double space in rule' => ['cb  carrefour', 'CB CARREFOUR'],
+        ];
+    }
+
+    #[DataProvider('labelsMatchingDespiteAccentsOrSpacingProvider')]
+    public function testRuleMatchesDespiteAccentsOrSpacing(string $contains, string $label): void
+    {
+        $rule = new SubCategoryTransactionRule();
+        $rule
+            ->setContains($contains)
+            ->setSubCategory($this->createSubCategory())
+        ;
+
+        $this->mockSubCategoryTransactionRuleRepository([$rule]);
+        $ruleChecker = new RuleChecker($this->ruleRepository);
+        $transaction = $this->createTransaction($label, -10);
+
+        $this->assertEquals($ruleChecker->getMatchingSubCategory($transaction), $this->createSubCategory());
+    }
+
+    public function testRuleDoesNotMatchWhenWordsAreGlued(): void
+    {
+        $rule = new SubCategoryTransactionRule();
+        $rule
+            ->setContains('cb carrefour')
+            ->setSubCategory($this->createSubCategory())
+        ;
+
+        $this->mockSubCategoryTransactionRuleRepository([$rule]);
+        $ruleChecker = new RuleChecker($this->ruleRepository);
+        $transaction = $this->createTransaction('CBCARREFOUR', -10);
+
+        $this->assertNull($ruleChecker->getMatchingSubCategory($transaction));
     }
 }
