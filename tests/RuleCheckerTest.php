@@ -180,4 +180,34 @@ class RuleCheckerTest extends TestCase
 
         $this->assertEquals($ruleChecker->getMatchingSubCategory($transaction), $rule2->getSubCategory());
     }
+
+    public function testAccentedLabelMatchesRuleWithAnotherCase(): void
+    {
+        $rule = new SubCategoryTransactionRule();
+        $rule
+            ->setContains('prélèvement edf')
+            ->setSubCategory($this->createSubCategory())
+        ;
+
+        $this->mockSubCategoryTransactionRuleRepository([$rule]);
+        $ruleChecker = new RuleChecker($this->ruleRepository);
+        $transaction = $this->createTransaction('PRÉLÈVEMENT EDF 12/03', -50);
+
+        $this->assertEquals($ruleChecker->getMatchingSubCategory($transaction), $this->createSubCategory());
+    }
+
+    public function testAccentedRuleMatchesLabelWithAnotherCase(): void
+    {
+        $rule = new SubCategoryTransactionRule();
+        $rule
+            ->setContains('CAFÉ DU PORT')
+            ->setSubCategory($this->createSubCategory())
+        ;
+
+        $this->mockSubCategoryTransactionRuleRepository([$rule]);
+        $ruleChecker = new RuleChecker($this->ruleRepository);
+        $transaction = $this->createTransaction('cb café du port', -4);
+
+        $this->assertEquals($ruleChecker->getMatchingSubCategory($transaction), $this->createSubCategory());
+    }
 }

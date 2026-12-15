@@ -48,8 +48,9 @@ class RuleChecker
     private function ruleMatchesTransaction(SubCategoryTransactionRule $rule, Transaction $transaction): bool
     {
         // label is not within rule "contains" property (case-insensitive check)
-        $lowerCaseTransactionLabel = strtolower($transaction->getLabel());
-        $lowerCaseRuleContains = strtolower($rule->getContains());
+        // mb_strtolower so accented letters are lowercased too (strtolower only handles A-Z)
+        $lowerCaseTransactionLabel = mb_strtolower($transaction->getLabel());
+        $lowerCaseRuleContains = mb_strtolower($rule->getContains());
         if (false === strpos($lowerCaseTransactionLabel, $lowerCaseRuleContains)) {
             return false;
         }
