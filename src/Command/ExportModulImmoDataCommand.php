@@ -2,22 +2,21 @@
 
 namespace App\Command;
 
+use App\Services\ElasticsearchClientFactory;
 use Elasticsearch\Client;
-use Elasticsearch\ClientBuilder;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 #[AsCommand(name: 'app:export-modulimmo')]
 class ExportModulImmoDataCommand extends Command
 {
     private Client $client;
 
-    public function __construct(ParameterBagInterface $params)
+    public function __construct(ElasticsearchClientFactory $clientFactory)
     {
-        $this->client = ClientBuilder::create()->setHosts([$params->get('app.elasticsearch_host')])->build();
+        $this->client = $clientFactory->create();
 
         parent::__construct();
     }

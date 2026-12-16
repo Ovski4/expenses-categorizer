@@ -3,25 +3,25 @@
 namespace App\Services\DoctrineListeners;
 
 use App\Entity\Transaction;
+use App\Services\ElasticsearchClientFactory;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
-use Elasticsearch\ClientBuilder;
 use Elasticsearch\Common\Exceptions\Missing404Exception;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class ElasticsearchTransactionRemover
 {
-    private string $elasticsearchHost;
     private string $elasticsearchIndex;
+    private ElasticsearchClientFactory $clientFactory;
 
-    public function __construct(ParameterBagInterface $params)
+    public function __construct(ParameterBagInterface $params, ElasticsearchClientFactory $clientFactory)
     {
-        $this->elasticsearchHost = $params->get('app.elasticsearch_host');
+        $this->clientFactory = $clientFactory;
         $this->elasticsearchIndex = $params->get('app.elasticsearch_index');
     }
 
     public function remove(Transaction $transaction, PreRemoveEventArgs $event): void
     {
-        $client = ClientBuilder::create()->setHosts([$this->elasticsearchHost])->build();
+        $client = $this->clientFactory->create();
 
         $params = [
             'index' => $this->elasticsearchIndex,

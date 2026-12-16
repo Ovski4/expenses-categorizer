@@ -7,16 +7,15 @@ use App\Event\TransactionExportedEvent;
 use App\Event\TransactionsExportedEvent;
 use App\Event\TransactionsExportingEvent;
 use App\Services\ConnectionKeeper;
+use App\Services\ElasticsearchClientFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Elasticsearch\Client;
-use Elasticsearch\ClientBuilder;
 use React\EventLoop\LoopInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 class ElasticsearchExporter
 {
-    private string $elasticsearchHost;
     private string $elasticsearchIndex;
     private EntityManagerInterface $entityManager;
 
@@ -26,18 +25,20 @@ class ElasticsearchExporter
     private $client;
     private EventDispatcherInterface $dispatcher;
     private ConnectionKeeper $connectionKeeper;
+    private ElasticsearchClientFactory $clientFactory;
 
     public function __construct(
         EventDispatcherInterface $dispatcher,
         EntityManagerInterface $entityManager,
         ParameterBagInterface $params,
         ConnectionKeeper $connectionKeeper,
+        ElasticsearchClientFactory $clientFactory,
     ) {
-        $this->elasticsearchHost = $params->get('app.elasticsearch_host');
         $this->elasticsearchIndex = $params->get('app.elasticsearch_index');
         $this->entityManager = $entityManager;
         $this->dispatcher = $dispatcher;
         $this->connectionKeeper = $connectionKeeper;
+        $this->clientFactory = $clientFactory;
     }
 
     public function exportOne(Transaction $transaction): void
@@ -65,7 +66,7 @@ class ElasticsearchExporter
 
     public function exportAllSync(): void
     {
-        $this->client = ClientBuilder::create()->setHosts([$this->elasticsearchHost])->build();
+        $this->client = $this->clientFactory->create();
         $this->createIndexIfNotExists();
 
         $transactions = $this->entityManager
@@ -117,7 +118,7 @@ class ElasticsearchExporter
      */
     public function exportAllAsync(LoopInterface $loop, array $listeners): void
     {
-        $this->client = ClientBuilder::create()->setHosts([$this->elasticsearchHost])->build();
+        $this->client = $this->clientFactory->create();
         $this->createIndexIfNotExists();
 
         $this->connectionKeeper->keepAlive();
