@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% set route = app.request.attributes.get('_route') %}
+{% set spending_tabs = {'graph_month': 'Month', 'graph_year': 'Year', 'graph_categories': 'Top categories'} %}
+{% set is_assets = route == 'graph_assets' %}
+
+{% block title %}{% trans %}Graphs{% endtrans %}{% endblock %}
+
+{% block navbar %}
+    {% include 'navbar.html.twig' with {'current': 'graph'} %}
+{% endblock %}
+
+{% block body %}
+    <div class="page-header graph-header">
+        <h1>{% trans %}Graphs{% endtrans %}</h1>
+        <div class="page-actions">
+            {% block period %}{% endblock %}
+            {% if selection.available is not empty %}
+                {{ include('graph/_account_picker.html.twig') }}
+            {% endif %}
+        </div>
+        <ul class="nav nav-tabs">
+            {% for tab, label in spending_tabs %}
+                <li class="nav-item">
+                    <a class="nav-link{{ tab == route ? ' active' }}" href="{{ path(tab, is_assets ? {} : selection.parameters) }}">{{ label|trans }}</a>
+                </li>
+            {% endfor %}
+            <li class="nav-item">
+                <a class="nav-link{{ is_assets ? ' active' }}" href="{{ path('graph_assets', is_assets ? selection.parameters : {}) }}">{% trans %}Assets{% endtrans %}</a>
+            </li>
+        </ul>
+    </div>
+
+    <div id="graphs">
+        {% block graphs %}{% endblock %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE" crossorigin="anonymous"></script>
+    <script type="module">
+        import lib from '/js/graphs.js';
+        lib.init();
+    </script>
+{% endblock %}

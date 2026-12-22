@@ -21,7 +21,9 @@ class AppExtension extends AbstractExtension
     {
         return [
             new TwigFilter('money', $this->formatMoney(...)),
+            new TwigFilter('rounded_money', fn (float $amount, ?string $currency = null) => $this->formatMoney($amount, $currency, 0)),
             new TwigFilter('signed_money', $this->formatSignedMoney(...)),
+            new TwigFilter('currency_name', $this->getCurrencyName(...)),
             new TwigFilter('localized_date', $this->formatDate(...)),
         ];
     }
@@ -33,12 +35,12 @@ class AppExtension extends AbstractExtension
         ];
     }
 
-    public function formatMoney(float $amount, ?string $currency): string
+    public function formatMoney(float $amount, ?string $currency, int $decimals = 2): string
     {
         $formatter = new \NumberFormatter($this->getLocale(), \NumberFormatter::DECIMAL);
-        $formatter->setAttribute(\NumberFormatter::FRACTION_DIGITS, 2);
+        $formatter->setAttribute(\NumberFormatter::FRACTION_DIGITS, $decimals);
         // Sums of floats can end up being -0.0000001
-        $number = str_replace('-', '−', (string) $formatter->format(round($amount, 2) + 0.0));
+        $number = str_replace('-', '−', (string) $formatter->format(round($amount, $decimals) + 0.0));
 
         if (null === $currency || '' === $currency) {
             return $number;
@@ -52,6 +54,11 @@ class AppExtension extends AbstractExtension
     public function formatSignedMoney(float $amount, ?string $currency): string
     {
         return (round($amount, 2) > 0 ? '+' : '').$this->formatMoney($amount, $currency);
+    }
+
+    public function getCurrencyName(string $currency): string
+    {
+        return Currencies::exists($currency) ? mb_ucfirst(Currencies::getName($currency, $this->getLocale())) : $currency;
     }
 
     /**

@@ -3,9 +3,11 @@
 namespace App\Repository;
 
 use App\Entity\Account;
+use App\Entity\Transaction;
 use App\Exception\AccountNotFoundException;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NoResultException;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -39,6 +41,26 @@ class AccountRepository extends ServiceEntityRepository
         } catch (NoResultException $e) {
             throw new AccountNotFoundException($search);
         }
+    }
+
+    /**
+     * Leaves out the closed accounts: an empty one is only kept when it was used
+     * lately, like a credit card that was just paid off.
+     *
+     * @return Account[]
+     */
+    public function findOpen(): array
+    {
+        return $this->createQueryBuilder('a')
+            ->leftJoin(Transaction::class, 't', Join::WITH, 't.account = a')
+            ->groupBy('a.id')
+            ->having('ABS(a.startingBalance + COALESCE(SUM(t.amount), 0)) >= 0.005')
+            ->orHaving('MAX(t.createdAt) >= :recently')
+            ->setParameter('recently', new \DateTimeImmutable('-3 months'))
+            ->orderBy('a.name', 'asc')
+            ->getQuery()
+            ->getResult()
+        ;
     }
 
     public function findWithAliasExceptAccount(string $alias, ?int $skipAccountId): ?Account

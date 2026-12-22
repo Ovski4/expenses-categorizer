@@ -1,0 +1,64 @@
+{% extends 'graph/layout.html.twig' %}
+
+{% block graphs %}
+    <dl class="summary">
+        {% for code, report in reports %}
+            <div>
+                <dt>{{ code|currency_name }}</dt>
+                <dd>{{ report.balance|money(code) }}</dd>
+                <dd class="summary-detail">{{ '%amount% since January'|trans({'%amount%': report.change|signed_money(code)}) }}</dd>
+            </div>
+        {% endfor %}
+    </dl>
+
+    <section>
+        <h2>{% trans %}What you have, at the end of each month{% endtrans %}</h2>
+        {% if reports|length > 1 %}
+            <div class="btn-group">
+                {% for code in reports|keys %}
+                    <a class="btn btn-outline-primary{{ code == currency ? ' active' }}" href="{{ path('graph_assets', selection.parameters|merge({'currency': code})) }}">{{ code|currency_name }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% set report = reports[currency] %}
+        {% set colors = {'Checking and credit': 'blue', 'Savings': 'orange', 'Investment': 'green'} %}
+        {{ include('graph/_graph.html.twig', {'title': 'What you have, at the end of each month'|trans, 'options': {
+            'type': 'bar',
+            'stacked': true,
+            'currency': currency,
+            'labels': report.months|map(month => date(month)|localized_date('MMM')),
+            'datasets': colors|filter((color, kind) => report.history[kind] is defined)|map((color, kind) => {
+                'label': kind|trans,
+                'data': report.history[kind],
+                'color': color,
+            }),
+        }}) }}
+    </section>
+
+    <table class="table list-table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans %}Account{% endtrans %}</th>
+                <th scope="col">{% trans %}Type{% endtrans %}</th>
+                <th scope="col" class="amount">{% trans %}Since January{% endtrans %}</th>
+                <th scope="col" class="amount">{% trans %}Balance{% endtrans %}</th>
+            </tr>
+        </thead>
+        {% for code, report in reports %}
+            <tbody>
+                <tr class="section-heading">
+                    <th scope="rowgroup" colspan="3">{{ code|currency_name }}</th>
+                    <td class="amount">{{ report.balance|money(code) }}</td>
+                </tr>
+                {% for row in report.accounts %}
+                    <tr class="item">
+                        <td class="item-title">{{ row.account.name }}</td>
+                        <td class="item-meta">{{ row.account.type.label|trans }}</td>
+                        <td class="item-side account-change">{{ row.change|signed_money(code) }}</td>
+                        <td class="amount">{{ row.balance|money(code) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        {% endfor %}
+    </table>
+{% endblock %}

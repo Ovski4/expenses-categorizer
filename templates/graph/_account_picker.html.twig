@@ -1,0 +1,65 @@
+{# Spending: one list of accounts per currency, only one is shown. Assets: a single list. #}
+{% set storage_key = is_assets ? 'assets-accounts' : 'spending-accounts' %}
+<script>
+    // Before anything is displayed: use the accounts picked last time, unless the url already holds some
+    {
+        const url = new URL(location);
+        const saved = localStorage.getItem('{{ storage_key }}');
+
+        if (saved && !url.searchParams.has('accounts[]') && !url.searchParams.has('currency')) {
+            new URLSearchParams(saved).forEach((value, name) => url.searchParams.append(name, value));
+            location.replace(url);
+        }
+    }
+</script>
+<details class="account-picker" data-storage-key="{{ storage_key }}">
+    <summary class="btn btn-outline-secondary">
+        {% if is_assets %}
+            {% set count = selection.available|reduce((total, accounts) => total + accounts|length, 0) %}
+            {{ selection.selected|length == count ? 'All accounts'|trans : 'selected_count'|trans({'%selected%': selection.selected|length, '%count%': count}) }}
+        {% else %}
+            {{ 'account_count'|trans({'%count%': selection.selected|length}) }} ({{ selection.currency }})
+        {% endif %}
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+    </summary>
+    <form>
+        {% for name, value in app.request.query %}
+            {% if name in ['month', 'year'] %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
+        {% endfor %}
+        {% if not is_assets %}
+            <div class="currencies">
+                {% for currency in selection.available|keys %}
+                    <label>
+                        <input type="radio" name="currency" value="{{ currency }}"{{ currency == selection.currency ? ' checked' }}>
+                        <span>{{ currency|currency_name }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <button type="button" class="btn btn-link select-all">{% trans %}Select all{% endtrans %}</button>
+        <button type="button" class="btn btn-link clear-all">{% trans %}Clear all{% endtrans %}</button>
+        <div class="accounts">
+            {% for currency, accounts in selection.available %}
+                <fieldset data-currency="{{ currency }}"{{ not is_assets and currency != selection.currency ? ' hidden' }}>
+                    {% if is_assets %}<legend>{{ currency|currency_name }}</legend>{% endif %}
+                    {% for account in accounts %}
+                        <label>
+                            <input
+                                type="checkbox"
+                                name="accounts[]"
+                                value="{{ account.id }}"
+                                {{ account in selection.ticked ? 'checked' }}
+                            >
+                            <span>{{ account.name }}<small>{{ account.type.label|trans }}</small></span>
+                        </label>
+                    {% endfor %}
+                </fieldset>
+            {% endfor %}
+        </div>
+        <button class="btn btn-primary">{% trans %}Show these accounts{% endtrans %}</button>
+        <small>
+            {% if not is_assets %}{% trans %}Transfers are never counted. Savings and investments are in the assets.{% endtrans %}{% endif %}
+            {% trans %}Your choice is saved in this browser.{% endtrans %}
+        </small>
+    </form>
+</details>

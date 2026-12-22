@@ -807,6 +807,326 @@ label.required:before {
     font-weight: 500;
 }
 
+/* Graphs */
+
+.graph-header {
+    row-gap: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.graph-header .page-actions {
+    align-items: center;
+}
+
+.graph-header .nav-tabs {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border: 0;
+    white-space: nowrap;
+}
+
+.graph-header .nav-link {
+    padding: .75rem 1rem;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: var(--ink-muted);
+}
+
+.graph-header .nav-link:hover {
+    color: var(--accent);
+}
+
+.graph-header .nav-link.active {
+    border-color: var(--accent);
+    background: none;
+    color: var(--accent);
+}
+
+.period {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.period strong {
+    font-weight: 500;
+}
+
+.account-picker {
+    position: relative;
+}
+
+.account-picker summary {
+    list-style: none;
+}
+
+.account-picker summary::-webkit-details-marker {
+    display: none;
+}
+
+.account-picker form {
+    position: absolute;
+    top: calc(100% + .25rem);
+    right: 0;
+    z-index: 10;
+    width: 24rem;
+    max-width: calc(100vw - 2rem);
+    padding: 1rem;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    box-shadow: 0 .375rem 1.25rem rgba(0, 0, 0, .14);
+}
+
+.account-picker label {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+.account-picker small {
+    display: block;
+    color: var(--ink-muted);
+}
+
+.account-picker form .btn-link {
+    padding: .375rem 0;
+    margin-right: 1rem;
+}
+
+.account-picker .btn-primary {
+    width: 100%;
+    margin: .75rem 0;
+}
+
+.account-picker .currencies {
+    display: grid;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.account-picker .accounts {
+    max-height: min(22rem, 45vh);
+    overflow-y: auto;
+    border: solid var(--line);
+    border-width: 1px 0;
+}
+
+.account-picker .accounts label {
+    padding: .625rem .5rem .625rem 0;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+
+.account-picker legend {
+    margin: 0;
+    padding: .75rem 0 .25rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.account-picker input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: .125rem 0 0;
+}
+
+.summary .summary-detail {
+    color: var(--ink-muted);
+    font-size: .875rem;
+    font-weight: 400;
+}
+
+.amount-negative {
+    color: var(--danger);
+}
+
+#graphs .summary {
+    align-items: flex-start;
+    padding-top: 0;
+    border-top: 0;
+}
+
+#main .account-change {
+    text-align: right;
+}
+
+#graphs .btn-group {
+    margin-bottom: .5rem;
+}
+
+#graphs .btn-outline-primary.active {
+    border-color: var(--button);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+.graph {
+    position: relative;
+}
+
+.graph-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 0 2.5rem;
+}
+
+#graphs section {
+    min-width: 0;
+    margin-bottom: 2rem;
+}
+
+#graphs section h2 {
+    margin-bottom: 1rem;
+    padding-bottom: .5rem;
+    border-bottom: 2px solid var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+#graphs section h2 small,
+.graph-detail {
+    color: var(--ink-muted);
+}
+
+.graph-detail strong {
+    margin-right: 1rem;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.expenses {
+    margin: -1rem 0 0;
+    padding: 0;
+    list-style-type: none;
+}
+
+.expenses li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    padding: .625rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.expenses a {
+    overflow: hidden;
+    color: var(--ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.expenses small {
+    grid-column: 1 / -1;
+    color: var(--ink-muted);
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+#main .spending-table {
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+#main .spending-table th,
+#main .spending-table td {
+    padding: .5rem .625rem;
+    white-space: nowrap;
+}
+
+#main .spending-table thead a {
+    color: #fff;
+    text-decoration: underline;
+}
+
+#main .spending-table tbody th,
+#main .spending-table tfoot th {
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    font-weight: 500;
+}
+
+#main .spending-table tfoot > tr > * {
+    border-top: 2px solid var(--ink);
+    font-weight: 600;
+}
+
+#main .heat-1 { background-color: #edf5ff; }
+#main .heat-2 { background-color: #d3e6fb; }
+#main .heat-3 { background-color: #a5cdf7; }
+#main .heat-4 { background-color: #1f6fc4; color: #fff; }
+#main .heat-5 { background-color: #0a4a8f; color: #fff; }
+
+.category-uncategorized {
+    background-color: #ced4da;
+}
+
+.category-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    gap: .75rem;
+}
+
+.category-card {
+    display: flex;
+    flex-direction: column;
+    padding: .75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
+}
+
+.category-card:hover {
+    border-color: var(--button);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.category-card.active {
+    border-color: var(--button);
+    background-color: var(--accent-soft);
+}
+
+.category-card strong {
+    display: flex;
+    align-items: baseline;
+    font-size: .9375rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.category-card .category-dot {
+    flex: none;
+    margin-right: .375rem;
+}
+
+.category-card small {
+    margin-bottom: .75rem;
+    color: var(--ink-muted);
+}
+
+.category-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 4rem;
+    margin-top: auto;
+}
+
+.category-bars > span {
+    flex: 1 1 0;
+    border-radius: 1px 1px 0 0;
+}
+
 /* Transaction list */
 
 .list-filters .main-filters {
@@ -1155,6 +1475,26 @@ label.required:before {
 
     .summary-action .btn {
         width: 100%;
+    }
+
+    /* The accounts next to the title, the period below the tabs */
+    .graph-header .page-actions {
+        display: contents;
+    }
+
+    .graph-header .nav-tabs {
+        order: 1;
+    }
+
+    .graph-header .period {
+        flex: 1 0 100%;
+        order: 2;
+        min-height: 2.75rem;
+    }
+
+    .graph-header .nav-link {
+        padding: .75rem .5rem;
+        font-size: .9375rem;
     }
 
     .main-filter:first-child {

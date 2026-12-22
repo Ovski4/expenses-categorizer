@@ -1,0 +1,3 @@
+{%- set top_category = top_categories[id] ?? null -%}
+<span class="category-dot {{ top_category ? 'category-color-' ~ category_color(top_category) : 'category-uncategorized' }}"></span>
+{{- top_category ? top_category.name : 'To categorize'|trans -}}

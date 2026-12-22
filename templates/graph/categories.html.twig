@@ -1,0 +1,66 @@
+{% extends 'graph/layout.html.twig' %}
+
+{% block period %}
+    {{ include('graph/_period.html.twig', {
+        'label': from|localized_date('MMM y') ~ ' - ' ~ to|localized_date('MMM y'),
+        'previous': previous ? {'month': previous|date('Y-m'), 'category': current_category},
+        'next': next ? {'month': next|date('Y-m'), 'category': current_category},
+    }) }}
+{% endblock %}
+
+{% block graphs %}
+    {% set this_month = 'now'|date('Y-m') %}
+
+    {% if current_category is null %}
+        <p>{% trans %}No transactions found{% endtrans %}</p>
+    {% else %}
+        <section>
+            <h2>{{ include('graph/_category.html.twig', {'id': current_category}) }}</h2>
+            {% set by_month = report.categories[current_category] %}
+            {% set average = report.averageBefore(this_month, by_month) %}
+            <p class="graph-detail">
+                {% trans %}Total{% endtrans %} <strong>{{ by_month|reduce((total, amount) => total + amount, 0)|money(selection.currency) }}</strong>
+                {% if average is not null %}
+                    <span>{{ '%amount% a month'|trans({'%amount%': average|money(selection.currency)}) }}</span>
+                {% endif %}
+            </p>
+            {# The three biggest sub categories, then all the others together #}
+            {% set datasets = [] %}
+            {% set colors = ['blue', 'orange', 'green'] %}
+            {% set others = by_month %}
+            {% for name, amounts in report.subCategories[current_category]|slice(0, 3, true) %}
+                {% set datasets = datasets|merge([{'label': name ?: 'To categorize'|trans, 'data': amounts, 'color': colors[loop.index0]}]) %}
+                {% set others = others|map((amount, month) => amount - amounts[month]) %}
+            {% endfor %}
+            {% if report.subCategories[current_category]|length > 3 %}
+                {% set datasets = datasets|merge([{'label': 'Others'|trans, 'data': others|map(amount => amount|round(2)), 'color': 'gray'}]) %}
+            {% endif %}
+            {{ include('graph/_graph.html.twig', {'title': 'Spending by sub category'|trans, 'options': {
+                'type': 'bar',
+                'stacked': true,
+                'currency': selection.currency,
+                'labels': report.months|map(month => date(month)|localized_date('MMM')),
+                'datasets': datasets,
+            }}) }}
+        </section>
+
+        <section>
+            <h2>{% trans %}All top categories{% endtrans %} <small>{% trans %}Each graph has its own scale{% endtrans %}</small></h2>
+            <div class="category-cards">
+                {% for id, by_month in report.categories %}
+                    {% set color = top_categories[id] is defined ? 'category-color-' ~ category_color(top_categories[id]) : 'category-uncategorized' %}
+                    <a
+                        class="category-card{{ id == current_category ? ' active' }}"
+                        href="{{ path('graph_categories', selection.parameters|merge({'month': to|date('Y-m'), 'category': id})) }}"
+                    >
+                        <strong>{{ include('graph/_category.html.twig') }}</strong>
+                        <small>{{ '%amount% a month'|trans({'%amount%': (report.averageBefore(this_month, by_month) ?? max(by_month))|money(selection.currency)}) }}</small>
+                        <span class="category-bars" aria-hidden="true">
+                            {% for amount in by_month %}<span class="{{ color }}" style="height: {{ (amount / max(by_month) * 100)|round }}%"></span>{% endfor %}
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

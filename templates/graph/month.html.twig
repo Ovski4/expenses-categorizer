@@ -1,0 +1,97 @@
+{% extends 'graph/layout.html.twig' %}
+
+{% block period %}
+    {{ include('graph/_period.html.twig', {
+        'label': month|localized_date('MMMM y'),
+        'previous': previous ? {'month': previous|date('Y-m')},
+        'next': next ? {'month': next|date('Y-m')},
+    }) }}
+{% endblock %}
+
+{% block graphs %}
+    {% set key = month|date('Y-m') %}
+    {% set label = month|localized_date('MMMM') %}
+    {% set average_label = 'average_of_months'|trans({'%count%': report.months|length - 1}) %}
+    {% set spent = report.spentSoFar(key, last_day) %}
+    {% set usually_spent = report.usuallySpentSoFar(key, month|date('t')) %}
+    {% set usually_received = report.averageBefore(key, report.received) %}
+    {% set balance = report.received[key] - report.spent[key] %}
+
+    <dl class="summary">
+        <div>
+            <dt>{% trans %}Spent{% endtrans %}</dt>
+            <dd>{{ report.spent[key]|money(selection.currency) }}</dd>
+            {% if usually_spent is not empty %}
+                {% set difference = report.spent[key] - usually_spent[last_day - 1] %}
+                <dd class="summary-detail">{{ (difference > 0 ? '%amount% more than usual' : '%amount% less than usual')|trans({'%amount%': difference|abs|money(selection.currency)}) }}</dd>
+            {% endif %}
+        </div>
+        <div>
+            <dt>{% trans %}Received{% endtrans %}</dt>
+            <dd class="amount-positive">{{ report.received[key]|money(selection.currency) }}</dd>
+            {% if usually_received is not null %}
+                <dd class="summary-detail">{{ '%amount% on average'|trans({'%amount%': usually_received|money(selection.currency)}) }}</dd>
+            {% endif %}
+        </div>
+        <div>
+            <dt>{% trans %}Balance{% endtrans %}</dt>
+            <dd>{{ balance|signed_money(selection.currency) }}</dd>
+            <dd class="summary-detail">{% trans %}Received minus spent{% endtrans %}</dd>
+        </div>
+    </dl>
+
+    <section>
+        <h2>{% trans %}Spending through the month{% endtrans %}</h2>
+        {{ include('graph/_graph.html.twig', {'title': 'Spending through the month'|trans, 'options': {
+            'type': 'line',
+            'currency': selection.currency,
+            'labels': range(1, month|date('t')),
+            'datasets': [
+                {'label': label, 'data': spent, 'color': 'blue', 'fill': true},
+                {'label': average_label, 'data': usually_spent, 'color': 'gray'},
+            ]|filter(dataset => dataset.data is not empty),
+        }}) }}
+    </section>
+
+    <div class="graph-columns">
+        <section>
+            <h2>{% trans %}Spending by top category{% endtrans %}</h2>
+            {% set names = [] %}
+            {% set amounts = [] %}
+            {% set averages = [] %}
+            {% for id, by_month in report.categories|sort((a, b) => b[key] <=> a[key]) %}
+                {% set names = names|merge([id ? top_categories[id].name : 'To categorize'|trans]) %}
+                {% set amounts = amounts|merge([by_month[key]]) %}
+                {% set averages = averages|merge([report.averageBefore(key, by_month)]) %}
+            {% endfor %}
+            {{ include('graph/_graph.html.twig', {'title': 'Spending by top category'|trans, 'height': 4 + 2.25 * names|length, 'options': {
+                'type': 'bar',
+                'horizontal': true,
+                'currency': selection.currency,
+                'labels': names,
+                'datasets': [
+                    {'label': label, 'data': amounts, 'color': 'blue'},
+                    {'label': average_label, 'data': averages, 'color': 'gray'},
+                ]|slice(0, usually_spent is empty ? 1 : 2),
+            }}) }}
+        </section>
+
+        <section>
+            <h2>{% trans %}Biggest expenses{% endtrans %}</h2>
+            <ul class="expenses">
+                {% for transaction in biggest_expenses %}
+                    <li>
+                        <a href="{{ path('transaction_edit', {'id': transaction.id}) }}">{{ transaction.label|capitalize }}</a>
+                        <span class="amount">{{ transaction.amount|money(selection.currency) }}</span>
+                        <small>
+                            {{ include('graph/_category.html.twig', {'id': transaction.subCategory ? transaction.subCategory.topCategory.id : ''}) }},
+                            {{ transaction.createdAt|localized_date('EEE d MMM') }}
+                        </small>
+                    </li>
+                {% else %}
+                    <li>{% trans %}No transactions found{% endtrans %}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+{% endblock %}
