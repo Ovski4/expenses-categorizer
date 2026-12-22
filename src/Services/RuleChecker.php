@@ -31,7 +31,7 @@ class RuleChecker
         $this->setRules();
     }
 
-    public function setRules(): void
+    private function setRules(): void
     {
         $this->rules = $this->repository->findAll();
 

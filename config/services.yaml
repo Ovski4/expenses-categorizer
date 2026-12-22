@@ -9,7 +9,6 @@
 
 parameters:
     app.statements_dir: '/var/statements/'
-    app.domain: '%env(resolve:APP_DOMAIN)%'
     app.account_statement_parser_api_url: account_statement_parser
     app.locale: '%env(resolve:LOCALE)%'
     app.elasticsearch_host: elasticsearch:9200
@@ -36,16 +35,6 @@ services:
             - { proximity: 2, prev_message: ←, next_message: → }
         public: false
         tags: [{ name: pagerfanta.view, alias: custom_view }]
-
-    CategorizeTransactionsHandler:
-        class: App\Services\WebSocketMessageHandler\CategorizeTransactionsHandler
-        tags:
-            - { name: 'app.message_handler', trigger: 'categorize_transactions' }
-
-    ExportTransactionsHandler:
-        class: App\Services\WebSocketMessageHandler\ExportTransactionsHandler
-        tags:
-            - { name: 'app.message_handler', trigger: 'export_transactions' }
 
     ElasticsearchSyncStatusUpdater:
         class: App\Services\DoctrineListeners\ElasticsearchSyncStatusUpdater
