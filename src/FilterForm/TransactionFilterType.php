@@ -33,18 +33,19 @@ class TransactionFilterType extends AbstractType
             ->add('label', Filters\TextFilterType::class, [
                 'condition_pattern' => FilterOperands::STRING_CONTAINS,
                 'attr' => [
-                    'placeholder' => 'Biocoop...',
+                    'placeholder' => 'Search a label',
                 ],
             ])
             ->add('account', Filters\EntityFilterType::class, [
                 'class' => Account::class,
+                'placeholder' => 'All accounts',
                 'query_builder' => function (EntityRepository $er) {
                     return $er->createQueryBuilder('a')
                         ->orderBy('a.name', 'asc');
                 },
             ])
             ->add('subCategory', Filters\EntityFilterType::class,
-                $this->getSubCategoryFilterTypeOptions(),
+                $this->getSubCategoryFilterTypeOptions() + ['placeholder' => 'All sub categories'],
             )
             ->add('tag', Filters\EntityFilterType::class, [
                 'class' => Tag::class,

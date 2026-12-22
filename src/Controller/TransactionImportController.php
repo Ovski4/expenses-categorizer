@@ -127,12 +127,15 @@ class TransactionImportController extends AbstractController
         }
 
         $existingTransactionCount = 0;
+        $newAmount = 0;
         $transactionsToImport = [];
         foreach ($transactions as $transaction) {
             $alreadyExists = $transactionRepository->exists($transaction);
 
             if ($alreadyExists) {
                 ++$existingTransactionCount;
+            } else {
+                $newAmount += $transaction->getAmount();
             }
 
             $transactionsToImport[] = new TransactionToImport($transaction, $alreadyExists);
@@ -169,7 +172,10 @@ class TransactionImportController extends AbstractController
             'existingTransactionCount' => $existingTransactionCount,
             'statement' => $statement,
             'parserName' => $parserName,
+            'parserLabel' => $fileParser->getLabel(),
+            'newAmount' => $newAmount,
             'accountName' => $targetedAccount->getName(),
+            'accountCurrency' => $targetedAccount->getCurrency(),
             'accountBalance' => $accountBalance,
         ]);
     }

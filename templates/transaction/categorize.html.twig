@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{% trans %}Categorize transactions{% endtrans %}{% endblock %}
+{% block title %}{% trans %}Categorize from rules{% endtrans %}{% endblock %}
 
 {% block navbar %}
     {% include 'navbar.html.twig' with {'current': 'categorize_transaction'} %}
@@ -8,74 +8,105 @@
 
 {% block body %}
     <div class="page-header">
-        <h1>{% trans %}Categorize transactions{% endtrans %}</h1>
+        <h1>{% trans %}Categorize from rules{% endtrans %}</h1>
     </div>
 
-    <form method="post" action="{{ path('transaction_categorize') }}" data-loading-label="{% trans %}Categorizing{% endtrans %}...">
-        <input type="hidden" name="_method" value="PATCH">
-        <button class="btn btn-primary">{% trans %}Categorize transactions from rules{% endtrans %}</button>
-    </form>
+    {% set run_form %}
+        <form method="post" action="{{ path('transaction_categorize') }}" data-loading-label="{% trans %}Categorizing{% endtrans %}...">
+            <input type="hidden" name="_method" value="PATCH">
+            <button class="btn btn-primary">{% trans %}Categorize transactions from rules{% endtrans %}</button>
+        </form>
+    {% endset %}
 
-    {% if transactions is defined %}
-        <table class="table table-cards">
+    {% if days is not defined %}
+        <p>{% trans %}Applies your rules to every transaction you did not categorize yourself.{% endtrans %}</p>
+        {{ run_form }}
+    {% else %}
+        <dl class="summary">
+            <div>
+                <dt>{% trans %}Categorized{% endtrans %}</dt>
+                <dd>{{ categorized_count }}</dd>
+            </div>
+            <div>
+                <dt>{% trans %}Rule conflicts{% endtrans %}</dt>
+                <dd>{{ errors|length }}</dd>
+            </div>
+            <div>
+                <dt>{% trans %}No matching rule{% endtrans %}</dt>
+                <dd>{{ unmatched_transactions|length }}</dd>
+            </div>
+            <div class="summary-action">{{ run_form }}</div>
+        </dl>
+
+        <table class="table list-table">
             <thead>
                 <tr>
-                    <th>{% trans %}Label{% endtrans %}</th>
-                    <th>{% trans %}Date{% endtrans %}</th>
-                    <th class="amount">{% trans %}Amount{% endtrans %}</th>
-                    <th>{% trans %}Type{% endtrans %}</th>
-                    <th>{% trans %}Sub category{% endtrans %}</th>
-                    <th>{% trans %}Actions{% endtrans %}</th>
+                    <th scope="col">{% trans %}Label{% endtrans %}</th>
+                    <th scope="col">{% trans %}Account{% endtrans %}</th>
+                    <th scope="col" class="sub-category-column">{% trans %}Sub category{% endtrans %}</th>
+                    <th scope="col" class="amount">{% trans %}Amount{% endtrans %}</th>
+                    <th scope="col" class="actions">{% trans %}Actions{% endtrans %}</th>
                 </tr>
             </thead>
-            <tbody>
-            {% for error in errors %}
-                <tr>
-                    <td>{{ error.transaction.label | capitalize }}</td>
-                    <td data-label="{{ 'Date'|trans }}">{{ error.transaction.createdAt|date('Y-m-d') }}</td>
-                    <td class="amount{{ error.transaction.amount > 0 ? ' amount-positive' }}" data-label="{{ 'Amount'|trans }}">{{ error.transaction.amount }}</td>
-                    <td data-label="{{ 'Type'|trans }}">{{ error.transaction.type }}</td>
-                    <td class="table-danger">
-                        {% trans %}Multiple rules with identical priorities match this transaction{% endtrans %}
-                        <ul>
-                            {% for index, rule in error.rules %}
-                                <li>
-                                    <a href="{{ path('sub_category_transaction_rule_edit', {'id': rule.id}) }}">
-                                        {{ rule.subCategory }} - {% trans %}rule{% endtrans %} {{ index+1 }}
-                                    </a>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </td>
-                    <td class="actions">
-                        <a class="icon-button" href="{{ path('transaction_edit', {'id': error.transaction.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}">
-                            <i class="fas fa-edit" aria-hidden="true"></i>
-                        </a>
-                    </td>
-                </tr>
-            {% endfor %}
-            {% for transaction in transactions %}
-                <tr>
-                    <td>{{ transaction.label | capitalize }}</td>
-                    <td data-label="{{ 'Date'|trans }}">{{ transaction.createdAt|date('Y-m-d') }}</td>
-                    <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}" data-label="{{ 'Amount'|trans }}">{{ transaction.amount }}</td>
-                    <td data-label="{{ 'Type'|trans }}">{{ transaction.type }}</td>
-                    <td class="table-info">{{ transaction.subCategory }}</td>
-                    <td class="actions">
-                        <a class="icon-button" href="{{ path('transaction_edit', {'id': transaction.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}">
-                            <i class="fas fa-edit" aria-hidden="true"></i>
-                        </a>
-                    </td>
-                </tr>
+            {% if errors|length > 0 %}
+                <tbody class="rule-conflicts">
+                    <tr class="section-heading">
+                        <th scope="rowgroup" colspan="3">{% trans %}Rule conflicts{% endtrans %}</th>
+                        <td class="section-detail" colspan="2">{{ errors|length }}</td>
+                    </tr>
+                    <tr class="section-note">
+                        <td colspan="5">{% trans %}Several rules with the same priority match these transactions. Raise the priority of the one that should win.{% endtrans %}</td>
+                    </tr>
+                    {% for error in errors %}
+                        {% embed 'transaction/_categorize_row.html.twig' with {'transaction': error.transaction, 'pending': true} %}
+                            {% block sub_category %}
+                                {% for index, rule in error.rules %}
+                                    <a href="{{ path('sub_category_transaction_rule_edit', {'id': rule.id}) }}">{{ rule.subCategory }} - {% trans %}rule{% endtrans %} {{ index + 1 }}</a>
+                                {% endfor %}
+                            {% endblock %}
+                        {% endembed %}
+                    {% endfor %}
+                </tbody>
+            {% endif %}
+            {% for day in days %}
+                <tbody class="categorized">
+                    <tr class="section-heading">
+                        <th scope="rowgroup" colspan="3">{{ day.date|localized_date('EEEE d MMMM y') }}</th>
+                        <td class="section-detail" colspan="2">{{ 'categorized_count'|trans({'%count%': day.transactions|length}) }}</td>
+                    </tr>
+                    {% for transaction in day.transactions %}
+                        {% embed 'transaction/_categorize_row.html.twig' with {'transaction': transaction, 'pending': false} %}
+                            {% block sub_category -%}
+                                <span class="category-dot category-color-{{ category_color(transaction.subCategory.topCategory) }}"></span>
+                                {{- transaction.subCategory -}}
+                            {%- endblock %}
+                        {% endembed %}
+                    {% endfor %}
+                </tbody>
             {% else %}
-                <tr>
-                    <td colspan="6">{% trans %}No transaction categorized{% endtrans %}</td>
-                </tr>
+                <tbody>
+                    <tr class="nothing-categorized">
+                        <td colspan="5">{% trans %}No transaction categorized{% endtrans %}</td>
+                    </tr>
+                </tbody>
             {% endfor %}
-            </tbody>
+            {% if unmatched_transactions|length > 0 %}
+                <tbody class="unmatched">
+                    <tr class="section-heading">
+                        <th scope="rowgroup" colspan="3">{% trans %}No matching rule{% endtrans %}</th>
+                        <td class="section-detail" colspan="2">{{ unmatched_transactions|length }}</td>
+                    </tr>
+                    {% for transaction in unmatched_transactions %}
+                        {% embed 'transaction/_categorize_row.html.twig' with {'transaction': transaction, 'pending': true} %}
+                            {% block sub_category %}
+                                <a href="{{ path('sub_category_transaction_rule_new', {'transaction': transaction.id}) }}">{% trans %}Create a new rule{% endtrans %}</a>
+                            {% endblock %}
+                        {% endembed %}
+                    {% endfor %}
+                </tbody>
+            {% endif %}
         </table>
     {% endif %}
-
 {% endblock %}
 
 {% block javascripts %}

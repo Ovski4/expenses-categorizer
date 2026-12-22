@@ -247,3 +247,30 @@ saved: enregistré
 Could not save the sub category: "Impossible d'enregistrer la sous catégorie"
 A sub category is required: Une sous catégorie est obligatoire
 Invalid security token, please reload the page: Jeton de sécurité invalide, veuillez recharger la page
+To categorize: À catégoriser
+More filters: Plus de filtres
+All accounts: Tous les comptes
+All sub categories: Toutes les sous-catégories
+Search a label: Rechercher un libellé
+No tags found: "Aucune étiquette trouvée"
+New tag: "Nouvelle étiquette"
+New rule: "Nouvelle règle"
+New sub category: "Nouvelle sous-catégorie"
+New top category: "Nouvelle catégorie parente"
+Rule: "Règle"
+Label contains: "Le libellé contient"
+Applies your rules to every transaction you did not categorize yourself.: "Applique vos règles à toutes les transactions que vous n'avez pas catégorisées vous-même."
+Rule conflicts: "Conflits de règles"
+No matching rule: "Aucune règle correspondante"
+Several rules with the same priority match these transactions. Raise the priority of the one that should win.: "Plusieurs règles de même priorité correspondent à ces transactions. Augmentez la priorité de celle qui doit l'emporter."
+Everything is synced. Only new or changed transactions are sent next time.: "Tout est synchronisé. Seules les transactions nouvelles ou modifiées seront envoyées la prochaine fois."
+Sends the transactions that are new or changed since the last export.: "Envoie les transactions nouvelles ou modifiées depuis le dernier export."
+Choose another source: "Choisir une autre source"
+New transactions: "Nouvelles transactions"
+Balance today: "Balance aujourd'hui"
+Balance after import: "Balance après l'import"
+Already imported: "Déjà importées"
+New: "Nouvelles"
+rule_count: "{0,1}%count% règle|]1,Inf[ %count% règles"
+categorized_count: "{0,1}%count% catégorisée|]1,Inf[ %count% catégorisées"
+Choose a file or drop it here: Choisissez un fichier ou déposez-le ici

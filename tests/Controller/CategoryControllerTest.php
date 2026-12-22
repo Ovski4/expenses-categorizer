@@ -26,7 +26,7 @@ class CategoryControllerTest extends WebTestCase
         $this->client->request('GET', '/category/');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h1', 'Category list');
+        $this->assertSelectorTextContains('h1', 'Categories');
         $this->assertSelectorTextContains('h2', 'Expenses');
     }
 }

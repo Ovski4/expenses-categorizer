@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{% trans %}Category list{% endtrans %}{% endblock %}
+{% block title %}{% trans %}Categories{% endtrans %}{% endblock %}
 
 {% block navbar %}
     {% include 'navbar.html.twig' with {'current': 'category'} %}
@@ -8,24 +8,23 @@
 
 {% block body %}
     <div class="page-header">
-        <h1>{% trans %}Category list{% endtrans %}</h1>
+        <h1>{% trans %}Categories{% endtrans %}</h1>
         <div class="page-actions">
             <a class="btn btn-outline-primary" href="{{ path('sub_category_new') }}">
-                {% trans %}Create a new sub category{% endtrans %}
+                <i class="fas fa-plus" aria-hidden="true"></i> {% trans %}New sub category{% endtrans %}
             </a>
             <a class="btn btn-outline-primary" href="{{ path('top_category_new') }}">
-                {% trans %}Create a new top category{% endtrans %}
+                <i class="fas fa-plus" aria-hidden="true"></i> {% trans %}New top category{% endtrans %}
             </a>
         </div>
     </div>
 
     <div id="categories">
-        <div class="panel">
+        <section>
             {% include 'category/category-column.html.twig' with {'transactionType': 'Expenses'} %}
-        </div>
-        <div class="panel">
+        </section>
+        <section>
             {% include 'category/category-column.html.twig' with {'transactionType': 'Revenues'} %}
-        </div>
+        </section>
     </div>
-
 {% endblock %}

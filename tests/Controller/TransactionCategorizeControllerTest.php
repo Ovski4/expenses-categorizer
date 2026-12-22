@@ -110,10 +110,10 @@ class TransactionCategorizeControllerTest extends WebTestCase
 
         $crawler = $this->categorize();
 
-        $rows = $crawler->filter('table tbody tr');
+        $rows = $crawler->filter('.categorized tr.transaction');
         $this->assertCount(1, $rows);
         $this->assertStringContainsString('Cb biocoop rennes', $rows->text());
-        $this->assertSame('Groceries', $rows->filter('td.table-info')->text());
+        $this->assertSame('Groceries', $rows->filter('td.sub-category-cell')->text());
         $this->assertSame('Groceries', $this->getStoredSubCategoryName($transaction));
     }
 
@@ -123,7 +123,7 @@ class TransactionCategorizeControllerTest extends WebTestCase
 
         $crawler = $this->categorize();
 
-        $this->assertSame('Rent -> Groceries', $crawler->filter('table tbody td.table-info')->text());
+        $this->assertSame('Rent -> Groceries', $crawler->filter('.categorized td.sub-category-cell')->text());
         // The "old -> new" text is display only: it must not rename the sub category.
         $this->assertSame('Groceries', $this->getStoredSubCategoryName($transaction));
     }
@@ -135,17 +135,22 @@ class TransactionCategorizeControllerTest extends WebTestCase
 
         $crawler = $this->categorize();
 
-        $this->assertSame('No transaction categorized', $crawler->filter('table tbody tr')->text());
+        $this->assertSame('No transaction categorized', $crawler->filter('.nothing-categorized')->text());
         $this->assertSame('Rent', $this->getStoredSubCategoryName($transaction));
     }
 
-    public function testATransactionMatchingNoRuleIsNotListed(): void
+    public function testATransactionMatchingNoRuleIsListedSeparately(): void
     {
         $transaction = $this->createTransaction('Unknown shop');
 
         $crawler = $this->categorize();
 
-        $this->assertSame('No transaction categorized', $crawler->filter('table tbody tr')->text());
+        $this->assertSame('No transaction categorized', $crawler->filter('.nothing-categorized')->text());
+        $this->assertStringContainsString('Unknown shop', $crawler->filter('.unmatched tr.transaction')->text());
+        $this->assertSame(
+            '/sub/category/transaction/rule/new?transaction='.$transaction->getId(),
+            $crawler->filter('.unmatched .sub-category-cell a')->attr('href')
+        );
         $this->assertNull($this->getStoredSubCategoryName($transaction));
     }
 
@@ -156,14 +161,15 @@ class TransactionCategorizeControllerTest extends WebTestCase
 
         $crawler = $this->categorize();
 
-        $error = $crawler->filter('table tbody td.table-danger');
-        $this->assertCount(1, $error);
+        $error = $crawler->filter('.rule-conflicts');
+        $this->assertCount(1, $error->filter('tr.transaction'));
+        $this->assertCount(0, $crawler->filter('.unmatched'));
         $this->assertStringContainsString(
-            'Multiple rules with identical priorities match this transaction',
+            'Several rules with the same priority match these transactions',
             $error->text()
         );
 
-        $ruleLinks = $error->filter('li a');
+        $ruleLinks = $error->filter('.sub-category-cell a');
         $this->assertCount(2, $ruleLinks);
         $this->assertContains(
             sprintf('/sub/category/transaction/rule/%s/edit', $rentRule->getId()),
@@ -180,7 +186,7 @@ class TransactionCategorizeControllerTest extends WebTestCase
 
         $crawler = $this->categorize();
 
-        $this->assertCount(0, $crawler->filter('table tbody td.table-danger'));
+        $this->assertCount(0, $crawler->filter('.rule-conflicts'));
         $this->assertSame('Rent', $this->getStoredSubCategoryName($transaction));
     }
 }

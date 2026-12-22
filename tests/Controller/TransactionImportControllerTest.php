@@ -62,19 +62,18 @@ class TransactionImportControllerTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('h1', 'Validate transactions');
-        $this->assertSelectorTextContains('.alert-info', '3 transactions to import');
-        $this->assertSelectorTextContains('.alert-info', 'total amount is -69.3');
-        $this->assertSelectorTextContains('.alert-info', self::ACCOUNT_NAME);
+        $this->assertSelectorTextSame('.new-count', '3');
+        $this->assertSelectorTextContains('.page-subtitle', self::ACCOUNT_NAME);
         // Nothing imported yet, so the new balance is the total amount
-        $this->assertSelectorTextContains('.expected-amount', '-69.3');
+        $this->assertSelectorTextContains('.expected-amount', '−69.30');
         $this->assertSelectorNotExists('.alert-warning');
         $this->assertSelectorNotExists('.alert-danger');
 
-        $rows = $crawler->filter('tbody tr');
+        $rows = $crawler->filter('tbody tr.item');
         $this->assertCount(3, $rows);
-        $this->assertRowMatches($rows->eq(0), 'OVH SAS', '-34.3', '02/04/2025');
-        $this->assertRowMatches($rows->eq(1), 'CAMPUS.COACH', '-15', '12/04/2025');
-        $this->assertRowMatches($rows->eq(2), 'CCM LOIRE DIVATTE', '-20', '12/04/2025');
+        $this->assertRowMatches($rows->eq(0), 'OVH SAS', '−34.30', 'Wed 2 Apr 2025');
+        $this->assertRowMatches($rows->eq(1), 'CAMPUS.COACH', '−15.00', 'Sat 12 Apr 2025');
+        $this->assertRowMatches($rows->eq(2), 'CCM LOIRE DIVATTE', '−20.00', 'Sat 12 Apr 2025');
     }
 
     public function testTransactionsToImportAreListedWithoutAccountInTheUrl(): void
@@ -87,10 +86,10 @@ class TransactionImportControllerTest extends WebTestCase
         );
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('.alert-info', '3 transactions to import');
-        $this->assertSelectorTextContains('.alert-info', self::ACCOUNT_NAME);
-        $this->assertSelectorTextContains('.expected-amount', '-69.3');
-        $this->assertCount(3, $crawler->filter('tbody tr'));
+        $this->assertSelectorTextSame('.new-count', '3');
+        $this->assertSelectorTextContains('.page-subtitle', self::ACCOUNT_NAME);
+        $this->assertSelectorTextContains('.expected-amount', '−69.30');
+        $this->assertCount(3, $crawler->filter('tbody tr.item'));
     }
 
     public function testAlreadyImportedTransactionsAreFlagged(): void
@@ -101,8 +100,10 @@ class TransactionImportControllerTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('.alert-warning', '1 of these transactions already exists!');
-        // The already imported transaction is part of the account balance
-        $this->assertSelectorTextContains('.expected-amount', '-103.6');
+        $this->assertSelectorTextSame('.new-count', '2');
+        // The already imported transaction is part of the account balance: it is
+        // not counted twice
+        $this->assertSelectorTextContains('.expected-amount', '−69.30');
         $this->assertCount(1, $crawler->filter('tbody tr.existing-transaction'));
         $this->assertCount(2, $crawler->filter('tbody tr.new-transaction'));
     }
@@ -316,8 +317,8 @@ class TransactionImportControllerTest extends WebTestCase
         $cells = $row->filter('td');
 
         $this->assertStringContainsStringIgnoringCase($label, $cells->eq(0)->text());
-        $this->assertSame($amount, $cells->eq(1)->text());
-        $this->assertSame($date, $cells->eq(2)->text());
-        $this->assertSame(self::ACCOUNT_NAME, $cells->eq(3)->text());
+        $this->assertSame($date, $cells->eq(1)->text());
+        $this->assertSame(self::ACCOUNT_NAME, $cells->eq(2)->text());
+        $this->assertStringContainsString($amount, $cells->eq(3)->text());
     }
 }

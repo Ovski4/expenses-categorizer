@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{% trans %}Import transactions{% endtrans %}{% endblock %}
+{% block title %}{% trans %}Import from a file{% endtrans %}{% endblock %}
 
 {% block navbar %}
     {% include 'navbar.html.twig' with {'current': 'import_transaction'} %}
@@ -8,21 +8,23 @@
 
 {% block body %}
     <div class="page-header">
-        <h1>{% trans %}Import transactions{% endtrans %}</h1>
+        <div>
+            <h1>{% trans %}Import from a file{% endtrans %}</h1>
+            <p class="page-subtitle">{{ parser.label|trans }}</p>
+        </div>
     </div>
 
-    <div class="panel form-panel">
-        <h2 class="mb-3">
-            {% trans %}From a{% endtrans %}
-            {{ parser.label|trans }}
-        </h2>
-
+    <div class="form-panel upload-form">
         {{ form_start(form) }}
             {{ form_widget(form) }}
             <button class="btn btn-primary">
                 {% trans %}Import{% endtrans %}
             </button>
         {{ form_end(form) }}
+    </div>
+
+    <div class="form-footer">
+        <a class="btn btn-outline-primary" href="{{ path('transaction_import_index') }}">{% trans %}Choose another source{% endtrans %}</a>
     </div>
 
     <script type="text/javascript">

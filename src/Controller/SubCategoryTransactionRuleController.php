@@ -30,9 +30,11 @@ class SubCategoryTransactionRuleController extends AbstractController
         $filterForm = $formFactory->create(SubCategoryTransactionRuleFilterType::class);
 
         $queryBuilder = $entityManager->createQueryBuilder()
-            ->select('rule')
+            ->select('rule', 'subCategory', 'topCategory')
             ->from(SubCategoryTransactionRule::class, 'rule')
-            ->orderBy('rule.updatedAt', 'desc')
+            ->innerJoin('rule.subCategory', 'subCategory')
+            ->innerJoin('subCategory.topCategory', 'topCategory')
+            ->orderBy('subCategory.name', 'asc')
             ->addOrderBy('rule.contains', 'asc')
         ;
 
@@ -42,8 +44,16 @@ class SubCategoryTransactionRuleController extends AbstractController
             $filterBuilderUpdater->addFilterConditions($filterForm, $queryBuilder);
         }
 
+        /** @var SubCategoryTransactionRule[] $rules */
+        $rules = $queryBuilder->getQuery()->getResult();
+        $rulesBySubCategory = [];
+
+        foreach ($rules as $rule) {
+            $rulesBySubCategory[(string) $rule->getSubCategory()->getId()][] = $rule;
+        }
+
         return $this->render('sub_category_transaction_rule/index.html.twig', [
-            'sub_category_transaction_rules' => $queryBuilder->getQuery()->getResult(),
+            'rules_by_sub_category' => $rulesBySubCategory,
             'filter_form' => $filterForm->createView(),
             'has_filters' => $hasFilters,
         ]);

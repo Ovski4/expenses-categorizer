@@ -60,6 +60,14 @@ const clearMarkers = (cell) => {
     cell.querySelectorAll('.sub-category-marker').forEach((marker) => marker.remove());
 };
 
+const decrementUncategorizedCount = () => {
+    const count = document.getElementById('uncategorized-count');
+
+    if (count) {
+        count.textContent = Math.max(0, Number(count.textContent) - 1);
+    }
+};
+
 /**
  * Replaces the form with the plain category name, so the cell becomes
  * indistinguishable from a row that was already categorized on page load.
@@ -67,12 +75,15 @@ const clearMarkers = (cell) => {
 const settleRow = (form, select, subCategoryName, labels) => {
     const cell = form.parentNode;
     const row = form.closest('tr');
+    const dot = document.createElement('span');
+    dot.className = `category-dot category-color-${select.selectedOptions[0].dataset.color}`;
 
     moveFocusToNextRow(select);
 
     clearMarkers(cell);
     form.remove();
-    cell.insertBefore(document.createTextNode(subCategoryName), cell.firstChild);
+    cell.prepend(dot, subCategoryName);
+    decrementUncategorizedCount();
 
     if (row) {
         row.classList.remove('uncategorized-transaction');

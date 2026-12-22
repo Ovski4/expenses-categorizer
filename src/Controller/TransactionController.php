@@ -8,12 +8,13 @@ use App\Exception\InvalidSubCategoryAssignmentException;
 use App\FilterForm\TransactionFilterType;
 use App\Form\TransactionType;
 use App\Repository\SubCategoryRepository;
+use App\Services\TransactionDayLister;
 use App\Services\TransactionDiffChecker;
 use App\Services\TransactionSubCategoryAssigner;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Elasticsearch\Common\Exceptions\NoNodesAvailableException;
-use Pagerfanta\Doctrine\ORM\QueryAdapter;
+use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdaterInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,6 +30,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[Route('/transaction')]
 class TransactionController extends AbstractController
 {
+    private const TRANSACTIONS_PER_PAGE = 20;
+
     #[Route('/', methods: ['GET'], name: 'transaction_index')]
     public function index(
         Request $request,
@@ -36,20 +39,22 @@ class TransactionController extends AbstractController
         EntityManagerInterface $entityManager,
         FilterBuilderUpdaterInterface $filterBuilderUpdater,
         SubCategoryRepository $subCategoryRepository,
+        TransactionDayLister $dayLister,
     ): Response {
-        $hasFilters = false;
         $filterForm = $formFactory->create(TransactionFilterType::class);
+        $hasFilters = $request->query->has($filterForm->getName());
 
         $queryBuilder = $entityManager->createQueryBuilder()
-            ->select('transaction', 'account', 'subCategory')
+            ->select('transaction', 'account', 'subCategory', 'topCategory')
             ->from(Transaction::class, 'transaction')
             ->leftJoin('transaction.account', 'account')
             ->leftJoin('transaction.subCategory', 'subCategory')
+            ->leftJoin('subCategory.topCategory', 'topCategory')
             ->orderBy('transaction.createdAt', 'desc')
+            ->addOrderBy('transaction.label', 'asc')
         ;
 
-        if ($request->query->has($filterForm->getName())) {
-            $hasFilters = true;
+        if ($hasFilters) {
             $filterForm->submit($request->query->all($filterForm->getName()));
 
             try {
@@ -59,12 +64,17 @@ class TransactionController extends AbstractController
             }
         }
 
-        $adapter = new QueryAdapter($queryBuilder);
-        $pagerfanta = new Pagerfanta($adapter);
-        $pagerfanta->setMaxPerPage(20);
+        $summary = $dayLister->summarize($queryBuilder);
 
-        if ($request->query->has('page')) {
-            $pagerfanta->setCurrentPage($request->query->getInt('page'));
+        // One item per page: an item is the list of the days of a page
+        $pagerfanta = new Pagerfanta(new ArrayAdapter($dayLister->paginate($summary->days, self::TRANSACTIONS_PER_PAGE)));
+        $pagerfanta->setMaxPerPage(1);
+        $pagerfanta->setNormalizeOutOfRangePages(true);
+        $pagerfanta->setCurrentPage(max(1, $request->query->getInt('page', 1)));
+
+        $days = [...$pagerfanta->getCurrentPageResults()][0] ?? [];
+        if ([] !== $days) {
+            $dayLister->load($queryBuilder, $days);
         }
 
         $subCategories = [
@@ -73,6 +83,8 @@ class TransactionController extends AbstractController
         ];
 
         return $this->render('transaction/index.html.twig', [
+            'days' => $days,
+            'summary' => $summary,
             'pager' => $pagerfanta,
             'filter_form' => $filterForm->createView(),
             'has_filters' => $hasFilters,

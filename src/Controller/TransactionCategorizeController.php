@@ -2,9 +2,12 @@
 
 namespace App\Controller;
 
+use App\Dto\TransactionDay;
+use App\Entity\Transaction;
 use App\Event\TransactionCategorizedEvent;
 use App\Event\TransactionCategoryChangedEvent;
 use App\Event\TransactionMatchesMultipleRulesEvent;
+use App\Repository\TransactionRepository;
 use App\Services\TransactionCategorizer;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -16,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class TransactionCategorizeController extends AbstractController
 {
     #[Route('/categorize', name: 'transaction_categorize', methods: ['PATCH', 'GET'])]
-    public function categorize(Request $request, TransactionCategorizer $transactionCategorizer, EventDispatcherInterface $dispatcher): Response
+    public function categorize(Request $request, TransactionCategorizer $transactionCategorizer, EventDispatcherInterface $dispatcher, TransactionRepository $transactionRepository): Response
     {
         if ($request->isMethod('PATCH')) {
             $transactions = [];
@@ -57,12 +60,46 @@ class TransactionCategorizeController extends AbstractController
 
             $transactionCategorizer->categorizeAllSync();
 
+            usort(
+                $errors,
+                fn (array $a, array $b) => $b['transaction']->getCreatedAt() <=> $a['transaction']->getCreatedAt()
+            );
+            $conflictIds = array_map(
+                fn (array $error) => (string) $error['transaction']->getId(),
+                $errors
+            );
+
             return $this->render('transaction/categorize.html.twig', [
-                'transactions' => $transactions,
+                'days' => $this->groupByDay($transactions),
+                'categorized_count' => count($transactions),
                 'errors' => $errors,
+                'unmatched_transactions' => array_filter(
+                    $transactionRepository->findUncategorized(),
+                    fn (Transaction $transaction) => !in_array((string) $transaction->getId(), $conflictIds, true)
+                ),
             ]);
         }
 
         return $this->render('transaction/categorize.html.twig');
+    }
+
+    /**
+     * @param Transaction[] $transactions
+     *
+     * @return array<string, TransactionDay> latest first
+     */
+    private function groupByDay(array $transactions): array
+    {
+        $days = [];
+
+        foreach ($transactions as $transaction) {
+            $date = $transaction->getCreatedAt()->format('Y-m-d');
+            $days[$date] ??= new TransactionDay(new \DateTimeImmutable($date));
+            $days[$date]->transactions[] = $transaction;
+        }
+
+        krsort($days);
+
+        return $days;
     }
 }

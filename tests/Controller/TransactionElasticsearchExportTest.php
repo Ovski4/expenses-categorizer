@@ -115,8 +115,8 @@ class TransactionElasticsearchExportTest extends WebTestCase
 
         $crawler = $this->export();
 
-        // Total, synced, created, updated
-        $this->assertSame(['3', '3', '2', '1'], $crawler->filter('table tbody td')->extract(['_text']));
+        // Synced, created, updated
+        $this->assertSame(['3', '2', '1'], $crawler->filter('.summary dd')->extract(['_text']));
         $this->assertCount(0, $crawler->filter('.alert-danger'));
         $this->assertFalse($this->isStoredAsToSync($biocoop));
         $this->assertFalse($this->isStoredAsToSync($payslip));
@@ -132,7 +132,7 @@ class TransactionElasticsearchExportTest extends WebTestCase
         $crawler = $this->export();
 
         $this->assertSame(['Biocoop'], $this->indexedLabels);
-        $this->assertSame(['1', '1', '1', '0'], $crawler->filter('table tbody td')->extract(['_text']));
+        $this->assertSame(['1', '1', '0'], $crawler->filter('.summary dd')->extract(['_text']));
     }
 
     public function testWithNothingToSyncTheCountsAreZero(): void
@@ -142,7 +142,7 @@ class TransactionElasticsearchExportTest extends WebTestCase
         $crawler = $this->export();
 
         $this->assertSame([], $this->indexedLabels);
-        $this->assertSame(['0', '0', '0', '0'], $crawler->filter('table tbody td')->extract(['_text']));
+        $this->assertSame(['0', '0', '0'], $crawler->filter('.summary dd')->extract(['_text']));
     }
 
     public function testElasticsearchBeingDownIsReportedAndNothingIsMarkedAsSynced(): void
@@ -155,7 +155,7 @@ class TransactionElasticsearchExportTest extends WebTestCase
         $crawler = $this->export();
 
         $this->assertSame('Elasticsearch seems to be down', $crawler->filter('.alert-danger')->text());
-        $this->assertCount(0, $crawler->filter('table tbody td'));
+        $this->assertCount(0, $crawler->filter('.summary dd'));
         $this->assertTrue($this->isStoredAsToSync($transaction));
     }
 }

@@ -29,14 +29,14 @@ class TagControllerTest extends WebTestCase
         $this->client->request('GET', '/tag/');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h1', 'Tag list');
+        $this->assertSelectorTextContains('h1', 'Tags');
         $this->assertSelectorTextNotContains('td', 'Tag 1');
     }
 
     private function createTag(): void
     {
         $this->client->request('GET', '/tag/');
-        $crawler = $this->client->clickLink('Create a new tag');
+        $crawler = $this->client->clickLink('New tag');
 
         $buttonCrawlerNode = $crawler->selectButton('Save');
         $form = $buttonCrawlerNode->form();
