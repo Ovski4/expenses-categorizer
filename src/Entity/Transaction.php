@@ -11,6 +11,7 @@ use Ramsey\Uuid\Doctrine\UuidGenerator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[ORM\Entity(repositoryClass: TransactionRepository::class)]
+#[ORM\Index(name: 'transaction_balance', columns: ['account_id', 'created_at', 'amount'])]
 #[ORM\HasLifecycleCallbacks]
 #[TransactionSubCategoryIsLogicalConstraint]
 class Transaction
