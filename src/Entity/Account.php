@@ -33,6 +33,15 @@ class Account
     #[ORM\Column(type: 'string', length: 3)]
     protected ?string $currency = null;
 
+    #[ORM\Column(type: 'string', length: 20, enumType: AccountType::class, options: ['default' => 'checking'])]
+    protected AccountType $type = AccountType::Checking;
+
+    /**
+     * What was in the account before its first transaction.
+     */
+    #[ORM\Column(type: 'float', options: ['default' => 0])]
+    protected float $startingBalance = 0.0;
+
     public function __toString()
     {
         return $this->name;
@@ -81,6 +90,30 @@ class Account
     public function setCurrency(string $currency): self
     {
         $this->currency = $currency;
+
+        return $this;
+    }
+
+    public function getType(): AccountType
+    {
+        return $this->type;
+    }
+
+    public function setType(AccountType $type): self
+    {
+        $this->type = $type;
+
+        return $this;
+    }
+
+    public function getStartingBalance(): float
+    {
+        return $this->startingBalance;
+    }
+
+    public function setStartingBalance(float $startingBalance): self
+    {
+        $this->startingBalance = $startingBalance;
 
         return $this;
     }

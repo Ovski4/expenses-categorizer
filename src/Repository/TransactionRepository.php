@@ -100,7 +100,7 @@ class TransactionRepository extends ServiceEntityRepository
             ->getSingleScalarResult()
         ;
 
-        return (float) ($sum ?? 0);
+        return $account->getStartingBalance() + (float) ($sum ?? 0);
     }
 
     public function getBalanceByTag(Tag $tag): float

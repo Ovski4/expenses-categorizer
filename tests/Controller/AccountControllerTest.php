@@ -43,6 +43,8 @@ class AccountControllerTest extends WebTestCase
         $this->client->submit($form, [
             'account[name]' => 'Account 1',
             'account[currency]' => 'EUR',
+            'account[type]' => 'savings',
+            'account[startingBalance]' => '120.5',
         ]);
 
         // Check redirection
@@ -50,6 +52,8 @@ class AccountControllerTest extends WebTestCase
         $this->client->followRedirect();
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('td', 'Account 1');
+        $this->assertAnySelectorTextContains('td', 'Savings');
+        $this->assertSelectorTextContains('td.amount', '120.50');
     }
 
     private function editAccount(): void
@@ -74,6 +78,7 @@ class AccountControllerTest extends WebTestCase
         // Edit the account
         $this->client->submit($form, [
             'account[name]' => 'Account edited',
+            'account[startingBalance]' => '',
         ]);
 
         $this->client->submit($form);
@@ -83,6 +88,7 @@ class AccountControllerTest extends WebTestCase
         $crawler = $this->client->followRedirect();
         $this->assertSelectorTextNotContains('td', 'Account 1');
         $this->assertSelectorTextContains('td', 'Account edited');
+        $this->assertSelectorTextContains('td.amount', '0.00');
     }
 
     private function deleteAccount(): void

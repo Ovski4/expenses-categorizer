@@ -21,6 +21,7 @@
             <tr>
                 <th scope="col">{% trans %}Name{% endtrans %}</th>
                 <th scope="col">{% trans %}Aliases{% endtrans %}</th>
+                <th scope="col">{% trans %}Type{% endtrans %}</th>
                 <th scope="col">{% trans %}Currency{% endtrans %}</th>
                 <th scope="col" class="amount">{% trans %}Balance{% endtrans %}</th>
                 <th scope="col" class="actions">{% trans %}Actions{% endtrans %}</th>
@@ -31,6 +32,7 @@
             <tr class="item">
                 <td class="item-title">{{ account.name }}</td>
                 <td class="item-meta">{{ account.aliases | join(', ') }}</td>
+                <td class="d-none d-lg-table-cell">{{ account.type.label|trans }}</td>
                 <td class="item-side">{{ account.currency }}</td>
                 <td class="amount">{{ balances[account.id]|money(account.currency) }}</td>
                 <td class="actions">
@@ -39,7 +41,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="5">{% trans %}No account found{% endtrans %}</td>
+                <td colspan="6">{% trans %}No account found{% endtrans %}</td>
             </tr>
         {% endfor %}
         </tbody>

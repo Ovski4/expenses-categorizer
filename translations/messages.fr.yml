@@ -274,3 +274,10 @@ New: "Nouvelles"
 rule_count: "{0,1}%count% règle|]1,Inf[ %count% règles"
 categorized_count: "{0,1}%count% catégorisée|]1,Inf[ %count% catégorisées"
 Choose a file or drop it here: Choisissez un fichier ou déposez-le ici
+Checking account: Compte courant
+Credit card: Carte de crédit
+Savings: Épargne
+Investment: Placement
+Starting balance: Solde de départ
+What was in the account before its first transaction here. Leave 0 if you have its whole history.: "Ce que contenait le compte avant sa première transaction ici. Laissez 0 si vous avez tout son historique."
+Checking accounts and credit cards are in every graph. Savings and investments are only in the assets.: "Les comptes courants et cartes de crédit sont dans tous les graphiques. L'épargne et les placements sont seulement dans les avoirs."
