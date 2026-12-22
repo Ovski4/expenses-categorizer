@@ -5,22 +5,19 @@ namespace App\Services;
 use App\Dto\AccountSelection;
 use App\Entity\Account;
 use App\Repository\AccountRepository;
-use App\Repository\TransactionRepository;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Reads the accounts and the currency of a graph from the query string.
  *
- * Every account is selected by default, in the currency of the last transaction.
+ * Every account is selected by default, in the currency of the last used one.
  * Closed accounts cannot be picked. They only count when every account is
  * selected, otherwise the past would be incomplete.
  */
 class AccountSelector
 {
-    public function __construct(
-        private readonly AccountRepository $accountRepository,
-        private readonly TransactionRepository $transactionRepository,
-    ) {
+    public function __construct(private readonly AccountRepository $accountRepository)
+    {
     }
 
     /**
@@ -62,26 +59,29 @@ class AccountSelector
 
         $currency = $request->query->getString('currency');
         if (!isset($available[$currency])) {
-            $lastTransaction = $this->transactionRepository->findOneBy(['account' => $accounts], ['createdAt' => 'desc']);
-            $currency = $lastTransaction?->getAccount()?->getCurrency() ?? (string) array_key_first($available);
+            $lastUsed = array_find($open, fn (Account $account) => in_array($account, $accounts, true));
+            $currency = $lastUsed?->getCurrency() ?? (string) array_key_first($available);
         }
 
         $ids = $request->query->all('accounts');
         $pick = fn (array $accounts) => array_filter($accounts, fn (Account $account) => in_array($account->getId(), $ids, true)) ?: $accounts;
 
-        $candidates = $oneCurrency ? $available[$currency] ?? [] : array_merge(...array_values($available));
-        $selected = $pick($candidates);
-        $isEverySelected = count($selected) === count($candidates);
+        // Choosing one currency must not reset the choice made in the others
+        $lists = $oneCurrency ? $available : [$currency => array_merge(...array_values($available))];
+        $picked = array_map($pick, $lists);
+        $selected = $picked[$currency] ?? [];
+        $isEverySelected = count($selected) === count($lists[$currency] ?? []);
 
         if ($isEverySelected) {
             $selected = array_filter($accounts, fn (Account $account) => !$oneCurrency || $account->getCurrency() === $currency);
         }
 
         return new AccountSelection(
+            $oneCurrency,
             $available,
             $selected,
             $isEverySelected,
-            $oneCurrency ? array_merge(...array_values(array_map($pick, $available))) : $selected,
+            array_merge(...array_values($picked)),
             $currency,
             array_filter(['currency' => $request->query->getString('currency'), 'accounts' => $ids]),
         );

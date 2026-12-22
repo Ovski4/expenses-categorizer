@@ -20,6 +20,14 @@ enum AccountType: string
     }
 
     /**
+     * How the assets are split in the graph.
+     */
+    public function getAssetGroup(): string
+    {
+        return $this->isForSpending() ? 'Checking and credit' : $this->getLabel();
+    }
+
+    /**
      * Money is only spent from some accounts. The others are just part of the assets.
      */
     public function isForSpending(): bool

@@ -2,6 +2,7 @@
 
 namespace App\Twig;
 
+use App\Entity\TopCategory;
 use App\Services\CategoryColors;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Intl\Currencies;
@@ -25,6 +26,7 @@ class AppExtension extends AbstractExtension
             new TwigFilter('signed_money', $this->formatSignedMoney(...)),
             new TwigFilter('currency_name', $this->getCurrencyName(...)),
             new TwigFilter('localized_date', $this->formatDate(...)),
+            new TwigFilter('sum', array_sum(...)),
         ];
     }
 
@@ -32,7 +34,13 @@ class AppExtension extends AbstractExtension
     {
         return [
             new TwigFunction('category_color', $this->categoryColors->getColor(...)),
+            new TwigFunction('category_class', $this->getCategoryClass(...)),
         ];
+    }
+
+    public function getCategoryClass(?TopCategory $topCategory): string
+    {
+        return null === $topCategory ? 'category-uncategorized' : 'category-color-'.$this->categoryColors->getColor($topCategory);
     }
 
     public function formatMoney(float $amount, ?string $currency, int $decimals = 2): string

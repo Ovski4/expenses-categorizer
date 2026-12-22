@@ -329,7 +329,7 @@ class GraphControllerTest extends WebTestCase
         $this->createTransaction($dollars, -80.0, '2025-03-04');
         $getSpent = fn (string $query) => $this->getTexts($this->request('/graph/month'.$query), '.summary dd')[0];
 
-        // The currency of the last transaction
+        // The currency of the last used account
         $this->assertSame('30.00 €', $getSpent(''));
         $this->assertSame('10.00 €', $getSpent('?accounts[]='.$first->getId()));
         $this->assertSame('80.00 CA$', $getSpent('?currency=CAD&accounts[]='.$first->getId()));

@@ -181,11 +181,6 @@ class GraphController extends AbstractController
      */
     private function getTopCategories(): array
     {
-        $topCategories = [];
-        foreach ($this->topCategoryRepository->findAll() as $topCategory) {
-            $topCategories[(string) $topCategory->getId()] = $topCategory;
-        }
-
-        return $topCategories;
+        return $this->topCategoryRepository->createQueryBuilder('c', 'c.id')->getQuery()->getResult();
     }
 }

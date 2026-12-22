@@ -10,8 +10,8 @@
 
 {% block graphs %}
     {% set this_month = 'now'|date('Y-m') %}
-    {% set spent = report.spent|reduce((total, amount) => total + amount, 0) %}
-    {% set received = report.received|reduce((total, amount) => total + amount, 0) %}
+    {% set spent = report.spent|sum %}
+    {% set received = report.received|sum %}
     {% set saved = received - spent %}
     {% set month_labels = report.months|map(month => date(month)|localized_date('MMM')) %}
 
@@ -20,7 +20,7 @@
             {% set average = report.averageBefore(this_month, amounts) %}
             <div>
                 <dt>{{ label|trans }}</dt>
-                <dd{{ label == 'Received' ? ' class="amount-positive"' }}>{{ (label == 'Spent' ? spent : received)|money(selection.currency) }}</dd>
+                <dd{{ label == 'Received' ? ' class="amount-positive"' }}>{{ amounts|sum|money(selection.currency) }}</dd>
                 {% if average is not null %}
                     <dd class="summary-detail">{{ '%amount% a month'|trans({'%amount%': average|money(selection.currency)}) }}</dd>
                 {% endif %}
@@ -28,7 +28,7 @@
         {% endfor %}
         <div>
             <dt>{{ (saved < 0 ? 'Overspent' : 'Saved')|trans }}</dt>
-            <dd{{ saved < 0 ? ' class="amount-negative"' }}>{{ saved|abs|money(selection.currency) }}</dd>
+            <dd{{ saved < 0 ? ' class="text-danger"' }}>{{ saved|abs|money(selection.currency) }}</dd>
             {% if received > 0 %}
                 <dd class="summary-detail">{{ (saved < 0 ? '%percent% % more than what came in' : '%percent% % of what came in')|trans({'%percent%': (saved|abs / received * 100)|round}) }}</dd>
             {% endif %}
@@ -51,7 +51,7 @@
     <section>
         <h2>{% trans %}Spending by top category{% endtrans %}</h2>
         {% set biggest_amount = max(report.categories|map(by_month => max(by_month))|merge([1])) %}
-        <div class="table-scroll">
+        <div class="table-responsive">
             <table class="table spending-table">
                 <thead>
                     <tr>
@@ -70,7 +70,7 @@
                                 {# From 0 to 5. The square root tells small amounts apart when the rent is much bigger. #}
                                 <td class="amount heat-{{ ((amount / biggest_amount) ** 0.5 * 5)|round(0, 'ceil') }}">{{ amount ? amount|rounded_money : '-' }}</td>
                             {% endfor %}
-                            <td class="amount">{{ by_month|reduce((total, amount) => total + amount, 0)|rounded_money(selection.currency) }}</td>
+                            <td class="amount">{{ by_month|sum|rounded_money(selection.currency) }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>

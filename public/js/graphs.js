@@ -43,8 +43,8 @@ const lib = {
                 datasets: Object.values(datasets).map(({ label, data, color, fill = false }) => ({
                     label,
                     data: Object.values(data),
-                    fill,
-                    backgroundColor: type === 'line' ? `${COLORS[color]}1a` : COLORS[color],
+                    fill: fill && { target: 'origin', above: `${COLORS[color]}1a` },
+                    backgroundColor: COLORS[color],
                     borderColor: COLORS[color],
                     borderWidth: type === 'line' ? 2 : 0,
                     borderRadius: 2,
@@ -62,25 +62,17 @@ const lib = {
                 plugins: {
                     legend: {
                         align: 'end',
-                        labels: { boxWidth: 12, boxHeight: 12, padding: 16, generateLabels: lib.generateLegend },
+                        labels: { boxWidth: 12, boxHeight: 12, padding: 16 },
                     },
                     tooltip: {
                         callbacks: {
                             label: ({ dataset, raw }) => ` ${dataset.label}: ${format(raw, 2)}`,
-                            labelColor: ({ dataset }) => ({ backgroundColor: dataset.borderColor, borderColor: dataset.borderColor }),
                         },
                     },
                 },
             },
         });
     },
-
-    // Plain squares, also for lines
-    generateLegend: (chart) => Chart.defaults.plugins.legend.labels.generateLabels(chart).map((item) => ({
-        ...item,
-        fillStyle: chart.data.datasets[item.datasetIndex].borderColor,
-        lineWidth: 0,
-    })),
 
     /**
      * A regular form, which also:

@@ -945,10 +945,6 @@ label.required:before {
     font-weight: 400;
 }
 
-.amount-negative {
-    color: var(--danger);
-}
-
 #graphs .summary {
     align-items: flex-start;
     padding-top: 0;
@@ -1018,19 +1014,12 @@ label.required:before {
 }
 
 .expenses a {
-    overflow: hidden;
     color: var(--ink);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .expenses small {
     grid-column: 1 / -1;
     color: var(--ink-muted);
-}
-
-.table-scroll {
-    overflow-x: auto;
 }
 
 #main .spending-table {
@@ -1482,8 +1471,25 @@ label.required:before {
     }
 
     /* The accounts next to the title, the period below the tabs */
+    .graph-header {
+        position: relative;
+    }
+
     .graph-header .page-actions {
         display: contents;
+    }
+
+    /* As wide as the page, wherever the button is */
+    .account-picker {
+        position: static;
+    }
+
+    .account-picker form {
+        top: auto;
+        left: 0;
+        width: auto;
+        max-width: none;
+        margin-top: .25rem;
     }
 
     .graph-header .nav-tabs {

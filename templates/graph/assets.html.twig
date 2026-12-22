@@ -27,10 +27,10 @@
             'stacked': true,
             'currency': currency,
             'labels': report.months|map(month => date(month)|localized_date('MMM')),
-            'datasets': colors|filter((color, kind) => report.history[kind] is defined)|map((color, kind) => {
-                'label': kind|trans,
-                'data': report.history[kind],
-                'color': color,
+            'datasets': report.history|map((balances, group) => {
+                'label': group|trans,
+                'data': balances,
+                'color': colors[group] ?? 'gray',
             }),
         }}) }}
     </section>

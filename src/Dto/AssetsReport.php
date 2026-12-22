@@ -9,8 +9,6 @@ use App\Entity\Account;
  */
 class AssetsReport
 {
-    public const CHECKING_AND_CREDIT = 'Checking and credit';
-
     public float $balance = 0.0;
 
     /**
@@ -24,7 +22,7 @@ class AssetsReport
     public array $accounts = [];
 
     /**
-     * @var array<string, array<string, float>> balances at the end of each month, indexed by kind of account
+     * @var array<string, array<string, float>> balances at the end of each month, indexed by asset group
      */
     public array $history = [];
 

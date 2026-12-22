@@ -72,6 +72,23 @@ class SpendingReport
     }
 
     /**
+     * Sub categories are sorted by total, biggest first.
+     *
+     * @return array<string, float> what the ones after the $skipped first add up to, by month. Empty when there is none.
+     */
+    public function getOtherSubCategories(string $topCategoryId, int $skipped): array
+    {
+        $others = array_slice($this->subCategories[$topCategoryId], $skipped);
+        $totals = [];
+
+        foreach ([] === $others ? [] : $this->getMonths() as $month) {
+            $totals[$month] = array_sum(array_column($others, $month));
+        }
+
+        return $totals;
+    }
+
+    /**
      * @return list<float> the total spent since the start of the month, on each day
      */
     public function getSpentSoFar(string $month, int $lastDay): array

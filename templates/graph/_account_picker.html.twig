@@ -1,5 +1,5 @@
 {# Spending: one list of accounts per currency, only one is shown. Assets: a single list. #}
-{% set storage_key = is_assets ? 'assets-accounts' : 'spending-accounts' %}
+{% set storage_key = selection.oneCurrency ? 'spending-accounts' : 'assets-accounts' %}
 <script>
     // Before anything is displayed: use the accounts picked last time, unless the url already holds some
     {
@@ -15,14 +15,14 @@
 <details class="account-picker" data-storage-key="{{ storage_key }}">
     <summary class="btn btn-outline-secondary">
         {{ selection.isEverySelected ? 'All accounts'|trans : 'account_count'|trans({'%count%': selection.selected|length}) }}
-        {%- if not is_assets %} ({{ selection.currency }}){% endif %}
+        {%- if selection.oneCurrency %} ({{ selection.currency }}){% endif %}
         <i class="fas fa-chevron-down" aria-hidden="true"></i>
     </summary>
     <form>
         {% for name, value in app.request.query %}
             {% if name in ['month', 'year'] %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
         {% endfor %}
-        {% if not is_assets %}
+        {% if selection.oneCurrency %}
             <div class="currencies">
                 {% for currency in selection.available|keys %}
                     <label>
@@ -36,8 +36,8 @@
         <button type="button" class="btn btn-link clear-all">{% trans %}Clear all{% endtrans %}</button>
         <div class="accounts">
             {% for currency, accounts in selection.available %}
-                <fieldset data-currency="{{ currency }}"{{ not is_assets and currency != selection.currency ? ' hidden' }}>
-                    {% if is_assets %}<legend>{{ currency|currency_name }}</legend>{% endif %}
+                <fieldset data-currency="{{ currency }}"{{ selection.oneCurrency and currency != selection.currency ? ' hidden' }}>
+                    {% if not selection.oneCurrency %}<legend>{{ currency|currency_name }}</legend>{% endif %}
                     {% for account in accounts %}
                         <label>
                             <input
@@ -56,7 +56,7 @@
         </div>
         <button class="btn btn-primary">{% trans %}Show these accounts{% endtrans %}</button>
         <small>
-            {% if not is_assets %}{% trans %}Transfers are never counted. Savings and investments are in the assets.{% endtrans %}{% endif %}
+            {% if selection.oneCurrency %}{% trans %}Transfers are never counted. Savings and investments are in the assets.{% endtrans %}{% endif %}
             {% trans %}Your choice is saved in this browser.{% endtrans %}
         </small>
     </form>

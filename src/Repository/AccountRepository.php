@@ -47,7 +47,7 @@ class AccountRepository extends ServiceEntityRepository
      * Leaves out the closed accounts: an empty one is only kept when it was used
      * lately, like a credit card that was just paid off.
      *
-     * @return Account[]
+     * @return Account[] last used first
      */
     public function findOpen(): array
     {
@@ -57,7 +57,8 @@ class AccountRepository extends ServiceEntityRepository
             ->having('ABS(a.startingBalance + COALESCE(SUM(t.amount), 0)) >= 0.005')
             ->orHaving('MAX(t.createdAt) >= :recently')
             ->setParameter('recently', new \DateTimeImmutable('-3 months'))
-            ->orderBy('a.name', 'asc')
+            ->addSelect('MAX(t.createdAt) AS HIDDEN lastUsedAt')
+            ->orderBy('lastUsedAt', 'desc')
             ->getQuery()
             ->getResult()
         ;

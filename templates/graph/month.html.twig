@@ -81,7 +81,7 @@
             <ul class="expenses">
                 {% for transaction in biggest_expenses %}
                     <li>
-                        <a href="{{ path('transaction_edit', {'id': transaction.id}) }}">{{ transaction.label|capitalize }}</a>
+                        <a class="text-truncate" href="{{ path('transaction_edit', {'id': transaction.id}) }}">{{ transaction.label|capitalize }}</a>
                         <span class="amount">{{ transaction.amount|money(selection.currency) }}</span>
                         <small>
                             {{ include('graph/_category.html.twig', {'id': transaction.subCategory ? transaction.subCategory.topCategory.id : ''}) }},

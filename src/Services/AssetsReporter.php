@@ -23,30 +23,28 @@ class AssetsReporter
      */
     public function report(array $accounts): array
     {
-        $amounts = [];
-        foreach ($this->transactionRepository->sumByAccountAndMonth($accounts) as $row) {
-            $amounts[$row['account']][$row['month']] = (float) $row['amount'];
-        }
-
         $accountsByCurrency = [];
         foreach ($accounts as $account) {
             $accountsByCurrency[(string) $account->getCurrency()][] = $account;
         }
 
-        $reports = array_map(fn (array $accounts) => $this->reportCurrency($accounts, $amounts), $accountsByCurrency);
+        $reports = array_map($this->reportCurrency(...), $accountsByCurrency);
 
         // Every account of a currency may have been closed for long
         return array_filter($reports, fn (AssetsReport $report) => $report->hasHistory());
     }
 
     /**
-     * @param Account[]                           $accounts
-     * @param array<string, array<string, float>> $amounts  indexed by account id, then by month
+     * @param Account[] $accounts
      */
-    private function reportCurrency(array $accounts, array $amounts): AssetsReport
+    private function reportCurrency(array $accounts): AssetsReport
     {
-        $ids = array_map(fn (Account $account) => $account->getId(), $accounts);
-        $report = new AssetsReport($this->getMonths(array_intersect_key($amounts, array_flip($ids))));
+        $amounts = [];
+        foreach ($this->transactionRepository->sumByAccountAndMonth($accounts) as $row) {
+            $amounts[$row['account']][$row['month']] = (float) $row['amount'];
+        }
+
+        $report = new AssetsReport($this->getMonths($amounts));
         $lastYear = (new \DateTimeImmutable('last year'))->format('Y-12');
 
         foreach ($accounts as $account) {
@@ -58,11 +56,13 @@ class AssetsReporter
             $report->change += $change;
             $report->accounts[] = ['account' => $account, 'balance' => $balance, 'change' => $change];
 
-            $kind = $account->getType()->isForSpending() ? AssetsReport::CHECKING_AND_CREDIT : $account->getType()->getLabel();
+            $group = $account->getType()->getAssetGroup();
             foreach ($report->months as $month) {
-                $report->history[$kind][$month] = ($report->history[$kind][$month] ?? 0.0) + $this->getBalance($account, $accountAmounts, $month);
+                $report->history[$group][$month] = ($report->history[$group][$month] ?? 0.0) + $this->getBalance($account, $accountAmounts, $month);
             }
         }
+
+        ksort($report->history);
 
         return $report;
     }
