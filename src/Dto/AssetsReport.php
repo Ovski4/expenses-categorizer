@@ -34,4 +34,17 @@ class AssetsReport
     public function __construct(public readonly array $months)
     {
     }
+
+    public function hasHistory(): bool
+    {
+        foreach ($this->history as $balances) {
+            foreach ($balances as $balance) {
+                if (abs($balance) >= 0.005) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 }

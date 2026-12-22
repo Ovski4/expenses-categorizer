@@ -65,5 +65,4 @@ rule_count: "{0,1}%count% rule|]1,Inf[ %count% rules"
 categorized_count: "{0,1}%count% categorized|]1,Inf[ %count% categorized"
 Choose a file or drop it here: Choose a file or drop it here
 account_count: "{0,1}%count% account|]1,Inf[ %count% accounts"
-selected_count: "%selected% of %count% accounts"
 average_of_months: "{0}Average|{1}Previous month|]1,Inf[ Average of %count% months"

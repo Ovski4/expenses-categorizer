@@ -269,6 +269,54 @@ class GraphControllerTest extends WebTestCase
         $this->assertCount(2, $crawler->filter('.account-picker [type=checkbox]'));
     }
 
+    public function testClosedAccountsStillCountInThePast(): void
+    {
+        $open = $this->createAccount('Open');
+        $this->createTransaction($open, 1000.0, '-20 months');
+        $this->createTransaction($open, -5.0, 'first day of -5 months');
+        $closed = $this->createAccount('Closed');
+        $this->createTransaction($closed, 300.0, 'first day of -6 months');
+        $this->createTransaction($closed, -300.0, 'first day of -5 months');
+        $getMonth = fn (string $date) => (new \DateTimeImmutable($date))->format('Y-m');
+
+        $crawler = $this->request('/graph/assets');
+        $history = $this->getGraph($crawler)['datasets']['Checking and credit']['data'];
+        $this->assertEquals(1300, $history[$getMonth('first day of -6 months')]);
+        $this->assertEquals(995, $history[$getMonth('first day of -5 months')]);
+        $this->assertSame(['Open'], $this->getTexts($crawler, '.item-title'));
+
+        $url = '/graph/month?month='.$getMonth('first day of -5 months');
+        $this->assertSame('305.00 €', $this->getTexts($this->request($url), '.summary dd')[0]);
+    }
+
+    public function testClosedAccountsDoNotCountWhenSomeAccountsArePicked(): void
+    {
+        $picked = $this->createAccount('Picked');
+        $other = $this->createAccount('Other');
+        $closed = $this->createAccount('Closed');
+        $this->createTransaction($picked, -10.0, '2020-01-10');
+        $this->createTransaction($other, -20.0, '2020-01-10');
+        $this->createTransaction($closed, -40.0, '2020-01-10');
+        $this->createTransaction($closed, 40.0, '2020-01-11');
+
+        $this->assertSame('70.00 €', $this->getTexts($this->request('/graph/month'), '.summary dd')[0]);
+        $this->assertSame('10.00 €', $this->getTexts($this->request('/graph/month?accounts[]='.$picked->getId()), '.summary dd')[0]);
+    }
+
+    public function testCurrencyWithOnlyClosedAccountsCanStillBeSeen(): void
+    {
+        $this->createTransaction($this->createAccount('Open'), -10.0, '2020-02-10');
+        $closed = $this->createAccount('Closed', 'CAD');
+        $this->createTransaction($closed, -40.0, '2020-01-10');
+        $this->createTransaction($closed, 40.0, '2020-01-11');
+
+        $crawler = $this->request('/graph/month?currency=CAD');
+        $this->assertSame('40.00 CA$', $this->getTexts($crawler, '.summary dd')[0]);
+        $this->assertStringContainsString('Closed accounts only', $crawler->filter('.accounts')->text());
+
+        $this->assertSame(['Euro'], $this->getTexts($this->request('/graph/assets'), '.summary dt'));
+    }
+
     public function testOnlyThePickedAccountsAreCounted(): void
     {
         $first = $this->createAccount('First');

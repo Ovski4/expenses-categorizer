@@ -14,12 +14,8 @@
 </script>
 <details class="account-picker" data-storage-key="{{ storage_key }}">
     <summary class="btn btn-outline-secondary">
-        {% if is_assets %}
-            {% set count = selection.available|reduce((total, accounts) => total + accounts|length, 0) %}
-            {{ selection.selected|length == count ? 'All accounts'|trans : 'selected_count'|trans({'%selected%': selection.selected|length, '%count%': count}) }}
-        {% else %}
-            {{ 'account_count'|trans({'%count%': selection.selected|length}) }} ({{ selection.currency }})
-        {% endif %}
+        {{ selection.isEverySelected ? 'All accounts'|trans : 'account_count'|trans({'%count%': selection.selected|length}) }}
+        {%- if not is_assets %} ({{ selection.currency }}){% endif %}
         <i class="fas fa-chevron-down" aria-hidden="true"></i>
     </summary>
     <form>
@@ -52,6 +48,8 @@
                             >
                             <span>{{ account.name }}<small>{{ account.type.label|trans }}</small></span>
                         </label>
+                    {% else %}
+                        <p>{% trans %}Closed accounts only{% endtrans %}</p>
                     {% endfor %}
                 </fieldset>
             {% endfor %}

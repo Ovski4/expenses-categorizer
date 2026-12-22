@@ -317,5 +317,5 @@ Others: Autres
 Each graph has its own scale: Chaque graphique a sa propre échelle
 What you have, at the end of each month: "Ce que vous avez, à la fin de chaque mois"
 account_count: "{0,1}%count% compte|]1,Inf[ %count% comptes"
-selected_count: "%selected% comptes sur %count%"
 average_of_months: "{0}Moyenne|{1}Mois précédent|]1,Inf[ Moyenne sur %count% mois"
+Closed accounts only: Comptes clôturés uniquement

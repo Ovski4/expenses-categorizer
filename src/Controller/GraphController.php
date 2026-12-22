@@ -126,11 +126,11 @@ class GraphController extends AbstractController
     {
         $selection = $this->accountSelector->selectForAssets($request);
 
-        if ([] === $selection->selected) {
+        $reports = $assetsReporter->report($selection->selected);
+
+        if ([] === $reports) {
             return $this->renderEmpty($selection);
         }
-
-        $reports = $assetsReporter->report($selection->selected);
 
         return $this->render('graph/assets.html.twig', [
             'selection' => $selection,

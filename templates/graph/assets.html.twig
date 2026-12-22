@@ -50,7 +50,7 @@
                     <th scope="rowgroup" colspan="3">{{ code|currency_name }}</th>
                     <td class="amount">{{ report.balance|money(code) }}</td>
                 </tr>
-                {% for row in report.accounts %}
+                {% for row in report.accounts|filter(row => row.account in selection.available[code]) %}
                     <tr class="item">
                         <td class="item-title">{{ row.account.name }}</td>
                         <td class="item-meta">{{ row.account.type.label|trans }}</td>

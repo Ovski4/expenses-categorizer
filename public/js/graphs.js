@@ -93,7 +93,8 @@ const lib = {
         const getInputs = (elements) => elements.flatMap((element) => [...element.querySelectorAll('[type=checkbox]')]);
         const getVisibleInputs = () => getInputs(groups.filter((group) => !group.hidden));
         const update = () => {
-            form.querySelector('.btn-primary').disabled = !getVisibleInputs().some((input) => input.checked);
+            const inputs = getVisibleInputs();
+            form.querySelector('.btn-primary').disabled = inputs.length > 0 && !inputs.some((input) => input.checked);
         };
         const checkAll = (checked) => {
             getVisibleInputs().forEach((input) => { input.checked = checked; });

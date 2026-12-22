@@ -10,14 +10,15 @@ use App\Entity\Account;
 final readonly class AccountSelection
 {
     /**
-     * @param array<string, list<Account>> $available  indexed by currency
-     * @param Account[]                    $selected
+     * @param array<string, list<Account>> $available  the open ones, indexed by currency
+     * @param Account[]                    $selected   along with the closed ones when every account is selected
      * @param Account[]                    $ticked     the picked ones in every currency, when only one is displayed
      * @param array<string, mixed>         $parameters keeps the selection from one page to the next
      */
     public function __construct(
         public array $available,
         public array $selected,
+        public bool $isEverySelected,
         public array $ticked,
         public string $currency,
         public array $parameters,
