@@ -22,7 +22,6 @@ class ElasticsearchSyncStatusUpdater
     {
         $objectManager = $args->getObjectManager();
         $unitOfWork = $objectManager->getUnitOfWork();
-        $transactions = [];
 
         foreach ($unitOfWork->getScheduledEntityUpdates() as $entity) {
             // For some reason the ramsey uuid ends up in the changeset since upgrading to symfony 6. Ignore it.
@@ -30,6 +29,9 @@ class ElasticsearchSyncStatusUpdater
             if (1 === count($changes) && isset($changes['id'])) {
                 continue;
             }
+
+            // Reset for each entity: transactions of the previous ones are already handled
+            $transactions = [];
 
             if ($entity instanceof SubCategory) {
                 $transactions = $this->transactionRepository->findBy(['subCategory' => $entity->getId()]);
