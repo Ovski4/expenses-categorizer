@@ -7,7 +7,7 @@
         >
             <input type="hidden" name="_method" value="PATCH">
             <input type="hidden" name="_token" value="{{ csrf_token('set-sub-category' ~ transaction.id) }}">
-            <select name="subCategory" class="custom-select custom-select-sm">
+            <select name="subCategory" class="custom-select custom-select-sm" aria-label="{{ 'Sub category'|trans }}">
                 <option value="">{% trans %}Select a category{% endtrans %}</option>
                 {% for topCategoryName, subCategories in sub_categories[transaction.type] %}
                     <optgroup label="{{ topCategoryName }}">

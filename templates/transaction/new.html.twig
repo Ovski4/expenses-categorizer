@@ -7,13 +7,17 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Create a new transaction{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Create a new transaction{% endtrans %}</h1>
+    </div>
 
     {{ include('transaction/_form.html.twig') }}
 
-    <a class="btn btn-outline-primary" href="{{ path('transaction_index') }}">
-        {% trans %}Go back to the transaction list{% endtrans %}
-    </a>
+    <div class="form-footer">
+        <a class="btn btn-outline-primary" href="{{ path('transaction_index') }}">
+            {% trans %}Go back to the transaction list{% endtrans %}
+        </a>
+    </div>
 {% endblock %}
 
 {% block javascripts %}

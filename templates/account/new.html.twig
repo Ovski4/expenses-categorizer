@@ -7,13 +7,17 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Create a new account{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Create a new account{% endtrans %}</h1>
+    </div>
 
     {{ include('account/_form.html.twig') }}
 
-    <a type="button" class="btn btn-outline-primary" href="{{ path('account_index') }}">
-        {% trans %}Go back to the account list{% endtrans %}
-    </a>
+    <div class="form-footer">
+        <a class="btn btn-outline-primary" href="{{ path('account_index') }}">
+            {% trans %}Go back to the account list{% endtrans %}
+        </a>
+    </div>
 {% endblock %}
 
 {% block javascripts %}

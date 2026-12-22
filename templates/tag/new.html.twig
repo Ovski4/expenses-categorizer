@@ -7,11 +7,15 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Create a new tag{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Create a new tag{% endtrans %}</h1>
+    </div>
 
     {{ include('tag/_form.html.twig') }}
 
-    <a class="btn btn-outline-primary" href="{{ path('tag_index') }}">
-        {% trans %}Go back to the tag list{% endtrans %}
-    </a>
+    <div class="form-footer">
+        <a class="btn btn-outline-primary" href="{{ path('tag_index') }}">
+            {% trans %}Go back to the tag list{% endtrans %}
+        </a>
+    </div>
 {% endblock %}

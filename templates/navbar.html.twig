@@ -1,54 +1,67 @@
-<nav class="navbar navbar-dark bg-primary">
-    <ul class="navbar-nav flex-column">
-        <li class="nav-item{% if current is defined and current in ['transaction', 'categorize_transaction'] %} active{% endif %}">
-            <a class="nav-link" href="{{ path('transaction_index') }}">
-                <i class="fas fa-receipt"></i> {% trans %}Transactions{% endtrans %}
-            </a>
-            <ul class="navbar-nav flex-column">
-                <li class="nav-item{% if current is defined and current == 'import_transaction' %} active{% endif %}">
-                    <a href="{{ path('transaction_import_index') }}" class="nav-link">
-                        {% trans %}Import from a file{% endtrans %}
-                    </a>
-                </li>
-                <li class="nav-item{% if current is defined and current == 'elasticsearch_export' %} active{% endif %}">
-                    <a href="{{ path('elasticsearch_export') }}" class="nav-link">
-                        {% trans %}Export to elasticsearch{% endtrans %}
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ path('csv_export') }}" class="nav-link">
-                        {% trans %}Csv export{% endtrans %}
-                    </a>
-                </li>
-                <li class="nav-item{% if current is defined and current == 'categorize_transaction' %} active{% endif %}">
-                    <a href="{{ path('transaction_categorize') }}" class="nav-link">
-                        {% trans %}Categorize from rules{% endtrans %}
-                    </a>
-                </li>
-            </ul>
-        </li>
-        <li class="nav-item{% if current is defined and current == 'sub_category_transaction_rule' %} active{% endif %}">
-            <a class="nav-link" href="{{ path('sub_category_transaction_rule_index') }}">
-                <i class="fas fa-sliders-h"></i> {% trans %}Sub categories rules{% endtrans %}
-            </a>
-        </li>
-        <li class="nav-item{% if current is defined and current == 'category' %} active{% endif %}">
-            <a class="nav-link" href="{{ path('category_index') }}">
-                <i class="fas fa-folder"></i> {% trans %}Categories{% endtrans %}
-            </a>
-        </li>
-        <li class="nav-item{% if current is defined and current == 'tag' %} active{% endif %}">
-            <a class="nav-link" href="{{ path('tag_index') }}">
-                <i class="fas fa-tag"></i> {% trans %}Tags{% endtrans %}
-            </a>
-        </li>
-        <li class="nav-item{% if current is defined and current == 'account' %} active{% endif %}">
-            <a class="nav-link" href="{{ path('account_index') }}">
-                <i class="fas fa-file-invoice-dollar"></i> {% trans %}Accounts{% endtrans %}
-            </a>
-        </li>
-    </ul>
-    <div class="version">
-        {{ app.request.server.get('VERSION') ?? 'Version not set.' }}
+<nav class="navbar navbar-expand-xl navbar-dark app-nav">
+    <a class="navbar-brand" href="{{ path('transaction_index') }}"><i class="fas fa-wallet" aria-hidden="true"></i> Expenses categorizer</a>
+    <button
+        class="navbar-toggler"
+        type="button"
+        data-toggle="collapse"
+        data-target="#app-nav-menu"
+        aria-controls="app-nav-menu"
+        aria-expanded="false"
+    >
+        <i class="fas fa-bars" aria-hidden="true"></i> {% trans %}Menu{% endtrans %}
+    </button>
+    <div class="collapse navbar-collapse" id="app-nav-menu">
+        <ul class="navbar-nav flex-column">
+            <li class="nav-item{% if current is defined and current == 'transaction' %} active{% endif %}">
+                <a class="nav-link" href="{{ path('transaction_index') }}">
+                    <i class="fas fa-receipt"></i> {% trans %}Transactions{% endtrans %}
+                </a>
+                <ul class="navbar-nav flex-column">
+                    <li class="nav-item{% if current is defined and current == 'import_transaction' %} active{% endif %}">
+                        <a href="{{ path('transaction_import_index') }}" class="nav-link">
+                            {% trans %}Import from a file{% endtrans %}
+                        </a>
+                    </li>
+                    <li class="nav-item{% if current is defined and current == 'elasticsearch_export' %} active{% endif %}">
+                        <a href="{{ path('elasticsearch_export') }}" class="nav-link">
+                            {% trans %}Export to elasticsearch{% endtrans %}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ path('csv_export') }}" class="nav-link">
+                            {% trans %}Csv export{% endtrans %}
+                        </a>
+                    </li>
+                    <li class="nav-item{% if current is defined and current == 'categorize_transaction' %} active{% endif %}">
+                        <a href="{{ path('transaction_categorize') }}" class="nav-link">
+                            {% trans %}Categorize from rules{% endtrans %}
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            <li class="nav-item{% if current is defined and current == 'sub_category_transaction_rule' %} active{% endif %}">
+                <a class="nav-link" href="{{ path('sub_category_transaction_rule_index') }}">
+                    <i class="fas fa-sliders-h"></i> {% trans %}Sub categories rules{% endtrans %}
+                </a>
+            </li>
+            <li class="nav-item{% if current is defined and current == 'category' %} active{% endif %}">
+                <a class="nav-link" href="{{ path('category_index') }}">
+                    <i class="fas fa-folder"></i> {% trans %}Categories{% endtrans %}
+                </a>
+            </li>
+            <li class="nav-item{% if current is defined and current == 'tag' %} active{% endif %}">
+                <a class="nav-link" href="{{ path('tag_index') }}">
+                    <i class="fas fa-tag"></i> {% trans %}Tags{% endtrans %}
+                </a>
+            </li>
+            <li class="nav-item{% if current is defined and current == 'account' %} active{% endif %}">
+                <a class="nav-link" href="{{ path('account_index') }}">
+                    <i class="fas fa-file-invoice-dollar"></i> {% trans %}Accounts{% endtrans %}
+                </a>
+            </li>
+        </ul>
+        <div class="version">
+            {{ app.request.server.get('VERSION') ?? 'Version not set.' }}
+        </div>
     </div>
 </nav>

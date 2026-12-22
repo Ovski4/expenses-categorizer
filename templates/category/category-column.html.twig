@@ -6,16 +6,16 @@
                 <div class="category top-category">
                     <span>{{ top_category.name }}</span>
                     <span>
-                        <a href="{{ path('top_category_edit', {'id': top_category.id}) }}"><i class="fas fa-edit"></i></a>
+                        <a class="icon-button" href="{{ path('top_category_edit', {'id': top_category.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                     </span>
                 </div>
-                <ul class="list-group list-group-flush">
+                <ul>
                     {% for sub_category in top_category.subCategories %}
-                        <li class="list-group-item">
+                        <li>
                             <div class="category sub-category">
                                 <span>{{ sub_category.name }}</span>
                                 <span>
-                                    <a href="{{ path('sub_category_edit', {'id': sub_category.id}) }}"><i class="fas fa-edit"></i></a>
+                                    <a class="icon-button" href="{{ path('sub_category_edit', {'id': sub_category.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                                 </span>
                             </div>
                         </li>

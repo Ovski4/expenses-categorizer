@@ -1,200 +1,376 @@
-html {
-    height:100%
+/**
+ * Layout breakpoints, matching the bootstrap ones:
+ *  - from 1200px (xl): fixed sidebar. Below, the sidebar becomes a top bar.
+ *  - below 992px (lg): tables are displayed as cards and filters are folded.
+ */
+
+:root {
+    --ink: #212529;
+    --ink-muted: #6c757d;
+    --line: #dee2e6;
+    --page: #fff;
+    --surface: #fff;
+    --accent: #007bff;
+    --accent-dark: #0056b3;
+    --accent-soft: #e9f3ff;
+    --nav: #212529;
+    --positive: #1e7e34;
+    --danger: #dc3545;
+    --pending: #ffc107;
+    --radius: .25rem;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .05);
+    --sidebar-width: 16rem;
 }
 
-body {
-    min-height: 100%;
-}
+/* Base */
 
 body {
-    display: flex;
+    min-height: 100vh;
+    background-color: var(--page);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+a {
+    color: var(--accent);
+}
+
+a:hover {
+    color: var(--accent-dark);
+}
+
+:focus-visible {
+    outline: 3px solid rgba(0, 123, 255, .5);
+    outline-offset: 2px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+}
+
+h2 {
+    font-size: 1.125rem;
+    font-weight: 650;
 }
 
 #main {
-    margin: 2rem;
-    flex-grow: 1;
+    max-width: 90rem;
+    padding: 1.25rem 1rem 3rem;
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.panel {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.25rem;
+}
+
+/* Bootstrap components */
+
+.btn {
+    border-radius: var(--radius);
+    font-weight: 500;
+}
+
+.form-control,
+.custom-select,
+.custom-file-label {
+    border-radius: var(--radius);
+}
+
+.custom-file-label {
+    overflow: hidden;
+    padding-right: 6.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .custom-file-input:lang(fr) + .custom-file-label::after {
     content: "Parcourir";
 }
 
-#main input, #main select {
-    max-width: 40rem;
-}
-
-#main > form {
-    margin-bottom: 1rem;
-}
-
-#main form.delete-button {
-    display: inline-block;
-}
-
-#main form .collection  > .form-group > input {
-    max-width: 30rem;
-}
-
-#main form .collection  > .form-group > button {
-    margin-left: 1rem;
-}
-
-#main form .collection  > .form-group > label {
-    display: none;
-}
-
-#main form .collection  > .form-group > input,
-#main form .collection  > .form-group > select,
-#main form .collection  > .form-group > button {
-    display: inline-block;
-}
-
-#main form .collection  > .form-group > select {
-    max-width: 20rem;
-}
-
-.navbar-dark.navbar {
-    flex-direction: column;
-    padding: 2rem 0;
-    background-color: #212529 !important;
-    align-items: baseline;
-}
-
-.navbar-dark.navbar > .version {
-    color: white;
-    padding-left: 1rem;
-    font-style: italic;
-}
-
-.navbar-dark > .navbar-nav > .nav-item.active > .nav-link {
-    background-color: white;
-    color: #007bff;
-}
-
-.navbar-dark > .navbar-nav > .nav-item.active:hover > .nav-link {
-    color: #007bff;
-}
-
-.navbar-dark > .navbar-nav > .nav-item > .nav-link {
-    color: white;
-    padding: 1.2rem 1rem;
-    min-width: 16.5rem;
-}
-
-.navbar-dark > .navbar-nav > .nav-item:hover > .nav-link {
-    background-color: white;
-    color: #007bff;
-}
-
-.navbar-dark > .navbar-nav > .nav-item > ul.navbar-nav > li a {
-    padding: 1.2rem 1rem 0 2rem;
-}
-
-.navbar-dark > .navbar-nav > .nav-item > ul.navbar-nav {
-    padding-bottom: 1rem;
-}
-
-table {
-    margin: 1rem auto;
+.alert {
+    border-radius: var(--radius);
+    overflow-wrap: anywhere;
 }
 
 label.required:before {
     content: "* ";
-    color: red;
+    color: var(--danger);
 }
 
-#categories {
+.pagerfanta {
     display: flex;
-    margin: 1rem auto;
-}
-
-#categories > .column {
-    width: 50%;
-}
-
-#categories > .column > ul {
-    list-style-type: none;
-    padding: 0;
-}
-
-#categories > .column div.top-category {
-    padding: .75rem 1.25rem;
-    font-weight: bold;
-    margin-top: 0.75rem;
-}
-
-#categories > .column div.top-category span {
-    margin-right: 0.5rem;
-}
-
-#categories > .column div.sub-category {
-    display: flex;
-    justify-content: space-between;
-}
-
-#categories .list-group {
-    padding-left: 1rem;
-}
-
-#categories .list-group-item {
-    padding: 0.4rem 1.25rem;
-}
-
-#categories .list-group-item:last-child {
-    border-bottom: 1px solid rgba(0,0,0,.125);
-}
-
-form#filter-form {
-    display: flex;
-    justify-content: start;
     flex-wrap: wrap;
-    margin: 1rem 0;
-    border-top: 1px solid #dbd8d8;
-    padding: 1rem 0;
-    border-bottom: 1px solid #dbd8d8;
-}
-
-form#filter-form > .form-group > label,
-form#filter-form > .form-group > legend {
-    font-weight: 500;
-}
-
-form#filter-form > span {
-    align-self: center;
-    margin-left: 1rem;
-}
-
-form#filter-form .form-group {
     align-items: center;
-    display: flex;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin: 1rem 0;
+}
+
+.pagerfanta p {
+    margin: 0;
+    color: var(--ink-muted);
+}
+
+.pagination {
+    flex-wrap: wrap;
+    gap: .25rem;
     margin: 0;
 }
 
-form#filter-form.large-filter-form .form-group {
+.page-link,
+.page-item:first-child .page-link,
+.page-item:last-child .page-link {
+    min-width: 2.5rem;
+    margin: 0;
+    border-color: var(--line);
+    border-radius: var(--radius);
+    color: var(--accent);
+    text-align: center;
+}
+
+.page-item.active .page-link {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* Navigation */
+
+.app-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    padding: .5rem 1rem;
+    background-color: var(--nav);
+}
+
+.app-nav .navbar-brand {
+    font-size: 1.0625rem;
+    font-weight: 650;
+}
+
+.app-nav .navbar-brand i {
+    margin-right: .4rem;
+}
+
+.app-nav .navbar-toggler {
+    min-height: 2.75rem;
+    border-color: rgba(255, 255, 255, .25);
+    color: #fff;
+    font-size: 1rem;
+}
+
+.app-nav .navbar-collapse {
+    max-height: calc(100vh - 3.75rem);
+    max-height: calc(100dvh - 3.75rem);
+    overflow-y: auto;
+}
+
+.app-nav .navbar-nav {
+    width: 100%;
+}
+
+.app-nav .navbar-nav .nav-link {
+    padding: .75rem 1rem;
+    color: var(--ink);
+}
+
+.app-nav .nav-link i {
+    width: 1.5rem;
+}
+
+.app-nav .navbar-nav .navbar-nav .nav-link {
+    padding-left: 2.5rem;
+    font-size: .9375rem;
+}
+
+.app-nav .navbar-nav .nav-link:hover,
+.app-nav .navbar-nav .nav-item.active > .nav-link {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+.app-nav .version {
+    padding: .75rem 1rem;
+    color: var(--ink-muted);
+    font-size: .8125rem;
+    font-style: italic;
+}
+
+/* Keeps the title and the menu button on one line on the narrowest phones */
+@media (max-width: 359.98px) {
+    .app-nav .navbar-brand {
+        margin-right: 0;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .app-nav .navbar-collapse {
+        margin: .5rem -1rem -.5rem;
+        padding: .5rem 0;
+        background-color: var(--surface);
+        border-bottom: 1px solid var(--line);
+    }
+}
+
+@media (min-width: 1200px) {
+    body {
+        display: flex;
+    }
+
+    #main {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 2rem 2rem 3rem;
+    }
+
+    .app-nav.navbar {
+        flex: 0 0 var(--sidebar-width);
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        justify-content: flex-start;
+        height: 100vh;
+        padding: 1.25rem 0;
+        overflow-y: auto;
+    }
+
+    .app-nav .navbar-brand {
+        margin: 0;
+        padding: 0 1rem 1.25rem;
+    }
+
+    .app-nav .navbar-collapse.collapse {
+        flex: 1 0 auto !important;
+        flex-direction: column;
+        align-items: stretch;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .app-nav .navbar-nav {
+        flex-direction: column;
+    }
+
+    .app-nav .navbar-nav .nav-link {
+        color: #fff;
+    }
+
+    .app-nav .navbar-nav .navbar-nav .nav-link {
+        color: rgba(255, 255, 255, .7);
+    }
+
+    .app-nav .navbar-nav .nav-link:hover,
+    .app-nav .navbar-nav .nav-item.active > .nav-link,
+    .app-nav .navbar-nav .navbar-nav .nav-link:hover,
+    .app-nav .navbar-nav .navbar-nav .nav-item.active > .nav-link {
+        background-color: #fff;
+        color: var(--accent);
+    }
+
+    .app-nav .version {
+        margin-top: auto;
+        color: #fff;
+    }
+}
+
+/* Tables */
+
+#main .table {
+    margin: 1rem 0;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    border-collapse: separate;
+    border-spacing: 0;
+    box-shadow: var(--shadow);
+    color: var(--ink);
+}
+
+#main .table th {
+    padding: .7rem 1rem;
+    border: 0;
+    background-color: var(--nav);
+    color: #fff;
+    font-weight: 600;
+}
+
+#main .table th:first-child {
+    border-top-left-radius: calc(var(--radius) - 1px);
+}
+
+#main .table th:last-child {
+    border-top-right-radius: calc(var(--radius) - 1px);
+}
+
+#main .table td {
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.table td:first-child {
+    overflow-wrap: anywhere;
+}
+
+.table ul {
+    margin: .25rem 0 0;
+    padding-left: 1.1rem;
+}
+
+.amount {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#main .table th.amount,
+#main .table td.amount {
+    text-align: right;
+}
+
+.amount-positive {
+    color: var(--positive);
+    font-weight: 600;
+}
+
+.actions {
+    white-space: nowrap;
+}
+
+.icon-button {
+    display: inline-flex;
     align-items: center;
-    display: flex;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius);
 }
 
-form#filter-form label {
-        margin: 0 1rem 0 0;
-}
-
-form#filter-form.large-filter-form fieldset div label {
-    min-width: 1.7rem;
-}
-
-form#filter-form.large-filter-form > .form-group {
-    flex-direction: column;
-    align-items: baseline;
-    margin: 0 0.8rem 0.8rem 0.8rem;
-}
-
-form#filter-form.large-filter-form > .form-group label {
-    padding-bottom: calc(.375rem + 1px);
-}
-
-form#filter-form.large-filter-form .col-form-label {
-    padding-top: 0;
+.icon-button:hover {
+    background-color: var(--accent-soft);
+    text-decoration: none;
 }
 
 .existing-transaction {
@@ -205,109 +381,480 @@ form#filter-form.large-filter-form .col-form-label {
     background-color: #dff6fb;
 }
 
+.expected-amount {
+    font-weight: 700;
+}
+
+@media (max-width: 991.98px) {
+    /* Each row becomes a card. Headers are replaced by the data-label of the
+       cells, the first cell being the card title. */
+    #main .table-cards,
+    .table-cards tbody,
+    .table-cards tr,
+    .table-cards td {
+        display: block;
+    }
+
+    #main .table-cards {
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .table-cards thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .table-cards tbody {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+        gap: .625rem;
+    }
+
+    .table-cards tr {
+        position: relative;
+        padding: .75rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+    }
+
+    .table-cards tr:not(.existing-transaction):not(.new-transaction) {
+        background-color: var(--surface);
+    }
+
+    #main .table-cards td {
+        display: flow-root;
+        padding: .2rem 0;
+        border: 0;
+        text-align: left;
+    }
+
+    #main .table-cards td.amount {
+        text-align: left;
+    }
+
+    #main .table-cards td:first-child {
+        font-weight: 600;
+    }
+
+    #main .table-cards td.actions {
+        position: absolute;
+        top: .3rem;
+        right: .4rem;
+        padding: 0;
+    }
+
+    .table-cards tr:has(.actions) td:first-child {
+        padding-right: 2.5rem !important;
+    }
+
+    .table-cards td[data-label]::before {
+        content: attr(data-label);
+        float: left;
+        width: 7.5rem;
+        padding-right: .5rem;
+        color: var(--ink-muted);
+        font-weight: 400;
+    }
+
+    #main .table-cards td.table-info,
+    #main .table-cards td.table-danger {
+        margin-top: .35rem;
+        padding: .4rem .6rem;
+        border-radius: var(--radius);
+    }
+
+    .icon-button {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
+
+/* Filters */
+
+.filters {
+    margin: 1rem 0;
+}
+
+.filters-bar {
+    display: flex;
+    gap: .5rem;
+}
+
+#filter-form {
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    align-items: end;
+}
+
+#filter-form.show,
+#filter-form.collapsing {
+    display: grid;
+    margin-top: .5rem;
+}
+
+#filter-form .form-group {
+    min-width: 0;
+    margin: 0;
+}
+
+#filter-form label,
+#filter-form legend {
+    margin: 0;
+    padding: 0 0 .3rem;
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+/* Ranges: both bounds on the same line */
+#filter-form fieldset > div {
+    display: flex;
+    gap: .5rem;
+}
+
+#filter-form fieldset .form-group {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: .4rem;
+}
+
+#filter-form fieldset label {
+    padding: 0;
+    color: var(--ink-muted);
+    font-weight: 400;
+}
+
+#filter-form fieldset .form-control {
+    min-width: 0;
+    padding-right: .4rem;
+    padding-left: .5rem;
+}
+
+.filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+@media (min-width: 576px) {
+    #filter-form > fieldset {
+        grid-column: span 2;
+    }
+}
+
+@media (min-width: 992px) {
+    .filters-bar {
+        display: none;
+    }
+
+    #filter-form.collapse {
+        display: grid;
+        margin-top: 0;
+    }
+}
+
+/* Forms */
+
+.form-panel {
+    max-width: 42rem;
+}
+
+.form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+    max-width: 42rem;
+    margin-top: 1rem;
+}
+
+.form-footer form,
+.collection > .form-group:last-of-type {
+    margin: 0;
+}
+
+.collection > .form-group {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.collection > .form-group > label {
+    display: none;
+}
+
+.collection > .form-group > .form-control {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.collection > .form-group > button,
+.collection > button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+}
+
+.import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+@media (max-width: 575.98px) {
+    /* The page links are repeated under the list */
+    .pagerfanta-top .pagination {
+        display: none;
+    }
+
+    .page-actions > .btn,
+    .form-panel form > .btn,
+    .form-footer > .btn,
+    .form-footer > form,
+    .form-footer > form > .btn,
+    .import-actions > form,
+    .import-actions > form > .btn,
+    .filter-actions > .btn {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+
+    .btn:not(.btn-sm) {
+        min-height: 2.75rem;
+        padding-top: .55rem;
+        padding-bottom: .55rem;
+        white-space: normal;
+    }
+}
+
+/* Categories */
+
+#categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+
+#categories ul {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+}
+
+#categories .category {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    overflow-wrap: anywhere;
+}
+
+#categories .top-category {
+    margin-top: .5rem;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+}
+
+#categories .sub-category {
+    padding-left: 1rem;
+}
+
+/* Import */
+
+.parsers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+}
+
 .parser-card {
-    width: 18rem;
-    margin: 1rem;
+    border-color: var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
 
 .parser-card .card-img {
     display: flex;
-    height: 100px;
-}
-
-.parser-card .card-action {
-    text-align: center;
+    align-items: center;
+    justify-content: center;
+    height: 6.5rem;
+    padding: 1.25rem 1.5rem 0;
 }
 
 .parser-card .card-img-top {
-    height: 80px;
-    width: 230px;
+    max-width: 11rem;
+    height: 100%;
+    max-height: 4rem;
+    object-fit: contain;
+}
+
+.parser-card .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     text-align: center;
-    margin: 0 auto;
-    padding-top: 1rem;
-    align-self: center;
 }
 
-.parser-card .card-img-top.nbc-credit,
-.parser-card .card-img-top.nbc-chequing-or-savings {
-    height: 60px;
-    width: 170px;
-}
-
-.parser-card .card-img-top.n26 {
-    height: 60px;
-    width: 170px;
-}
-
-.parser-card .card-img-top.fortuneo {
-    height: 70px;
-}
-
-.parser-card .card-img-top.credit-mutuel {
-    height: 100px;
-    width: 250px;
-}
-
-.parser-card .card-img-top.boursorama {
-    height: 60px;
-    width: 170px;
+.parser-card .card-action {
+    margin: 0;
 }
 
 .parser-card .parser-label {
-    font-weight: 500;
+    font-weight: 600;
 }
 
-.expected-amount {
-    color: #3b3968;
-    font-weight: bold;
+@media (max-width: 575.98px) {
+    /* Logo beside the text, so more than two banks fit on a phone screen */
+    .parser-card {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .parser-card .card-img {
+        flex: 0 0 7rem;
+        height: 4rem;
+        padding: 0 0 0 1rem;
+    }
+
+    .parser-card .card-body {
+        padding: 1rem;
+        text-align: left;
+    }
+
+    .parser-card .card-text {
+        margin-bottom: .6rem;
+    }
 }
 
 /* Inline sub category assignment on the transaction list */
-
-tr.uncategorized-transaction > td:first-child {
-    border-left: 3px solid #ffc107;
-}
-
-/* The column keeps a constant width whatever the cell currently holds: a
-   select, a plain category name, or a save marker. Without this, settling a
-   row narrows the column and drags every other column sideways. */
-#transaction-list th.sub-category-column,
-#transaction-list td.sub-category-cell {
-    width: 24rem;
-}
-
-/* Every row is as tall as a row holding a select, so settling one down to
-   plain text does not make it shrink. The cell is border-box, so the figure
-   adds up the select, the cell padding (.75rem top and bottom) and the
-   collapsed row border. */
-#main td.sub-category-cell {
-    position: relative;
-    height: calc(1.8125rem + 2px + 1.5rem + 1px);
-}
 
 #main .sub-category-cell form.inline-sub-category {
     display: inline-block;
     margin-bottom: 0;
 }
 
-/* Fixed width on purpose: an auto width select grows to fit the selected
-   option and would resize the column on every pick. */
-#main .sub-category-cell select {
-    width: 13rem;
-    max-width: 13rem;
-    display: inline-block;
-    vertical-align: middle;
-}
-
 /* Truncated rather than wrapped: a long error message must not widen the
    column or push the row taller. The full text stays in the title attribute. */
 .sub-category-marker {
     display: inline-block;
-    margin-left: 0.5rem;
-    max-width: 8rem;
+    margin-left: .5rem;
+    max-width: 5rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: middle;
-    font-size: 0.875rem;
+    font-size: .875rem;
+}
+
+@media (min-width: 992px) {
+    #main tr.uncategorized-transaction > td:first-child {
+        box-shadow: inset 3px 0 0 var(--pending);
+    }
+
+    /* The column keeps a constant width whatever the cell currently holds: a
+       select, a plain category name, or a save marker. Without this, settling a
+       row narrows the column and drags every other column sideways. */
+    #transaction-list th.sub-category-column,
+    #transaction-list td.sub-category-cell {
+        width: 18rem;
+        min-width: 18rem;
+    }
+
+    #main #transaction-list th,
+    #main #transaction-list td {
+        padding-right: .75rem;
+        padding-left: .75rem;
+    }
+
+    #transaction-list td.transaction-label {
+        min-width: 11rem;
+    }
+
+    /* Every row is as tall as a row holding a select, so settling one down to
+       plain text does not make it shrink. The cell is border-box, so the figure
+       adds up the select, the cell padding (.75rem top and bottom) and the
+       row border. */
+    #main td.sub-category-cell {
+        height: calc(1.8125rem + 2px + 1.5rem + 1px);
+    }
+
+    /* Fixed width on purpose: an auto width select grows to fit the selected
+       option and would resize the column on every pick. */
+    #main .sub-category-cell select {
+        width: 11rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    #transaction-list tbody {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #transaction-list tr:has(.sub-category-cell) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: .75rem;
+        padding: .75rem .5rem .75rem 1rem;
+    }
+
+    #transaction-list tr.uncategorized-transaction {
+        box-shadow: inset 3px 0 0 var(--pending), var(--shadow);
+    }
+
+    #transaction-list td.transaction-label {
+        grid-column: 1 / 3;
+        padding-right: 0 !important;
+    }
+
+    #main #transaction-list td.amount {
+        padding-right: .5rem;
+        text-align: right;
+        font-weight: 600;
+    }
+
+    #transaction-list td.transaction-meta {
+        color: var(--ink-muted);
+        font-size: .875rem;
+    }
+
+    #transaction-list td.transaction-meta + .transaction-meta {
+        grid-column: 2 / 4;
+    }
+
+    #transaction-list td.sub-category-cell {
+        display: flex;
+        grid-column: 1 / 3;
+        grid-row: 3;
+        align-items: center;
+        min-height: 3rem;
+    }
+
+    #main #transaction-list td.actions {
+        position: static;
+        grid-column: 3;
+        grid-row: 3;
+    }
+
+    #main .sub-category-cell form.inline-sub-category {
+        display: flex;
+        flex: 0 1 22rem;
+        gap: .5rem;
+        min-width: 0;
+    }
+
+    /* 16px, otherwise iOS zooms the page in when the select gets the focus */
+    #main .sub-category-cell select {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 2.5rem;
+        font-size: 1rem;
+    }
 }

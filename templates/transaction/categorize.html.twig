@@ -7,22 +7,23 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Categorize transactions{% endtrans %}</h1>
-    <hr><br>
+    <div class="page-header">
+        <h1>{% trans %}Categorize transactions{% endtrans %}</h1>
+    </div>
 
     <form method="post" action="{{ path('transaction_categorize') }}">
         <input type="hidden" name="_method" value="PATCH">
         <button class="btn btn-primary">{% trans %}Categorize transactions from rules{% endtrans %}</button>
     </form>
 
-    <table class="table" {{ transactions is defined ? 'table' : 'style="display: none"' }}>
-        <thead class="thead-dark">
+    <table class="table table-cards" {{ transactions is defined ? 'table' : 'style="display: none"' }}>
+        <thead>
             <tr>
                 <th>{% trans %}Label{% endtrans %}</th>
                 <th>{% trans %}Date{% endtrans %}</th>
-                <th>{% trans %}Amount{% endtrans %}</th>
+                <th class="amount">{% trans %}Amount{% endtrans %}</th>
                 <th>{% trans %}Type{% endtrans %}</th>
-                <th class="bg-info">{% trans %}Sub category{% endtrans %}</th>
+                <th>{% trans %}Sub category{% endtrans %}</th>
                 <th>{% trans %}Actions{% endtrans %}</th>
             </tr>
         </thead>
@@ -31,9 +32,9 @@
             {% for error in errors %}
                 <tr>
                     <td>{{ error.transaction.label | capitalize }}</td>
-                    <td>{{ error.transaction.createdAt|date('Y-m-d') }}</td>
-                    <td>{{ error.transaction.amount }}</td>
-                    <td>{{ error.transaction.type }}</td>
+                    <td data-label="{{ 'Date'|trans }}">{{ error.transaction.createdAt|date('Y-m-d') }}</td>
+                    <td class="amount{{ error.transaction.amount > 0 ? ' amount-positive' }}" data-label="{{ 'Amount'|trans }}">{{ error.transaction.amount }}</td>
+                    <td data-label="{{ 'Type'|trans }}">{{ error.transaction.type }}</td>
                     <td class="table-danger">
                         {% trans %}Multiple rules with identical priorities match this transaction{% endtrans %}
                         <ul>
@@ -46,9 +47,9 @@
                             {% endfor %}
                         </ul>
                     </td>
-                    <td>
-                        <a href="{{ path('transaction_edit', {'id': error.transaction.id}) }}">
-                            <i class="fas fa-edit"></i>
+                    <td class="actions">
+                        <a class="icon-button" href="{{ path('transaction_edit', {'id': error.transaction.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>
@@ -56,13 +57,13 @@
             {% for transaction in transactions %}
                 <tr>
                     <td>{{ transaction.label | capitalize }}</td>
-                    <td>{{ transaction.createdAt|date('Y-m-d') }}</td>
-                    <td>{{ transaction.amount }}</td>
-                    <td>{{ transaction.type }}</td>
+                    <td data-label="{{ 'Date'|trans }}">{{ transaction.createdAt|date('Y-m-d') }}</td>
+                    <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}" data-label="{{ 'Amount'|trans }}">{{ transaction.amount }}</td>
+                    <td data-label="{{ 'Type'|trans }}">{{ transaction.type }}</td>
                     <td class="table-info">{{ transaction.subCategory }}</td>
-                    <td>
-                        <a href="{{ path('transaction_edit', {'id': transaction.id}) }}">
-                            <i class="fas fa-edit"></i>
+                    <td class="actions">
+                        <a class="icon-button" href="{{ path('transaction_edit', {'id': transaction.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>
@@ -125,13 +126,13 @@
             tr.style.opacity = 0;
             tr.innerHTML = `
                 <td>${transaction.label}</td>
-                <td>${transaction.created_at.substring(0, 10)}</td>
-                <td>${transaction.amount}</td>
-                <td>${transaction.type}</td>
+                <td data-label="{{ 'Date'|trans }}">${transaction.created_at.substring(0, 10)}</td>
+                <td class="amount${transaction.amount > 0 ? ' amount-positive' : ''}" data-label="{{ 'Amount'|trans }}">${transaction.amount}</td>
+                <td data-label="{{ 'Type'|trans }}">${transaction.type}</td>
                 <td class="table-info">${transaction.sub_category}</td>
-                <td>
-                    <a href="/transaction/${transaction.id}/edit">
-                        <i class="fas fa-edit"></i>
+                <td class="actions">
+                    <a class="icon-button" href="/transaction/${transaction.id}/edit" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}">
+                        <i class="fas fa-edit" aria-hidden="true"></i>
                     </a>
                 </td>`
             ;
@@ -145,13 +146,13 @@
             tr.style.opacity = 0;
             tr.innerHTML = `
                 <td>${message.data.transaction.label}</td>
-                <td>${message.data.transaction.created_at.substring(0, 10)}</td>
-                <td>${message.data.transaction.amount}</td>
-                <td>${message.data.transaction.type}</td>
+                <td data-label="{{ 'Date'|trans }}">${message.data.transaction.created_at.substring(0, 10)}</td>
+                <td class="amount${message.data.transaction.amount > 0 ? ' amount-positive' : ''}" data-label="{{ 'Amount'|trans }}">${message.data.transaction.amount}</td>
+                <td data-label="{{ 'Type'|trans }}">${message.data.transaction.type}</td>
                 <td class="table-danger">{% trans %}Multiple rules with identical priorities match this transaction{% endtrans %}<ul></ul></td>
-                <td>
-                    <a href="/transaction/${message.data.transaction.id}/edit">
-                        <i class="fas fa-edit"></i>
+                <td class="actions">
+                    <a class="icon-button" href="/transaction/${message.data.transaction.id}/edit" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}">
+                        <i class="fas fa-edit" aria-hidden="true"></i>
                     </a>
                 </td>`
             ;
@@ -181,7 +182,7 @@
 
                 const hiddenTable = document.querySelector('table[style="display: none"]');
                 if (hiddenTable) {
-                    hiddenTable.style.display = 'table';
+                    hiddenTable.style.display = '';
                 }
 
                 document.querySelector('table tbody').innerHTML = '<tr><td colspan="6">{% trans %}Categorizing{% endtrans %}...</td></tr>';

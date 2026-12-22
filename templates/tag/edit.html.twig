@@ -7,13 +7,16 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Edit this tag{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Edit this tag{% endtrans %}</h1>
+    </div>
 
     {{ include('tag/_form.html.twig', {'button_label': 'Save'}) }}
 
-    <a class="btn btn-outline-primary" href="{{ path('tag_index') }}">
-        {% trans %}Go back to the tag list{% endtrans %}
-    </a>
-
-    {{ include('tag/_delete_form.html.twig') }}
+    <div class="form-footer">
+        <a class="btn btn-outline-primary" href="{{ path('tag_index') }}">
+            {% trans %}Go back to the tag list{% endtrans %}
+        </a>
+        {{ include('tag/_delete_form.html.twig') }}
+    </div>
 {% endblock %}
