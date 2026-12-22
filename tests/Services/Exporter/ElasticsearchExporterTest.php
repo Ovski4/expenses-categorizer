@@ -83,7 +83,7 @@ class ElasticsearchExporterTest extends TestCase
 
         $this->repository = $this->createMock(EntityRepository::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
-        $this->entityManager->method('getRepository')->with(Transaction::class)->willReturn($this->repository);
+        $this->entityManager->method('getRepository')->willReturnMap([[Transaction::class, $this->repository]]);
 
         $this->dispatcher = new EventDispatcher();
         $eventNames = [
@@ -259,7 +259,7 @@ class ElasticsearchExporterTest extends TestCase
     public function testAMissingIndexIsCreatedWithItsMappingBeforeAnythingIsIndexed(): void
     {
         $indices = $this->createMock(IndicesNamespace::class);
-        $indices->method('exists')->with(['index' => 'transactions'])->willReturn(false);
+        $indices->expects($this->once())->method('exists')->with(['index' => 'transactions'])->willReturn(false);
         $indices->expects($this->once())->method('create')->willReturnCallback(function (array $params) {
             $this->assertSame([], $this->indexed);
             $this->assertSame('transactions', $params['index']);

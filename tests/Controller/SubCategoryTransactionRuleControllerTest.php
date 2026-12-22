@@ -127,8 +127,17 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
 
     private function findRule(string $contains): ?SubCategoryTransactionRule
     {
-        $this->manager->clear();
+        return $this->getFreshManager()->getRepository(SubCategoryTransactionRule::class)->findOneBy(['contains' => $contains]);
+    }
 
-        return $this->manager->getRepository(SubCategoryTransactionRule::class)->findOneBy(['contains' => $contains]);
+    /**
+     * Each request has its own manager: read what was saved, not what a previous one remembers.
+     */
+    private function getFreshManager(): EntityManagerInterface
+    {
+        $manager = static::getContainer()->get(EntityManagerInterface::class);
+        $manager->clear();
+
+        return $manager;
     }
 }

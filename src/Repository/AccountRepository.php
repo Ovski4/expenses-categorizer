@@ -52,7 +52,7 @@ class AccountRepository extends ServiceEntityRepository
     public function findOpen(): array
     {
         return $this->createQueryBuilder('a')
-            ->leftJoin(Transaction::class, 't', Join::WITH, 't.account = a')
+            ->leftJoin(Transaction::class, 't', Join::ON, 't.account = a')
             ->groupBy('a.id')
             ->having('ABS(a.startingBalance + COALESCE(SUM(t.amount), 0)) >= 0.005')
             ->orHaving('MAX(t.createdAt) >= :recently')

@@ -165,8 +165,17 @@ class TransactionControllerTest extends WebTestCase
 
     private function findTransaction(string $label): ?Transaction
     {
-        $this->manager->clear();
+        return $this->getFreshManager()->getRepository(Transaction::class)->findOneBy(['label' => $label]);
+    }
 
-        return $this->manager->getRepository(Transaction::class)->findOneBy(['label' => $label]);
+    /**
+     * Each request has its own manager: read what was saved, not what a previous one remembers.
+     */
+    private function getFreshManager(): EntityManagerInterface
+    {
+        $manager = static::getContainer()->get(EntityManagerInterface::class);
+        $manager->clear();
+
+        return $manager;
     }
 }

@@ -2,13 +2,12 @@
 
 namespace App\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class ApplicationAvailabilityFunctionalTest extends WebTestCase
 {
-    /**
-     * @dataProvider urlProvider
-     */
+    #[DataProvider('urlProvider')]
     public function testPageIsSuccessful(string $url): void
     {
         $client = self::createClient();
@@ -20,7 +19,7 @@ class ApplicationAvailabilityFunctionalTest extends WebTestCase
     /**
      * @return iterable<int, array{0: string}>
      */
-    public function urlProvider(): iterable
+    public static function urlProvider(): iterable
     {
         yield ['/transaction/new'];
         yield ['/transaction/?page=1&only_show_uncategorized=true'];

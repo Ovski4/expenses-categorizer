@@ -121,15 +121,22 @@ class CategoryControllerTest extends WebTestCase
 
     private function findTopCategory(string $name): ?TopCategory
     {
-        $this->manager->clear();
-
-        return $this->manager->getRepository(TopCategory::class)->findOneBy(['name' => $name]);
+        return $this->getFreshManager()->getRepository(TopCategory::class)->findOneBy(['name' => $name]);
     }
 
     private function findSubCategory(string $name): ?SubCategory
     {
-        $this->manager->clear();
+        return $this->getFreshManager()->getRepository(SubCategory::class)->findOneBy(['name' => $name]);
+    }
 
-        return $this->manager->getRepository(SubCategory::class)->findOneBy(['name' => $name]);
+    /**
+     * Each request has its own manager: read what was saved, not what a previous one remembers.
+     */
+    private function getFreshManager(): EntityManagerInterface
+    {
+        $manager = static::getContainer()->get(EntityManagerInterface::class);
+        $manager->clear();
+
+        return $manager;
     }
 }
