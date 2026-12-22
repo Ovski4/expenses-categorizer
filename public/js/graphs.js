@@ -103,14 +103,18 @@ const lib = {
             update();
         });
 
-        form.addEventListener('submit', () => {
+        form.addEventListener('formdata', ({ formData }) => {
             // No account in the url means all of them, including the ones created later
             const lists = form.elements.currency ? groups.map((group) => [group]) : [groups];
+            formData.delete('accounts[]');
             lists.map(getInputs)
-                .filter((inputs) => inputs.every((input) => input.checked))
+                .filter((inputs) => !inputs.every((input) => input.checked))
                 .flat()
-                .forEach((input) => { input.disabled = true; });
+                .filter((input) => input.checked)
+                .forEach((input) => formData.append(input.name, input.value));
+        });
 
+        form.addEventListener('submit', () => {
             const choice = new URLSearchParams(new FormData(form));
             ['month', 'year'].forEach((name) => choice.delete(name));
             localStorage.setItem(picker.dataset.storageKey, choice);

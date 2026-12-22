@@ -28,10 +28,7 @@ class AssetsReporter
             $accountsByCurrency[(string) $account->getCurrency()][] = $account;
         }
 
-        $reports = array_map($this->reportCurrency(...), $accountsByCurrency);
-
-        // Every account of a currency may have been closed for long
-        return array_filter($reports, fn (AssetsReport $report) => $report->hasHistory());
+        return array_map($this->reportCurrency(...), $accountsByCurrency);
     }
 
     /**

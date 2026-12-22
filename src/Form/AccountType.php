@@ -39,6 +39,7 @@ class AccountType extends AbstractType
             ])
             ->add('startingBalance', NumberType::class, [
                 'scale' => 2,
+                'html5' => true,
                 'required' => false,
                 'empty_data' => '0',
                 'help' => 'What was in the account before its first transaction here. Leave 0 if you have its whole history.',

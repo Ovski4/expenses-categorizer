@@ -11,7 +11,7 @@
 {% block graphs %}
     {% set key = month|date('Y-m') %}
     {% set label = month|localized_date('MMMM') %}
-    {% set average_label = 'average_of_months'|trans({'%count%': report.months|length - 1}) %}
+    {% set average_label = 'average_of_months'|trans({'%count%': report.activeMonthsBefore(key)|length}) %}
     {% set spent = report.spentSoFar(key, last_day) %}
     {% set usually_spent = report.usuallySpentSoFar(key, month|date('t')) %}
     {% set usually_received = report.averageBefore(key, report.received) %}

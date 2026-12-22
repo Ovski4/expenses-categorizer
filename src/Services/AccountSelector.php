@@ -64,13 +64,13 @@ class AccountSelector
         }
 
         $ids = $request->query->all('accounts');
-        $pick = fn (array $accounts) => array_filter($accounts, fn (Account $account) => in_array($account->getId(), $ids, true)) ?: $accounts;
+        $pick = fn (array $accounts) => array_filter($accounts, fn (Account $account) => in_array($account->getId(), $ids, true));
 
         // Choosing one currency must not reset the choice made in the others
         $lists = $oneCurrency ? $available : [$currency => array_merge(...array_values($available))];
         $picked = array_map($pick, $lists);
         $selected = $picked[$currency] ?? [];
-        $isEverySelected = count($selected) === count($lists[$currency] ?? []);
+        $isEverySelected = [] === $selected;
 
         if ($isEverySelected) {
             $selected = array_filter($accounts, fn (Account $account) => !$oneCurrency || $account->getCurrency() === $currency);
@@ -81,7 +81,7 @@ class AccountSelector
             $available,
             $selected,
             $isEverySelected,
-            array_merge(...array_values($picked)),
+            array_merge(...array_values(array_filter($picked) + $lists)),
             $currency,
             array_filter(['currency' => $request->query->getString('currency'), 'accounts' => $ids]),
         );

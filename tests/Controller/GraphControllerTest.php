@@ -123,6 +123,32 @@ class GraphControllerTest extends WebTestCase
         $this->assertSame(['Transaction of -180', 'Transaction of -20'], $this->getTexts($crawler, '.expenses a'));
     }
 
+    public function testShortMonthsAreComparedWithWholeMonths(): void
+    {
+        $account = $this->createAccount('Main');
+        $this->createTransaction($account, -1000.0, '2025-01-31');
+        $this->createTransaction($account, -1000.0, '2025-02-28');
+
+        $crawler = $this->request('/graph/month');
+
+        $this->assertSame('0.00 € less than usual', $this->getTexts($crawler, '.summary dd')[1]);
+        $this->assertEquals([0, 1000], array_slice($this->getGraph($crawler)['datasets'][1]['data'], 26));
+    }
+
+    public function testUnusedMonthsDoNotLowerTheAverages(): void
+    {
+        $account = $this->createAccount('Main');
+        $this->createTransaction($account, -100.0, '2025-01-10');
+        $this->createTransaction($account, -300.0, '2025-06-10');
+        $this->createTransaction($account, -200.0, '2025-07-10');
+
+        $crawler = $this->request('/graph/month');
+
+        $this->assertSame('0.00 € less than usual', $this->getTexts($crawler, '.summary dd')[1]);
+        $this->assertSame('Average of 2 months', $this->getGraph($crawler)['datasets'][1]['label']);
+        $this->assertEquals([200], $this->getGraph($crawler, 1)['datasets'][1]['data']);
+    }
+
     public function testTheFirstMonthHasNothingToBeComparedWith(): void
     {
         $this->createTransaction($this->createAccount('Main'), -100.0, '2025-01-10');
@@ -176,7 +202,7 @@ class GraphControllerTest extends WebTestCase
         $this->assertSame(['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], $this->getGraph($crawler)['labels']);
         $this->assertSame(['Spent', 'Received', 'Overspent'], $this->getTexts($crawler, '.summary dt'));
         $this->assertSame(
-            ['300.00 €', '50.00 € a month', '200.00 €', '33.33 € a month', '100.00 €', '50 % more than what came in'],
+            ['300.00 €', '150.00 € a month', '200.00 €', '100.00 € a month', '100.00 €', '50 % more than what came in'],
             $this->getTexts($crawler, '.summary dd')
         );
         $this->assertSame(['300', '-', '-', '-', '-', '-', '300 €'], $this->getTexts($crawler, '.spending-table tbody td'));
@@ -301,6 +327,29 @@ class GraphControllerTest extends WebTestCase
 
         $this->assertSame('70.00 €', $this->getTexts($this->request('/graph/month'), '.summary dd')[0]);
         $this->assertSame('10.00 €', $this->getTexts($this->request('/graph/month?accounts[]='.$picked->getId()), '.summary dd')[0]);
+    }
+
+    public function testAnAccountLeftOutStaysOutOnceClosed(): void
+    {
+        $picked = $this->createAccount('Picked');
+        $closed = $this->createAccount('Closed');
+        $this->createTransaction($picked, -10.0, '2020-01-10');
+        $this->createTransaction($closed, -40.0, '2020-01-10');
+        $this->createTransaction($closed, 40.0, '2020-01-11');
+
+        $crawler = $this->request('/graph/month?accounts[]='.$picked->getId());
+
+        $this->assertSame('10.00 €', $this->getTexts($crawler, '.summary dd')[0]);
+        $this->assertStringNotContainsString('All accounts', $crawler->filter('.account-picker summary')->text());
+    }
+
+    public function testAssetsShowAnOpenAccountThatWasAlwaysPaidOff(): void
+    {
+        $creditCard = $this->createAccount('Credit card', type: AccountType::CreditCard);
+        $this->createTransaction($creditCard, -30.0, 'today');
+        $this->createTransaction($creditCard, 30.0, 'today');
+
+        $this->assertSame(['Credit card'], $this->getTexts($this->request('/graph/assets'), '.item-title'));
     }
 
     public function testCurrencyWithOnlyClosedAccountsCanStillBeSeen(): void

@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Dto\AccountSelection;
+use App\Dto\AssetsReport;
 use App\Dto\SpendingReport;
 use App\Entity\TopCategory;
 use App\Repository\TopCategoryRepository;
@@ -126,7 +127,12 @@ class GraphController extends AbstractController
     {
         $selection = $this->accountSelector->selectForAssets($request);
 
-        $reports = $assetsReporter->report($selection->selected);
+        // Leave out the currencies whose accounts were all closed long ago
+        $reports = array_filter(
+            $assetsReporter->report($selection->selected),
+            fn (AssetsReport $report, string $currency) => [] !== $selection->available[$currency] || $report->hasHistory(),
+            ARRAY_FILTER_USE_BOTH
+        );
 
         if ([] === $reports) {
             return $this->renderEmpty($selection);

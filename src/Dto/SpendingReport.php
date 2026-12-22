@@ -108,8 +108,13 @@ class SpendingReport
      */
     public function getUsuallySpentSoFar(string $month, int $lastDay): array
     {
-        $months = array_filter($this->getMonths(), fn (string $other) => $other < $month);
-        $totals = array_map(fn (string $other) => $this->getSpentSoFar($other, $lastDay), $months);
+        $totals = [];
+        foreach ($this->getActiveMonthsBefore($month) as $other) {
+            $total = $this->getSpentSoFar($other, $lastDay);
+            // The last day stands for the end of the month, even when the other month is longer
+            $total[$lastDay - 1] = $this->spent[$other];
+            $totals[] = $total;
+        }
 
         return [] === $totals ? [] : array_map(
             fn (int $day) => array_sum(array_column($totals, $day)) / count($totals),
@@ -124,8 +129,21 @@ class SpendingReport
      */
     public function getAverageBefore(string $month, array $amounts): ?float
     {
-        $amounts = array_filter($amounts, fn (string $other) => $other < $month, ARRAY_FILTER_USE_KEY);
+        $months = $this->getActiveMonthsBefore($month);
 
-        return [] === $amounts ? null : array_sum($amounts) / count($amounts);
+        return [] === $months ? null : array_sum(array_intersect_key($amounts, array_flip($months))) / count($months);
+    }
+
+    /**
+     * Months when the accounts were not used would make the averages too low.
+     *
+     * @return string[]
+     */
+    public function getActiveMonthsBefore(string $month): array
+    {
+        return array_filter(
+            $this->getMonths(),
+            fn (string $other) => $other < $month && $this->spent[$other] + $this->received[$other] > 0
+        );
     }
 }
