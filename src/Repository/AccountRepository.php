@@ -64,7 +64,7 @@ class AccountRepository extends ServiceEntityRepository
         ;
     }
 
-    public function findWithAliasExceptAccount(string $alias, ?int $skipAccountId): ?Account
+    public function findWithAliasExceptAccount(string $alias, ?string $skipAccountId): ?Account
     {
         $queryBuilder = $this->createQueryBuilder('a');
 
