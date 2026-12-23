@@ -16,7 +16,6 @@ saved: saved
 Could not save the sub category: Could not save the sub category
 A sub category is required: A sub category is required
 Invalid security token, please reload the page: Invalid security token, please reload the page
-Import transactions: Import transactions
 Transactions: Transactions
 Import from a file: Import from a file
 Export to elasticsearch: Export to elasticsearch
@@ -27,8 +26,6 @@ Categories: Categories
 Tags: Tags
 Accounts: Accounts
 Import: Import
-From a: From a
-from a: from a
 Boursorama account statement: Boursorama account statement
 Caisse d'épargne account statement: Caisse d'épargne account statement
 Crédit Mutuel account statement: Crédit Mutuel account statement
@@ -36,3 +33,31 @@ Fortuneo account statement: Fortuneo account statement
 N26 account statement: N26 account statement
 NBC chequing or savings account csv file: NBC chequing or savings account csv file
 NBC credit account csv file: NBC credit account csv file
+To categorize: To categorize
+More filters: More filters
+All accounts: All accounts
+All sub categories: All sub categories
+Search a label: Search a label
+No tags found: "No tags found"
+New tag: "New tag"
+New rule: "New rule"
+New sub category: "New sub category"
+New top category: "New top category"
+Rule: "Rule"
+Label contains: "Label contains"
+Applies your rules to every transaction you did not categorize yourself.: "Applies your rules to every transaction you did not categorize yourself."
+Rule conflicts: "Rule conflicts"
+No matching rule: "No matching rule"
+Several rules with the same priority match these transactions. Raise the priority of the one that should win.: "Several rules with the same priority match these transactions. Raise the priority of the one that should win."
+Everything is synced. Only new or changed transactions are sent next time.: "Everything is synced. Only new or changed transactions are sent next time."
+Sends the transactions that are new or changed since the last export.: "Sends the transactions that are new or changed since the last export."
+Choose another source: "Choose another source"
+New transactions: "New transactions"
+Balance today: "Balance today"
+Balance after import: "Balance after import"
+Already imported: "Already imported"
+New: "New"
+Categorized: Categorized
+rule_count: "{0,1}%count% rule|]1,Inf[ %count% rules"
+categorized_count: "{0,1}%count% categorized|]1,Inf[ %count% categorized"
+Choose a file or drop it here: Choose a file or drop it here

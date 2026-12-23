@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{% trans %}Export transactions{% endtrans %}{% endblock %}
+{% block title %}{% trans %}Export to elasticsearch{% endtrans %}{% endblock %}
 
 {% block navbar %}
     {% include 'navbar.html.twig' with {'current': 'elasticsearch_export'} %}
@@ -8,39 +8,41 @@
 
 {% block body %}
     <div class="page-header">
-        <h1>{% trans %}Export transactions{% endtrans %}</h1>
+        <h1>{% trans %}Export to elasticsearch{% endtrans %}</h1>
     </div>
 
-    <form method="post" action="{{ path('elasticsearch_export') }}" data-loading-label="{% trans %}Exporting{% endtrans %}...">
-        <input type="hidden" name="_method" value="PATCH">
-        <button class="btn btn-primary">{% trans %}Export transactions to elasticsearch{% endtrans %}</button>
-    </form>
+    {% set run_form %}
+        <form method="post" action="{{ path('elasticsearch_export') }}" data-loading-label="{% trans %}Exporting{% endtrans %}...">
+            <input type="hidden" name="_method" value="PATCH">
+            <button class="btn btn-primary">{% trans %}Export transactions to elasticsearch{% endtrans %}</button>
+        </form>
+    {% endset %}
 
     {% if error is defined %}
         <p class="alert alert-danger" role="alert">{{ error }}</p>
     {% endif %}
 
     {% if total_transactions_count is defined %}
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>{% trans %}Total{% endtrans %}</th>
-                    <th>{% trans %}Synced{% endtrans %}</th>
-                    <th>{% trans %}Created{% endtrans %}</th>
-                    <th>{% trans %}Updated{% endtrans %}</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>{{ total_transactions_count }}</td>
-                    <td>{{ total_transactions_count }}</td>
-                    <td>{{ created_transactions_count }}</td>
-                    <td>{{ updated_transactions_count }}</td>
-                </tr>
-            </tbody>
-        </table>
+        <dl class="summary">
+            <div>
+                <dt>{% trans %}Synced{% endtrans %}</dt>
+                <dd>{{ total_transactions_count }}</dd>
+            </div>
+            <div>
+                <dt>{% trans %}Created{% endtrans %}</dt>
+                <dd>{{ created_transactions_count }}</dd>
+            </div>
+            <div>
+                <dt>{% trans %}Updated{% endtrans %}</dt>
+                <dd>{{ updated_transactions_count }}</dd>
+            </div>
+            <div class="summary-action">{{ run_form }}</div>
+        </dl>
+        <p>{% trans %}Everything is synced. Only new or changed transactions are sent next time.{% endtrans %}</p>
+    {% else %}
+        <p>{% trans %}Sends the transactions that are new or changed since the last export.{% endtrans %}</p>
+        {{ run_form }}
     {% endif %}
-
 {% endblock %}
 
 {% block javascripts %}

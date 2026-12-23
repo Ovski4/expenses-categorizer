@@ -85,7 +85,7 @@ class TransactionSubCategoryTest extends WebTestCase
      */
     private function getRow(Crawler $crawler, string $label): Crawler
     {
-        $matches = $crawler->filter('#transaction-list tbody tr')->reduce(
+        $matches = $crawler->filter('#transaction-list tr.transaction')->reduce(
             fn (Crawler $row) => str_contains($row->filter('td')->first()->text(), $label)
         );
 

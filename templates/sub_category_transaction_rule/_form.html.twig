@@ -1,4 +1,4 @@
-<div class="panel form-panel">
+<div class="form-panel">
     {{ form_start(form) }}
         {{ form_widget(form) }}
         <input type="hidden" name="referer" value="{{ app.request.headers.get('referer') }}"/>

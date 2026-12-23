@@ -12,7 +12,7 @@
                 {% for topCategoryName, subCategories in sub_categories[transaction.type] %}
                     <optgroup label="{{ topCategoryName }}">
                         {% for subCategory in subCategories %}
-                            <option value="{{ subCategory.id }}">{{ subCategory.name }}</option>
+                            <option value="{{ subCategory.id }}" data-color="{{ category_color(subCategory.topCategory) }}">{{ subCategory.name }}</option>
                         {% endfor %}
                     </optgroup>
                 {% endfor %}
@@ -20,6 +20,7 @@
             <button class="btn btn-sm btn-primary">{% trans %}Save{% endtrans %}</button>
         </form>
     {%- else -%}
+        <span class="category-dot category-color-{{ category_color(transaction.subCategory.topCategory) }}"></span>
         {{- transaction.subCategory -}}
     {%- endif -%}
 </td>

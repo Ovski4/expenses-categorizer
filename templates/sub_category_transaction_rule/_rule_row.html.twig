@@ -1,0 +1,12 @@
+<tr class="item rule">
+    <td>
+        {% trans %}Label contains{% endtrans %} <strong>{{ rule.contains }}</strong>
+        {%- if rule.amount is not null and rule.operator is not null -%}
+            , {{ 'Amount'|trans|lower }} {{ constant('App\\Entity\\Operator::SYMBOLS')[rule.operator] }} {{ rule.amount|money(null) }}
+        {%- endif -%}
+    </td>
+    <td class="amount{{ rule.priority == 0 ? ' default-priority' }}"><span class="d-lg-none">{% trans %}Priority{% endtrans %} </span>{{ rule.priority }}</td>
+    <td class="actions">
+        <a class="icon-button" href="{{ path('sub_category_transaction_rule_edit', {'id': rule.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
+    </td>
+</tr>

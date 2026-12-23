@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{% trans %}Sub category transaction rule list{% endtrans %}{% endblock %}
+{% block title %}{% trans %}Sub categories rules{% endtrans %}{% endblock %}
 
 {% block navbar %}
     {% include 'navbar.html.twig' with {'current': 'sub_category_transaction_rule'} %}
@@ -8,86 +8,52 @@
 
 {% block body %}
     <div class="page-header">
-        <h1>{% trans %}Sub category transaction rule list{% endtrans %}</h1>
+        <h1>{% trans %}Sub categories rules{% endtrans %}</h1>
         <div class="page-actions">
             <a class="btn btn-outline-primary" href="{{ path('sub_category_transaction_rule_new') }}">
-                {% trans %}Create a new rule{% endtrans %}
+                <i class="fas fa-plus" aria-hidden="true"></i> {% trans %}New rule{% endtrans %}
             </a>
         </div>
     </div>
 
-    <div class="filters">
-        <div class="filters-bar">
-            <button
-                class="btn btn-outline-primary"
-                type="button"
-                data-toggle="collapse"
-                data-target="#filter-form"
-                aria-controls="filter-form"
-                aria-expanded="{{ filter_form.vars.valid ? 'false' : 'true' }}"
-            >
-                <i class="fas fa-filter" aria-hidden="true"></i> {% trans %}Filters{% endtrans %}
-            </button>
+    <form class="list-filters" method="get" action="{{ path('sub_category_transaction_rule_index') }}">
+        {{ form_errors(filter_form) }}
+        <div class="main-filters">
+            {{ include('_main_filters.html.twig', {'fields': [filter_form.contains, filter_form.subCategory]}) }}
+            <input class="btn btn-outline-primary" type="submit" name="submit-filter" value="{% trans %}Filter{% endtrans %}">
             {% if has_filters %}
-                <a class="btn btn-outline-primary" href="{{ path('sub_category_transaction_rule_index') }}">
-                    <i class="fas fa-redo" aria-hidden="true"></i> {% trans %}Reset filters{% endtrans %}
-                </a>
+                <a class="btn btn-link" href="{{ path('sub_category_transaction_rule_index') }}">{% trans %}Reset filters{% endtrans %}</a>
             {% endif %}
         </div>
+        {{ form_rest(filter_form) }}
+    </form>
 
-        {# Only folded on small screens, see main.css #}
-        <form id="filter-form" class="panel collapse{{ filter_form.vars.valid ? '' : ' show' }}" method="get" action=".">
-            {{ form_rest(filter_form) }}
-            <div class="filter-actions">
-                <input class="btn btn-primary" type="submit" name="submit-filter" value="{% trans %}Filter{% endtrans %}" />
-                {% if has_filters %}
-                    <a class="btn btn-outline-primary d-none d-lg-inline-block" href="{{ path('sub_category_transaction_rule_index') }}">
-                        <i class="fas fa-redo" aria-hidden="true"></i> {% trans %}Reset filters{% endtrans %}
-                    </a>
-                {% endif %}
-            </div>
-        </form>
-    </div>
-
-    <table class="table table-cards">
+    <table class="table list-table">
         <thead>
             <tr>
-                <th>{% trans %}Contains{% endtrans %}</th>
-                <th class="amount">{% trans %}Amount{% endtrans %}</th>
-                <th>{% trans %}Operator{% endtrans %}</th>
-                <th>{% trans %}Transaction type{% endtrans %}</th>
-                <th>{% trans %}Sub category{% endtrans %}</th>
-                <th>{% trans %}Priority{% endtrans %}</th>
-                <th>{% trans %}Actions{% endtrans %}</th>
+                <th scope="col">{% trans %}Rule{% endtrans %}</th>
+                <th scope="col" class="amount">{% trans %}Priority{% endtrans %}</th>
+                <th scope="col" class="actions">{% trans %}Actions{% endtrans %}</th>
             </tr>
         </thead>
-        <tbody>
-        {% for sub_category_transaction_rule in sub_category_transaction_rules %}
-            <tr>
-                <td>{{ sub_category_transaction_rule.contains | capitalize }}</td>
-                <td class="amount" data-label="{{ 'Amount'|trans }}">
-                    {{ sub_category_transaction_rule.amount }}
-                    <em>{% if sub_category_transaction_rule.amount is null %}{% trans %}undefined{% endtrans %}{% endif %}</em>
-                </td>
-                <td data-label="{{ 'Operator'|trans }}">
-                    {% if sub_category_transaction_rule.operator is not null %}
-                        {{ sub_category_transaction_rule.operator|trans }}
-                    {% endif %}
-                    <em>{% if sub_category_transaction_rule.operator is null %}{% trans %}undefined{% endtrans %}{% endif %}</em>
-                </td>
-                <td data-label="{{ 'Transaction type'|trans }}">{{ sub_category_transaction_rule.subCategory.topCategory.transactionType }}</td>
-                <td data-label="{{ 'Sub category'|trans }}">{{ sub_category_transaction_rule.subCategory }}</td>
-                <td data-label="{{ 'Priority'|trans }}">{{ sub_category_transaction_rule.priority }}</td>
-                <td class="actions">
-                    <a class="icon-button" href="{{ path('sub_category_transaction_rule_edit', {'id': sub_category_transaction_rule.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
-                </td>
-            </tr>
+        {% for rules in rules_by_sub_category %}
+            {% set sub_category = rules|first.subCategory %}
+            <tbody>
+                {{ include('_section_heading.html.twig', {
+                    'top_category': sub_category.topCategory,
+                    'title': sub_category.name,
+                    'detail': sub_category.topCategory.name ~ ' (' ~ sub_category.transactionType|trans|lower ~ '), ' ~ 'rule_count'|trans({'%count%': rules|length}),
+                }) }}
+                {% for rule in rules %}
+                    {{ include('sub_category_transaction_rule/_rule_row.html.twig', {'rule': rule}) }}
+                {% endfor %}
+            </tbody>
         {% else %}
-            <tr>
-                <td colspan="7">{% trans %}No rules found{% endtrans %}</td>
-            </tr>
+            <tbody>
+                <tr>
+                    <td colspan="3">{% trans %}No rules found{% endtrans %}</td>
+                </tr>
+            </tbody>
         {% endfor %}
-        </tbody>
     </table>
-
 {% endblock %}

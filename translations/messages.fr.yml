@@ -1,6 +1,5 @@
 Account: Compte
 Accounts: Comptes
-Account list: Liste des comptes
 Account "%account%" not found: Le compte "%account%" n'existe pas
 Account with alias or name "%search%" was not found: Le compte avec l'alias ou le nom "%search%" n'existe pas
 Actions: Actions
@@ -15,14 +14,12 @@ Bank: Banque
 Back to the category list: Revenir à la liste des catégories
 Boursorama account statement: relevé de compte Boursorama
 Categorized: Catégorisé
-Category list: Liste des Catégories
 Categorizing: Catégorisation en cours
 Create a new sub category: Créer une nouvelle sous-catégorie
 Create a new top category: Créer une nouvelle catégorie parente
 Created: Créé
 Categories: Catégories
 Categorize from rules: Catégoriser à partir des règles
-Categorize transactions: Catégoriser les transactions
 Categorize transactions from rules: Catégoriser les transactions à partir des règles
 Contains: Contient
 Create a new account: Créer un nouveau compte
@@ -62,14 +59,10 @@ lower than or equal: inférieur ou égal
 Expenses: Dépenses
 Export to elasticsearch: Exporter sur elasticsearch
 Exporting: Export en cours
-Export transactions: Exporter des transactions
 Export transactions to elasticsearch: Exporter des transactions sur elasticsearch
 Filter: Filtrer
-Filters: Filtres
 File import for "%parserName%" not available: L'import de fichier pour "%parserName%" n'est pas disponible
 File type: Type de fichier
-From a: À partir d'un
-from a: à partir d'un
 from_number: de
 from_date: du
 Go back to file upload: Revenir à l'import des fichiers
@@ -82,16 +75,13 @@ Select which operator to use to compare transactions amount with this rule amoun
 If a transaction matches multiple rules, the rule with the highest priority will prevail: Si une transaction correspond à plusieurs règles, la règle avec la priorité la plus haute l'emportera
 Import: Importer
 Import from a file: Importer à partir d'un fichier
-Import transactions: Importer des transactions
 Incomplete rule: Règle non complète
 Label: Label
-Multiple rules with identical priorities match this transaction: Plusieurs règles aux priorités identiques correspondent à cette transaction
 Menu: Menu
 Name: Nom
 New Tag: Nouvelle étiquette
 New transaction: Nouvelle transaction
 New account: Nouveau compte
-New balance for account: La nouvelle balance pour le compte
 New sub category transaction rule: Nouvelle règle de catégorisation
 negative: négative
 No account found: Aucun compte trouvé
@@ -117,13 +107,10 @@ Show all transactions: Montrer toutes les transactions
 PDF file: Fichier PDF
 Show only transactions to categorize: Montrer uniquement les transactions à catégoriser
 Sub categories rules: Règles de catégorisation
-Sub category transaction rule list: Liste des règles de catégorisation
 Sub category: Sous-catégorie
 Synced: Synchronisé
-Tag list: Liste des étiquettes
 Tags: Étiquettes
 Total: Total
-total amount is: Le montant total est de
 Top category: Catégorie parente
 Type: Type
 This account cannot be deleted while transactions belong to it.: Ce compte ne peut pas être supprimé tant que des transactions y sont liées.
@@ -133,16 +120,12 @@ to_number: à
 to_date: au
 Tag: Étiquette
 Transactions containing text: Les transactions contenant le texte
-Transaction list: Liste des transactions
 Transaction type: Type de transaction
 Transactions: Transactions
-transactions to import: transactions à importer
 Updated: Mis à jour
-undefined: non défini
 uncategorized: non catégorisé
 Using a CSV file: Avec un fichier au format CSV
 Using a PDF file statement: Avec un relevé de compte au format PDF
-will be: sera
 Validate transactions: Valider les transactions
 will be categorized in: seront catégorisés dans
 You need to create an account with this name or alias before importing transactions: Vous devez créer un compte avec ce nom ou alias pour pouvoir importer ces transactions
@@ -247,3 +230,30 @@ saved: enregistré
 Could not save the sub category: "Impossible d'enregistrer la sous catégorie"
 A sub category is required: Une sous catégorie est obligatoire
 Invalid security token, please reload the page: Jeton de sécurité invalide, veuillez recharger la page
+To categorize: À catégoriser
+More filters: Plus de filtres
+All accounts: Tous les comptes
+All sub categories: Toutes les sous-catégories
+Search a label: Rechercher un libellé
+No tags found: "Aucune étiquette trouvée"
+New tag: "Nouvelle étiquette"
+New rule: "Nouvelle règle"
+New sub category: "Nouvelle sous-catégorie"
+New top category: "Nouvelle catégorie parente"
+Rule: "Règle"
+Label contains: "Le libellé contient"
+Applies your rules to every transaction you did not categorize yourself.: "Applique vos règles à toutes les transactions que vous n'avez pas catégorisées vous-même."
+Rule conflicts: "Conflits de règles"
+No matching rule: "Aucune règle correspondante"
+Several rules with the same priority match these transactions. Raise the priority of the one that should win.: "Plusieurs règles de même priorité correspondent à ces transactions. Augmentez la priorité de celle qui doit l'emporter."
+Everything is synced. Only new or changed transactions are sent next time.: "Tout est synchronisé. Seules les transactions nouvelles ou modifiées seront envoyées la prochaine fois."
+Sends the transactions that are new or changed since the last export.: "Envoie les transactions nouvelles ou modifiées depuis le dernier export."
+Choose another source: "Choisir une autre source"
+New transactions: "Nouvelles transactions"
+Balance today: "Balance aujourd'hui"
+Balance after import: "Balance après l'import"
+Already imported: "Déjà importées"
+New: "Nouvelles"
+rule_count: "{0,1}%count% règle|]1,Inf[ %count% règles"
+categorized_count: "{0,1}%count% catégorisée|]1,Inf[ %count% catégorisées"
+Choose a file or drop it here: Choisissez un fichier ou déposez-le ici

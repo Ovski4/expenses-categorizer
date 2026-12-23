@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{% trans %}Account list{% endtrans %}{% endblock %}
+{% block title %}{% trans %}Accounts{% endtrans %}{% endblock %}
 
 {% block navbar %}
     {% include 'navbar.html.twig' with {'current': 'account'} %}
@@ -8,31 +8,31 @@
 
 {% block body %}
     <div class="page-header">
-        <h1>{% trans %}Account list{% endtrans %}</h1>
+        <h1>{% trans %}Accounts{% endtrans %}</h1>
         <div class="page-actions">
             <a class="btn btn-outline-primary" href="{{ path('account_new') }}">
-                {% trans %}Create a new account{% endtrans %}
+                <i class="fas fa-plus" aria-hidden="true"></i> {% trans %}New account{% endtrans %}
             </a>
         </div>
     </div>
 
-    <table class="table table-cards">
+    <table class="table list-table">
         <thead>
             <tr>
-                <th>{% trans %}Name{% endtrans %}</th>
-                <th>{% trans %}Aliases{% endtrans %}</th>
-                <th>{% trans %}Currency{% endtrans %}</th>
-                <th class="amount">{% trans %}Balance{% endtrans %}</th>
-                <th>{% trans %}Actions{% endtrans %}</th>
+                <th scope="col">{% trans %}Name{% endtrans %}</th>
+                <th scope="col">{% trans %}Aliases{% endtrans %}</th>
+                <th scope="col">{% trans %}Currency{% endtrans %}</th>
+                <th scope="col" class="amount">{% trans %}Balance{% endtrans %}</th>
+                <th scope="col" class="actions">{% trans %}Actions{% endtrans %}</th>
             </tr>
         </thead>
         <tbody>
         {% for account in accounts %}
-            <tr>
-                <td>{{ account.name }}</td>
-                <td data-label="{{ 'Aliases'|trans }}">{{ account.aliases | join(', ') }}</td>
-                <td data-label="{{ 'Currency'|trans }}">{{ account.currency }}</td>
-                <td class="amount" data-label="{{ 'Balance'|trans }}">{{ balances[account.id] ?? '-' }}</td>
+            <tr class="item">
+                <td class="item-title">{{ account.name }}</td>
+                <td class="item-meta">{{ account.aliases | join(', ') }}</td>
+                <td class="item-side">{{ account.currency }}</td>
+                <td class="amount">{{ balances[account.id]|money(account.currency) }}</td>
                 <td class="actions">
                     <a class="icon-button" href="{{ path('account_edit', {'id': account.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                 </td>
@@ -44,5 +44,4 @@
         {% endfor %}
         </tbody>
     </table>
-
 {% endblock %}

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{% trans %}Tag list{% endtrans %}{% endblock %}
+{% block title %}{% trans %}Tags{% endtrans %}{% endblock %}
 
 {% block navbar %}
     {% include 'navbar.html.twig' with {'current': 'tag'} %}
@@ -8,34 +8,34 @@
 
 {% block body %}
     <div class="page-header">
-        <h1>{% trans %}Tag list{% endtrans %}</h1>
+        <h1>{% trans %}Tags{% endtrans %}</h1>
         <div class="page-actions">
             <a class="btn btn-outline-primary" href="{{ path('tag_new') }}">
-                {% trans %}Create a new tag{% endtrans %}
+                <i class="fas fa-plus" aria-hidden="true"></i> {% trans %}New tag{% endtrans %}
             </a>
         </div>
     </div>
 
-    <table class="table table-cards">
+    <table class="table list-table">
         <thead>
             <tr>
-                <th>{% trans %}Name{% endtrans %}</th>
-                <th class="amount">{% trans %}Balance{% endtrans %}</th>
-                <th>Actions</th>
+                <th scope="col">{% trans %}Name{% endtrans %}</th>
+                <th scope="col" class="amount">{% trans %}Balance{% endtrans %}</th>
+                <th scope="col" class="actions">{% trans %}Actions{% endtrans %}</th>
             </tr>
         </thead>
         <tbody>
         {% for tag in tags %}
-            <tr>
-                <td>{{ tag.name }}</td>
-                <td class="amount" data-label="{{ 'Balance'|trans }}">{{ balances[tag.id] ?? '-' }}</td>
+            <tr class="item">
+                <td class="item-title">{{ tag.name }}</td>
+                <td class="amount{{ balances[tag.id] > 0 ? ' amount-positive' }}">{{ balances[tag.id]|signed_money(null) }}</td>
                 <td class="actions">
                     <a class="icon-button" href="{{ path('tag_edit', {'id': tag.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                 </td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="3">no records found</td>
+                <td colspan="3">{% trans %}No tags found{% endtrans %}</td>
             </tr>
         {% endfor %}
         </tbody>
@@ -47,5 +47,4 @@
             {% trans %}tags_info{% endtrans %}
         </div>
     {% endif %}
-
 {% endblock %}

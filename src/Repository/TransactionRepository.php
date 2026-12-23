@@ -74,6 +74,22 @@ class TransactionRepository extends ServiceEntityRepository
         return $results;
     }
 
+    /**
+     * @return Transaction[] latest first
+     */
+    public function findUncategorized(): array
+    {
+        return $this->createQueryBuilder('t')
+            ->addSelect('account')
+            ->leftJoin('t.account', 'account')
+            ->where('t.subCategory IS NULL')
+            ->orderBy('t.createdAt', 'desc')
+            ->addOrderBy('t.label', 'asc')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
     public function getBalanceByAccount(Account $account): float
     {
         $sum = $this->createQueryBuilder('t')

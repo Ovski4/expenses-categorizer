@@ -14,6 +14,7 @@ trait SubCategoryFilterTypeTrait
     {
         return [
             'class' => SubCategory::class,
+            'placeholder' => 'All sub categories',
             'apply_filter' => function (ORMQuery $filterQuery, $field, $values) {
                 if (null === $values['value']) {
                     return null;

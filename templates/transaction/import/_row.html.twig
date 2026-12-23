@@ -1,0 +1,6 @@
+<tr class="item {{ class }}">
+    <td class="item-title">{{ transaction.label | capitalize }}</td>
+    <td class="item-meta">{{ transaction.createdAt|localized_date('EEE d MMM y') }}</td>
+    <td class="item-side">{{ transaction.account }}</td>
+    <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}">{{ transaction.amount|signed_money(transaction.account.currency) }}</td>
+</tr>

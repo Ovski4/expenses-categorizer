@@ -40,6 +40,7 @@ class FileToParseType extends AbstractType
                 'label' => strtoupper($fileType).' file',
                 'attr' => [
                     'lang' => $this->locale,
+                    'placeholder' => 'Choose a file or drop it here',
                 ],
                 'mapped' => false,
                 'constraints' => [

@@ -4,7 +4,7 @@
         {% if top_category.transactionType == transactionType %}
             <li>
                 <div class="category top-category">
-                    <span>{{ top_category.name }}</span>
+                    <span><span class="category-dot category-color-{{ category_color(top_category) }}"></span>{{ top_category.name }}</span>
                     <span>
                         <a class="icon-button" href="{{ path('top_category_edit', {'id': top_category.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                     </span>

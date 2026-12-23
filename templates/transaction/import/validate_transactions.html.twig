@@ -8,46 +8,65 @@
 
 {% block body %}
     <div class="page-header">
-        <h1>{% trans %}Validate transactions{% endtrans %}</h1>
+        <div>
+            <h1>{% trans %}Validate transactions{% endtrans %}</h1>
+            {% if accounts is defined %}
+                <p class="page-subtitle">{{ parserLabel|trans }}, {{ accounts|map(summary => summary.account)|join(', ') }}</p>
+            {% endif %}
+        </div>
     </div>
 
-    {% if transactions is defined %}
+    {% if accounts is defined %}
 
-        <div class="alert alert-info" role="alert">
-            {{ transactions|length }} {% trans %}transactions to import{% endtrans %}
-            {% set totalAmount = transactions|reduce((sum, transactionToImport) => sum + transactionToImport.transaction.amount, 0) %}
-            ({% trans %}total amount is{% endtrans %} {{ totalAmount }}).
-            {% trans %}New balance for account{% endtrans %}
-            <strong>{{ accountName }}</strong>
-            {% trans %}will be{% endtrans %}
-            <span class="expected-amount">{{ totalAmount + accountBalance }}</span>.
-        </div>
+        {% for summary in accounts %}
+            {% if accounts|length > 1 %}
+                <h2>{{ summary.account }}</h2>
+            {% endif %}
+            <dl class="summary">
+                <div>
+                    <dt>{% trans %}New transactions{% endtrans %}</dt>
+                    <dd class="new-count">{{ summary.newCount }}</dd>
+                </div>
+                <div>
+                    <dt>{% trans %}Amount{% endtrans %}</dt>
+                    <dd class="amount">{{ summary.newAmount|money(summary.account.currency) }}</dd>
+                </div>
+                <div>
+                    <dt>{% trans %}Balance today{% endtrans %}</dt>
+                    <dd class="amount">{{ summary.balance|money(summary.account.currency) }}</dd>
+                </div>
+                <div>
+                    <dt>{% trans %}Balance after import{% endtrans %}</dt>
+                    <dd class="amount expected-amount">{{ (summary.balance + summary.newAmount)|money(summary.account.currency) }}</dd>
+                </div>
+            </dl>
+        {% endfor %}
 
-        {% if existingTransactionCount > 0 %}
-            <div class="alert alert-{{ existingTransactionCount == transactions|length ? 'danger' : 'warning' }}" role="alert">
-                {{ existingTransactionCount }} {% trans %}of these transactions already exists!{% endtrans %}
+        {% if existingTransactions is not empty %}
+            <div class="alert alert-{{ newTransactions is empty ? 'danger' : 'warning' }}" role="alert">
+                {{ existingTransactions|length }} {% trans %}of these transactions already exists!{% endtrans %}
                 {% trans %}Are you sure you never imported this file?{% endtrans %}
             </div>
         {% endif %}
 
-        {% if existingTransactionCount != transactions|length %}
+        {% if newTransactions is not empty %}
 
             <div class="import-actions">
-                {% if existingTransactionCount > 0 %}
+                {% if existingTransactions is not empty %}
                     <form method="post" action="{{ path('validate_transactions', {'statement': statement, 'parserName': parserName }) }}">
                         <input type="hidden" name="_method" value="POST">
                         {% if app.request.query.has('account') %}
                             <input type="hidden" name="account" value="{{ app.request.query.get('account') }}">
                         {% endif %}
                         <input type="hidden" name="saveOnlyNewTransactions" value="true">
-                        <button class="btn btn-primary">{{ 'save_transactions'|trans({'%count%': transactions|length - existingTransactionCount}, 'messages') }}</button>
+                        <button class="btn btn-primary">{{ 'save_transactions'|trans({'%count%': newTransactions|length}, 'messages') }}</button>
                     </form>
                 {% endif %}
 
                 <form
                     method="post"
                     action="{{ path('validate_transactions', {'statement': statement, 'parserName': parserName }) }}"
-                    {% if existingTransactionCount > 0 %}
+                    {% if existingTransactions is not empty %}
                         onsubmit="return confirm('{% trans %}Are you sure you want to save all transactions, even with duplicated records?{% endtrans %}');"
                     {% endif %}
                 >
@@ -55,40 +74,41 @@
                     {% if app.request.query.has('account') %}
                         <input type="hidden" name="account" value="{{ app.request.query.get('account') }}">
                     {% endif %}
-                    <button class="btn btn-{{ existingTransactionCount > 0 ? 'danger' : 'primary' }}">{% trans %}Save all transactions{% endtrans %}</button>
+                    <button class="btn btn-{{ existingTransactions is not empty ? 'outline-danger' : 'primary' }}">{% trans %}Save all transactions{% endtrans %}</button>
                 </form>
             </div>
 
         {% endif %}
 
-        <table class="table table-cards">
+        <table class="table list-table">
             <thead>
                 <tr>
-                    <th>{% trans %}Label{% endtrans %}</th>
-                    <th class="amount">{% trans %}Amount{% endtrans %}</th>
-                    <th>{% trans %}Created at{% endtrans %}</th>
-                    <th>{% trans %}Account{% endtrans %}</th>
+                    <th scope="col">{% trans %}Label{% endtrans %}</th>
+                    <th scope="col">{% trans %}Created at{% endtrans %}</th>
+                    <th scope="col">{% trans %}Account{% endtrans %}</th>
+                    <th scope="col" class="amount">{% trans %}Amount{% endtrans %}</th>
                 </tr>
             </thead>
-            <tbody>
-            {% for transactionToImport in transactions %}
-                {% set transaction = transactionToImport.transaction %}
-                <tr
-                    {% if existingTransactionCount > 0 %}
-                        {% if transactionToImport.alreadyExists %}
-                            class="existing-transaction"
-                        {% else %}
-                             class="new-transaction"
-                        {% endif %}
-                    {% endif %}
-                >
-                    <td>{{ transaction.label | capitalize }}</td>
-                    <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}" data-label="{{ 'Amount'|trans }}">{{ transaction.amount }}</td>
-                    <td data-label="{{ 'Created at'|trans }}">{{ transaction.createdAt|date('d/m/Y') }}</td>
-                    <td data-label="{{ 'Account'|trans }}">{{ transaction.account }}</td>
-                </tr>
+            {% set sections = [
+                {'title': 'Already imported', 'class': 'existing-transaction', 'items': existingTransactions},
+                {'title': 'New', 'class': 'new-transaction', 'items': newTransactions},
+            ] %}
+            {% for section in sections|filter(section => section.items is not empty) %}
+                {% set totals = {} %}
+                {% for transaction in section.items %}
+                    {% set currency = transaction.account.currency %}
+                    {% set totals = totals|merge({(currency): (totals[currency] ?? 0) + transaction.amount}) %}
+                {% endfor %}
+                <tbody>
+                    <tr class="section-heading">
+                        <th scope="rowgroup" colspan="3">{{ section.title|trans }}</th>
+                        <td class="amount">{{ include('_totals.html.twig', {'totals': totals}) }}</td>
+                    </tr>
+                    {% for transaction in section.items %}
+                        {{ include('transaction/import/_row.html.twig', {'transaction': transaction, 'class': section.class}) }}
+                    {% endfor %}
+                </tbody>
             {% endfor %}
-            </tbody>
         </table>
 
     {% else %}

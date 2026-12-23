@@ -29,14 +29,14 @@ class AccountControllerTest extends WebTestCase
         $this->client->request('GET', '/account/');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('h1', 'Account list');
+        $this->assertSelectorTextContains('h1', 'Accounts');
         $this->assertSelectorTextNotContains('td', 'Account 1');
     }
 
     private function createAccount(): void
     {
         $this->client->request('GET', '/account/');
-        $crawler = $this->client->clickLink('Create a new account');
+        $crawler = $this->client->clickLink('New account');
 
         $buttonCrawlerNode = $crawler->selectButton('Save');
         $form = $buttonCrawlerNode->form();

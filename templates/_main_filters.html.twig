@@ -1,0 +1,7 @@
+{% for field in fields %}
+    <div class="main-filter">
+        {{ form_label(field, null, {'label_attr': {'class': 'sr-only'}}) }}
+        {{ form_widget(field) }}
+        {{ form_errors(field) }}
+    </div>
+{% endfor %}

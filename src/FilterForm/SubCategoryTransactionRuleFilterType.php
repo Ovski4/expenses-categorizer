@@ -28,6 +28,9 @@ class SubCategoryTransactionRuleFilterType extends AbstractType
         $builder
             ->add('contains', Filters\TextFilterType::class, [
                 'condition_pattern' => FilterOperands::STRING_CONTAINS,
+                'attr' => [
+                    'placeholder' => 'Search a label',
+                ],
             ])
             ->add('subCategory', Filters\EntityFilterType::class,
                 $this->getSubCategoryFilterTypeOptions()

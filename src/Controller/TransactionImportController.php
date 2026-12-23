@@ -2,8 +2,6 @@
 
 namespace App\Controller;
 
-use App\Dto\TransactionToImport;
-use App\Entity\Account;
 use App\Exception\AccountNotFoundException;
 use App\Form\FileToParseType;
 use App\Repository\TransactionRepository;
@@ -126,18 +124,6 @@ class TransactionImportController extends AbstractController
             return $this->redirectToRoute('transaction_index');
         }
 
-        $existingTransactionCount = 0;
-        $transactionsToImport = [];
-        foreach ($transactions as $transaction) {
-            $alreadyExists = $transactionRepository->exists($transaction);
-
-            if ($alreadyExists) {
-                ++$existingTransactionCount;
-            }
-
-            $transactionsToImport[] = new TransactionToImport($transaction, $alreadyExists);
-        }
-
         if (empty($transactions)) {
             return $this->render('transaction/import/validate_transactions.html.twig', [
                 'error' => sprintf(
@@ -152,25 +138,43 @@ class TransactionImportController extends AbstractController
                 ],
             ]);
         }
-        // Parsers extracting accounts from the statement get no account in the url
-        $targetedAccount = $account
-            ? $manager->getRepository(Account::class)->find($account)
-            : $transactions[0]->getAccount()
-        ;
 
-        if (is_null($targetedAccount)) {
-            throw new NotFoundHttpException($translator->trans('Account "%account%" not found', ['%account%' => $account]));
+        $existingTransactions = [];
+        $newTransactions = [];
+        $accounts = [];
+
+        // Some parsers read the account of each transaction from the statement, which can cover several ones
+        foreach ($transactions as $transaction) {
+            $transactionAccount = $transaction->getAccount();
+
+            if (is_null($transactionAccount)) {
+                throw new NotFoundHttpException($translator->trans('Account "%account%" not found', ['%account%' => $account]));
+            }
+
+            $accountId = (string) $transactionAccount->getId();
+            $accounts[$accountId] ??= [
+                'account' => $transactionAccount,
+                'balance' => $transactionRepository->getBalanceByAccount($transactionAccount),
+                'newAmount' => 0,
+                'newCount' => 0,
+            ];
+
+            if ($transactionRepository->exists($transaction)) {
+                $existingTransactions[] = $transaction;
+            } else {
+                $newTransactions[] = $transaction;
+                $accounts[$accountId]['newAmount'] += $transaction->getAmount();
+                ++$accounts[$accountId]['newCount'];
+            }
         }
 
-        $accountBalance = round($transactionRepository->getBalanceByAccount($targetedAccount), 2);
-
         return $this->render('transaction/import/validate_transactions.html.twig', [
-            'transactions' => $transactionsToImport,
-            'existingTransactionCount' => $existingTransactionCount,
+            'existingTransactions' => $existingTransactions,
+            'newTransactions' => $newTransactions,
+            'accounts' => $accounts,
             'statement' => $statement,
             'parserName' => $parserName,
-            'accountName' => $targetedAccount->getName(),
-            'accountBalance' => $accountBalance,
+            'parserLabel' => $fileParser->getLabel(),
         ]);
     }
 }
