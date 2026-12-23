@@ -19,13 +19,7 @@
     <form class="list-filters" method="get" action="{{ path('sub_category_transaction_rule_index') }}">
         {{ form_errors(filter_form) }}
         <div class="main-filters">
-            {% for field in [filter_form.contains, filter_form.subCategory] %}
-                <div class="main-filter">
-                    {{ form_label(field, null, {'label_attr': {'class': 'sr-only'}}) }}
-                    {{ form_widget(field) }}
-                    {{ form_errors(field) }}
-                </div>
-            {% endfor %}
+            {{ include('_main_filters.html.twig', {'fields': [filter_form.contains, filter_form.subCategory]}) }}
             <input class="btn btn-outline-primary" type="submit" name="submit-filter" value="{% trans %}Filter{% endtrans %}">
             {% if has_filters %}
                 <a class="btn btn-link" href="{{ path('sub_category_transaction_rule_index') }}">{% trans %}Reset filters{% endtrans %}</a>
@@ -42,13 +36,13 @@
                 <th scope="col" class="actions">{% trans %}Actions{% endtrans %}</th>
             </tr>
         </thead>
-        {% set operators = {'equals': '=', 'greater than or equal': '≥', 'lower than or equal': '≤'} %}
+        {% set operators = constant('App\\Entity\\Operator::SYMBOLS') %}
         {% for rules in rules_by_sub_category %}
             {% set sub_category = rules|first.subCategory %}
             <tbody>
                 <tr class="section-heading">
                     <th scope="rowgroup"><span class="category-dot category-color-{{ category_color(sub_category.topCategory) }}"></span>{{ sub_category.name }}</th>
-                    <td class="section-detail" colspan="2">{{ sub_category.topCategory.name }}, {{ 'rule_count'|trans({'%count%': rules|length}) }}</td>
+                    <td class="section-detail" colspan="2">{{ sub_category.topCategory.name }} ({{ sub_category.transactionType|trans|lower }}), {{ 'rule_count'|trans({'%count%': rules|length}) }}</td>
                 </tr>
                 {% for rule in rules %}
                     <tr class="item rule">
@@ -58,7 +52,7 @@
                                 , {{ 'Amount'|trans|lower }} {{ operators[rule.operator] }} {{ rule.amount|money(null) }}
                             {%- endif -%}
                         </td>
-                        <td class="amount{{ rule.priority == 0 ? ' default-priority' }}"><span class="phone-label">{% trans %}Priority{% endtrans %} </span>{{ rule.priority }}</td>
+                        <td class="amount{{ rule.priority == 0 ? ' default-priority' }}"><span class="d-lg-none">{% trans %}Priority{% endtrans %} </span>{{ rule.priority }}</td>
                         <td class="actions">
                             <a class="icon-button" href="{{ path('sub_category_transaction_rule_edit', {'id': rule.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                         </td>

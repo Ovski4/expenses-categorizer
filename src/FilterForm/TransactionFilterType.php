@@ -45,7 +45,7 @@ class TransactionFilterType extends AbstractType
                 },
             ])
             ->add('subCategory', Filters\EntityFilterType::class,
-                $this->getSubCategoryFilterTypeOptions() + ['placeholder' => 'All sub categories'],
+                $this->getSubCategoryFilterTypeOptions(),
             )
             ->add('tag', Filters\EntityFilterType::class, [
                 'class' => Tag::class,

@@ -48,13 +48,7 @@
     <form class="list-filters" method="get" action="{{ path('transaction_index') }}">
         {{ form_errors(filter_form) }}
         <div class="main-filters">
-            {% for field in [filter_form.label, filter_form.account, filter_form.subCategory] %}
-                <div class="main-filter">
-                    {{ form_label(field, null, {'label_attr': {'class': 'sr-only'}}) }}
-                    {{ form_widget(field) }}
-                    {{ form_errors(field) }}
-                </div>
-            {% endfor %}
+            {{ include('_main_filters.html.twig', {'fields': [filter_form.label, filter_form.account, filter_form.subCategory]}) }}
             <button
                 class="btn btn-outline-secondary"
                 type="button"
@@ -112,7 +106,7 @@
                         <td class="item-title transaction-label">{{ transaction.label | capitalize }}</td>
                         <td class="item-meta">{{ transaction.account }}</td>
                         {{ include('transaction/_sub_category_cell.html.twig', {'transaction': transaction}) }}
-                        <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}">{{ transaction.amount|signed_money(transaction.account ? transaction.account.currency : null) }}</td>
+                        <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}">{{ transaction.amount|signed_money(transaction.account.currency ?? null) }}</td>
                         <td class="actions">
                             <a class="icon-button" href="{{ path('transaction_edit', {'id': transaction.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                             <a class="icon-button" href="{{ path('sub_category_transaction_rule_new', {'transaction': transaction.id }) }}" title="{{ 'Create a new rule'|trans }}" aria-label="{{ 'Create a new rule'|trans }}"><i class="fas fa-sliders-h" aria-hidden="true"></i></a>

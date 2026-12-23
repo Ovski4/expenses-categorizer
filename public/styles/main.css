@@ -99,14 +99,6 @@ h2 {
     gap: .5rem;
 }
 
-.panel {
-    background-color: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 1.25rem;
-}
-
 @media (min-width: 992px) {
     h1 {
         font-size: 1.75rem;
@@ -358,11 +350,9 @@ label.required:before {
 #main .table {
     margin: 1rem 0;
     background-color: var(--surface);
-    border: 1px solid var(--line);
     border-radius: var(--radius);
     border-collapse: separate;
     border-spacing: 0;
-    box-shadow: var(--shadow);
     color: var(--ink);
 }
 
@@ -386,15 +376,6 @@ label.required:before {
     padding: .75rem 1rem;
     border-top: 1px solid var(--line);
     vertical-align: middle;
-}
-
-.table td:first-child {
-    overflow-wrap: anywhere;
-}
-
-.table ul {
-    margin: .25rem 0 0;
-    padding-left: 1.1rem;
 }
 
 .amount {
@@ -458,9 +439,9 @@ label.required:before {
         column-gap: 1rem;
     }
 
-    #transaction > :first-child,
-    #transaction > fieldset,
-    #transaction > :nth-child(n + 6) {
+    #transaction > .full-width,
+    #transaction > .alert,
+    #transaction > fieldset {
         grid-column: 1 / -1;
     }
 }
@@ -745,11 +726,6 @@ label.required:before {
 .category-color-10 { background-color: #e07fb0; }
 .category-color-11 { background-color: #868e96; }
 
-#main .list-table {
-    border: 0;
-    box-shadow: none;
-}
-
 /* Bootstrap draws a line between the bodies of a table */
 #main .list-table tbody {
     border: 0;
@@ -776,10 +752,8 @@ label.required:before {
     border-top: 0;
 }
 
-
 #main .list-table .section-detail {
     white-space: nowrap;
-    color: var(--ink-muted);
     text-align: right;
 }
 
@@ -915,10 +889,6 @@ label.required:before {
 }
 
 @media (min-width: 992px) {
-    .phone-label {
-        display: none;
-    }
-
     /* The column keeps a constant width whatever the cell currently holds: a
        select, a plain category name, or a save marker. Without this, settling a
        row narrows the column and drags every other column sideways. */
@@ -933,15 +903,15 @@ label.required:before {
         padding-left: .875rem;
     }
 
+    /* Every row is as tall as a row holding a select, so settling one down to
+       plain text does not make it shrink. */
     #main .list-table .item > td {
+        height: 3.375rem;
         padding-top: .375rem;
         padding-bottom: .375rem;
     }
 
-    #main .list-table td.item-title {
-        min-width: 11rem;
-    }
-
+    #main .list-table td.item-title,
     #main .list-table td.item-meta {
         min-width: 11rem;
     }
@@ -953,12 +923,6 @@ label.required:before {
     #main .list-table .actions {
         width: 1%;
         text-align: right;
-    }
-
-    /* Every row is as tall as a row holding a select, so settling one down to
-       plain text does not make it shrink. */
-    #main .list-table .item > td {
-        height: 3.375rem;
     }
 
     /* Fixed width on purpose: an auto width select grows to fit the selected
@@ -1007,6 +971,10 @@ label.required:before {
         border: 0;
     }
 
+    #main .list-table .section-detail {
+        white-space: normal;
+    }
+
     #main .list-table .section-heading > td:empty {
         display: none;
     }
@@ -1019,7 +987,7 @@ label.required:before {
         grid-template-columns: minmax(0, 1fr) auto auto 2.75rem;
         align-items: center;
         gap: .125rem .75rem;
-        padding: .375rem 0 .375rem 0;
+        padding: .375rem 0;
         border-bottom: 1px solid var(--line);
     }
 
@@ -1050,6 +1018,7 @@ label.required:before {
 
     #main .list-table .item-side {
         grid-area: 2 / 2 / 3 / 4;
+        max-width: 13rem;
         color: var(--ink-muted);
         font-size: .875rem;
         text-align: right;

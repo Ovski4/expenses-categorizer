@@ -29,7 +29,9 @@ class TransactionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('label')
+            ->add('label', null, [
+                'row_attr' => ['class' => 'full-width'],
+            ])
             ->add('amount')
             ->add('createdAt', DateType::class, [
                 'widget' => 'single_text',
