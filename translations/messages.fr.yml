@@ -323,3 +323,4 @@ more_transactions: "{1}et 1 autre|]1,Inf[ et %count% autres"
 Matching transactions: Transactions correspondantes
 They are categorized when you save the rule.: Elles sont catégorisées à l'enregistrement de la règle.
 Part of the label. Case and accents are ignored.: Une partie du libellé. La casse et les accents sont ignorés.
+Always do this for this label?: Toujours faire ainsi pour ce libellé ?

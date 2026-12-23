@@ -1289,6 +1289,13 @@ label.flag-fr:after {
     font-size: .875rem;
 }
 
+/* Below the category that was just chosen, without making the row taller */
+.rule-suggestion {
+    display: block;
+    font-size: .8125rem;
+    line-height: 1.1;
+}
+
 .uncategorized-transaction,
 .existing-transaction {
     background-color: var(--pending);

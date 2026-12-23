@@ -20,6 +20,27 @@ class RuleApplier
     ) {
     }
 
+    /**
+     * Whether a rule made from the label and the sub category of a transaction would match others,
+     * and no rule puts this label in this sub category already.
+     */
+    public function isRuleWorthSuggesting(Transaction $transaction): bool
+    {
+        foreach ($this->ruleChecker->findMatchingRules($transaction) as $matchingRule) {
+            if ($matchingRule->getSubCategory() === $transaction->getSubCategory()) {
+                return false;
+            }
+        }
+
+        $rule = (new SubCategoryTransactionRule())
+            ->setContains($transaction->getLabel())
+            ->setSubCategory($transaction->getSubCategory())
+        ;
+
+        // The transaction itself is one of the matches
+        return count($this->findMatches($rule)) > 1;
+    }
+
     public function preview(SubCategoryTransactionRule $rule): RuleOutcome
     {
         $matches = $this->findMatches($rule);

@@ -8,6 +8,7 @@ use App\Exception\InvalidSubCategoryAssignmentException;
 use App\FilterForm\TransactionFilterType;
 use App\Form\TransactionType;
 use App\Repository\SubCategoryRepository;
+use App\Services\RuleApplier;
 use App\Services\TransactionDayLister;
 use App\Services\TransactionDiffChecker;
 use App\Services\TransactionSubCategoryAssigner;
@@ -160,6 +161,7 @@ class TransactionController extends AbstractController
         Request $request,
         Transaction $transaction,
         TransactionSubCategoryAssigner $assigner,
+        RuleApplier $ruleApplier,
         SubCategoryRepository $subCategoryRepository,
         TranslatorInterface $translator,
     ): Response {
@@ -204,6 +206,9 @@ class TransactionController extends AbstractController
                     'id' => $subCategory->getId(),
                     'name' => $subCategory->getName(),
                 ],
+                'ruleUrl' => $ruleApplier->isRuleWorthSuggesting($transaction)
+                    ? $this->generateUrl('sub_category_transaction_rule_new', ['transaction' => $transaction->getId()])
+                    : null,
             ]);
         }
 

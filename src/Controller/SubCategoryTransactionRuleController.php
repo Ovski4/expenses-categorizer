@@ -80,6 +80,7 @@ class SubCategoryTransactionRuleController extends AbstractController
             ;
             $subCategoryTransactionRule
                 ->setContains($transaction->getLabel())
+                ->setSubCategory($transaction->getSubCategory())
             ;
         }
 

@@ -14,6 +14,7 @@ const getLabels = () => {
 
     return {
         saved: (table && table.dataset.savedLabel) || 'saved',
+        suggestion: (table && table.dataset.suggestionLabel) || 'Always do this for this label?',
         error: (table && table.dataset.errorLabel) || 'Could not save the sub category',
     };
 };
@@ -69,10 +70,22 @@ const decrementUncategorizedCount = () => {
 };
 
 /**
- * Replaces the form with the plain category name, so the cell becomes
- * indistinguishable from a row that was already categorized on page load.
+ * A link to the rule form, with the label and the chosen category filled in.
  */
-const settleRow = (form, select, subCategoryName, labels) => {
+const createRuleSuggestion = (url, text) => {
+    const link = document.createElement('a');
+    link.className = 'rule-suggestion';
+    link.href = url;
+    link.textContent = text;
+
+    return link;
+};
+
+/**
+ * Replaces the form with the plain category name, as on a row that was already
+ * categorized on page load, and offers to create a rule if other transactions have the same label.
+ */
+const settleRow = (form, select, { subCategory, ruleUrl }, labels) => {
     const cell = form.parentNode;
     const row = form.closest('tr');
     const dot = document.createElement('span');
@@ -82,15 +95,18 @@ const settleRow = (form, select, subCategoryName, labels) => {
 
     clearMarkers(cell);
     form.remove();
-    cell.prepend(dot, subCategoryName);
+    cell.prepend(dot, subCategory.name);
     decrementUncategorizedCount();
 
-    if (row) {
-        row.classList.remove('uncategorized-transaction');
-    }
+    row.classList.remove('uncategorized-transaction');
 
     const marker = createMarker('sub-category-marker text-success', `✓ ${labels.saved}`);
-    cell.appendChild(marker);
+    cell.append(marker);
+
+    if (ruleUrl) {
+        cell.append(createRuleSuggestion(ruleUrl, labels.suggestion));
+    }
+
     window.setTimeout(() => marker.remove(), SAVED_MARKER_DURATION);
 };
 
@@ -127,7 +143,7 @@ const submit = async (form, select, labels) => {
         return;
     }
 
-    settleRow(form, select, payload.subCategory.name, labels);
+    settleRow(form, select, payload, labels);
 };
 
 const init = () => {

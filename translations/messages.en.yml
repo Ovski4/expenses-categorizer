@@ -74,3 +74,4 @@ rule_conflicts: "{1}1 transaction is in conflict: another rule with the same pri
 rule_matches: "{0}Matches no transaction yet|{1}Matches 1 transaction|]1,Inf[ Matches %count% transactions"
 rule_manual_matches: "{1}1 that you categorized yourself.|]1,Inf[ %count% that you categorized yourself."
 more_transactions: "{1}and 1 more|]1,Inf[ and %count% more"
+Always do this for this label?: Always do this for this label?
