@@ -18,6 +18,9 @@ RUN if [ "$XDEBUG" = "TRUE"  ] ; \
         else echo Skipping XDebug installation ; \
     fi
 
+# several statements can be uploaded at once
+RUN printf 'post_max_size=50M\nmax_file_uploads=50\n' > /usr/local/etc/php/conf.d/uploads.ini
+
 # install composer
 COPY ./docker/build/php/install-composer.sh /tmp/install-composer.sh
 RUN bash /tmp/install-composer.sh

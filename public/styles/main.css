@@ -526,6 +526,12 @@ label.flag-fr:after {
     transform: translateX(50%);
 }
 
+.chosen-files {
+    margin: .75rem 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
 .upload-form .custom-file-input:focus ~ .custom-file-label {
     border-color: var(--button);
 }

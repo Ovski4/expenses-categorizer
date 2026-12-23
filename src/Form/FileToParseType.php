@@ -12,6 +12,8 @@ use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\All;
+use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -21,6 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class FileToParseType extends AbstractType
 {
+    private const MAX_FILES = 20;
+
     private TranslatorInterface $translator;
     private string $locale;
 
@@ -36,22 +40,27 @@ class FileToParseType extends AbstractType
         $fileType = $parser->getFileType();
 
         $builder
-            ->add('statement', FileType::class, [
-                'label' => strtoupper($fileType).' file',
+            ->add('statements', FileType::class, [
+                'label' => strtoupper($fileType).' files',
+                'multiple' => true,
                 'attr' => [
                     'lang' => $this->locale,
-                    'placeholder' => 'Choose a file or drop it here',
+                    'placeholder' => 'Choose files or drop them here',
                 ],
                 'mapped' => false,
                 'constraints' => [
-                    new File(
-                        maxSize: '1024k',
-                        mimeTypes: $parser->getAllowedMimeTypes(),
-                        mimeTypesMessage: $this->translator->trans(sprintf(
-                            'Please upload a valid %s document',
-                            strtoupper($fileType)
-                        )),
-                    ),
+                    new NotBlank(),
+                    new Count(max: self::MAX_FILES, maxMessage: 'statements.too_many'),
+                    new All([
+                        new File(
+                            maxSize: '1024k',
+                            mimeTypes: $parser->getAllowedMimeTypes(),
+                            mimeTypesMessage: $this->translator->trans(sprintf(
+                                'Please upload a valid %s document',
+                                strtoupper($fileType)
+                            )),
+                        ),
+                    ]),
                 ],
             ])
         ;

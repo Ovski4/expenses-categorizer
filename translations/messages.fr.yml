@@ -28,7 +28,7 @@ Create a new rule: Créer une nouvelle règle
 Create a new tag: Créer une nouvelle étiquette
 Create a new transaction: Créer une nouvelle transaction
 Created at: Créé le
-CSV file: Fichier CSV
+CSV files: Fichiers CSV
 Caisse d'épargne account statement: relevé de compte de la Caisse d'Épargne
 Crédit Mutuel account statement: relevé de compte du Crédit Mutuel
 Fortuneo account statement: relevé de compte Fortuneo
@@ -104,7 +104,7 @@ Save all transactions: Sauvegarder toutes les transactions
 save_transactions: "{1}Sauvegarder seulement la nouvelle transaction|]1,Inf[ Sauvegarder seulement les %count% nouvelles transactions"
 See rule: Voir la règle
 Show all transactions: Montrer toutes les transactions
-PDF file: Fichier PDF
+PDF files: Fichiers PDF
 Show only transactions to categorize: Montrer uniquement les transactions à catégoriser
 Sub categories rules: Règles de catégorisation
 Sub category: Sous-catégorie
@@ -261,7 +261,11 @@ Already imported: "Déjà importées"
 New: "Nouvelles"
 rule_count: "{0,1}%count% règle|]1,Inf[ %count% règles"
 categorized_count: "{0,1}%count% catégorisée|]1,Inf[ %count% catégorisées"
-Choose a file or drop it here: Choisissez un fichier ou déposez-le ici
+Choose files or drop them here: Choisissez des fichiers ou déposez-les ici
+file_count: "{0,1}%count% fichier|]1,Inf[ %count% fichiers"
+existing_or_repeated: "{1}1 de ces transactions est déjà importée, ou présente dans un autre de ces fichiers.|]1,Inf[ %count% de ces transactions sont déjà importées, ou présentes dans un autre de ces fichiers."
+Already imported or repeated: Déjà importées ou répétées
+"No transactions were found in:": "Aucune transaction trouvée dans :"
 Graphs: Graphiques
 Month: Mois
 Year: Année

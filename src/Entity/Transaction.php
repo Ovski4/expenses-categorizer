@@ -180,7 +180,7 @@ class Transaction
         return $this;
     }
 
-    public function isCategorized(): ?bool
+    public function isCategorized(): bool
     {
         return null !== $this->subCategory;
     }

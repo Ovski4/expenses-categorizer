@@ -32,12 +32,8 @@ abstract class AbstractAccountStatementParser extends AbstractFileParser
 
         $response = $this->httpClient->request(
             'GET',
-            sprintf(
-                'http://%s/%s?statement=%s',
-                $accountStatementParserApiUrl,
-                $this->getName(),
-                $filepath
-            )
+            sprintf('http://%s/%s', $accountStatementParserApiUrl, $this->getName()),
+            ['query' => ['statement' => $filepath]]
         );
         $results = json_decode($response->getContent(), true);
 
