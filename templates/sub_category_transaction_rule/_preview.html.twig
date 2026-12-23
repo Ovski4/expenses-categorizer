@@ -1,14 +1,37 @@
 {% if preview %}
-    <section data-summary="{{ 'rule_matches'|trans({'%count%': preview.count}) }}">
+    {% set summary = 'rule_matches'|trans({'%count%': preview.count}) %}
+    {% if preview.conflictCount > 0 %}
+        {% set summary = summary ~ ', ' ~ 'conflict_count'|trans({'%count%': preview.conflictCount}) %}
+    {% endif %}
+    <section data-summary="{{ summary }}">
         {% if preview.count > 0 %}
             <h2>{% trans %}Matching transactions{% endtrans %}</h2>
-            <p class="preview-help">
-                {% trans %}They are categorized when you save the rule.{% endtrans %}
-                {% if preview.manualCount > 0 %}
-                    {{ 'rule_manual_matches'|trans({'%count%': preview.manualCount}) }}
+            <div class="preview-help">
+                {% if preview.manualCount + preview.conflictCount + preview.overruledCount == 0 %}
+                    <p>{% trans %}They are categorized when you save the rule.{% endtrans %}</p>
+                {% else %}
+                    <p>{% trans %}They are categorized when you save the rule, except:{% endtrans %}</p>
+                    <ul>
+                        {% if preview.manualCount > 0 %}
+                            <li>{{ 'rule_manual_matches'|trans({'%count%': preview.manualCount}) }}</li>
+                        {% endif %}
+                        {% if preview.overruledCount > 0 %}
+                            <li>
+                                {{ 'rule_overruled_matches'|trans({'%count%': preview.overruledCount}) }}
+                                {{ include('sub_category_transaction_rule/_rivals.html.twig', {'rules': preview.overrulingRules}) }}
+                            </li>
+                        {% endif %}
+                        {% if preview.conflictCount > 0 %}
+                            <li class="preview-conflict">
+                                {{ 'rule_conflicting_matches'|trans({'%count%': preview.conflictCount}) }}
+                                {{ include('sub_category_transaction_rule/_rivals.html.twig', {'rules': preview.conflictingRules}) }}
+                                {% trans %}Raise the priority of the one that should win.{% endtrans %}
+                            </li>
+                        {% endif %}
+                    </ul>
                 {% endif %}
-            </p>
-            <ul>
+            </div>
+            <ul class="preview-transactions">
                 {% for transaction in preview.latest %}
                     <li>
                         <span class="preview-label">{{ transaction.label|capitalize }}</span>

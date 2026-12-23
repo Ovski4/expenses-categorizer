@@ -109,12 +109,12 @@ class SubCategoryTransactionRuleController extends AbstractController
     }
 
     /**
-     * What the rule being written matches: called while the form is filled in.
+     * What the rule being written matches: called while the form is filled in, nothing is saved.
      */
-    #[Route('/preview', name: 'sub_category_transaction_rule_preview', methods: ['GET'])]
-    public function preview(Request $request): Response
+    #[Route('/preview/{id?}', name: 'sub_category_transaction_rule_preview', methods: ['GET'])]
+    public function preview(Request $request, ?SubCategoryTransactionRule $rule = null): Response
     {
-        $rule = new SubCategoryTransactionRule();
+        $rule ??= new SubCategoryTransactionRule();
         $form = $this->createForm(SubCategoryTransactionRuleType::class, $rule, ['csrf_protection' => false]);
         $form->submit($request->query->all($form->getName()));
 
@@ -162,10 +162,14 @@ class SubCategoryTransactionRuleController extends AbstractController
         $result = $this->ruleApplier->apply($rule);
         $message = $this->translator->trans('rule_saved', ['%count%' => $result['categorized']]);
 
-        if ($result['skipped'] > 0) {
-            $message .= ' '.$this->translator->trans('rule_skipped', ['%count%' => $result['skipped']]);
+        if ($result['overruled'] > 0) {
+            $message .= ' '.$this->translator->trans('rule_overruled', ['%count%' => $result['overruled']]);
         }
 
         $this->addFlash('success', $message);
+
+        if ($result['conflicts'] > 0) {
+            $this->addFlash('warning', $this->translator->trans('rule_conflicts', ['%count%' => $result['conflicts']]));
+        }
     }
 }
