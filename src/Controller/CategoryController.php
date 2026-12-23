@@ -14,7 +14,7 @@ class CategoryController extends AbstractController
     public function index(TopCategoryRepository $topCategoryRepository): Response
     {
         return $this->render('category/index.html.twig', [
-            'top_categories' => $topCategoryRepository->findBy([], ['transactionType' => 'desc', 'name' => 'asc']),
+            'top_categories' => $topCategoryRepository->findAllWithSubCategories(),
         ]);
     }
 }

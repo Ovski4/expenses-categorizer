@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\Operator;
 use App\Entity\SubCategory;
 use App\Entity\SubCategoryTransactionRule;
+use App\Repository\SubCategoryRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -37,6 +38,7 @@ class SubCategoryTransactionRuleType extends AbstractType
             ->add('contains')
             ->add('subCategory', EntityType::class, [
                 'class' => SubCategory::class,
+                'query_builder' => fn (SubCategoryRepository $repository) => $repository->createSortedQueryBuilder(),
                 'group_by' => function ($choice) {
                     return $this->translator->trans($choice->getTransactionType());
                 },

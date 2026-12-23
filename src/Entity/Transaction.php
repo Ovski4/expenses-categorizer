@@ -8,7 +8,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Ramsey\Uuid\Doctrine\UuidGenerator;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[ORM\Entity(repositoryClass: TransactionRepository::class)]
 #[ORM\Index(name: 'transaction_balance', columns: ['account_id', 'created_at', 'amount'])]
@@ -81,12 +80,13 @@ class Transaction
     }
 
     /**
+     * The categories are always in English, whatever the language of the user.
+     *
      * @return array<string, mixed>
      */
-    public function toArray(?TranslatorInterface $translator = null): array
+    public function toElasticsearchDocument(): array
     {
-        $array = [
-            'id' => $this->id,
+        $document = [
             'label' => $this->label,
             'currency' => $this->account->getCurrency(),
             'account' => $this->account->getName(),
@@ -95,16 +95,12 @@ class Transaction
             'type' => $this->getType(),
         ];
 
-        if (null !== $translator) {
-            $array['type'] = $translator->trans($this->getType());
+        if (null !== $this->subCategory) {
+            $document['sub_category'] = $this->subCategory->getNameEn();
+            $document['top_category'] = $this->subCategory->getTopCategory()->getNameEn();
         }
 
-        if (null != $this->getSubCategory()) {
-            $array['sub_category'] = $this->getSubCategory()->getName();
-            $array['top_category'] = $this->getSubCategory()->getTopCategory()->getName();
-        }
-
-        return $array;
+        return $document;
     }
 
     public function getId(): ?string

@@ -172,16 +172,16 @@ class GraphControllerTest extends WebTestCase
         }
     }
 
-    /**
-     * The fixtures name the category in the language of the app.
-     */
-    public function testTransfersAreLeftOut(): void
+    public function testExcludedCategoriesAreLeftOut(): void
     {
+        $sent = $this->createSubCategory('Transfer', 'To savings');
+        $sent->getTopCategory()->setExcludedFromGraphs(true);
+        $received = $this->createSubCategory('Transfer', 'From savings', TransactionType::REVENUES);
+        $received->getTopCategory()->setExcludedFromGraphs(true);
         $account = $this->createAccount('Main');
         $this->createTransaction($account, -10.0, '2025-03-05');
-        $this->createTransaction($account, -500.0, '2025-03-05', $this->createSubCategory('Transfer', 'To savings'));
-        $this->createTransaction($account, -600.0, '2025-03-05', $this->createSubCategory('Virements', 'To savings'));
-        $this->createTransaction($account, 700.0, '2025-03-05', $this->createSubCategory('Transfer', 'From savings', TransactionType::REVENUES));
+        $this->createTransaction($account, -500.0, '2025-03-05', $sent);
+        $this->createTransaction($account, 700.0, '2025-03-05', $received);
 
         $crawler = $this->request('/graph/month');
 

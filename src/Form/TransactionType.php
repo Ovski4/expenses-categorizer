@@ -6,6 +6,7 @@ use App\Entity\Account;
 use App\Entity\SubCategory;
 use App\Entity\Tag;
 use App\Entity\Transaction;
+use App\Repository\SubCategoryRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -42,6 +43,7 @@ class TransactionType extends AbstractType
             ])
             ->add('subCategory', EntityType::class, [
                 'class' => SubCategory::class,
+                'query_builder' => fn (SubCategoryRepository $repository) => $repository->createSortedQueryBuilder(),
                 'group_by' => function ($choice) {
                     return $this->translator->trans($choice->getTransactionType());
                 },

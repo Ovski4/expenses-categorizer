@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\SubCategory;
 use App\Entity\TopCategory;
 use App\Entity\TransactionType;
+use App\Repository\TopCategoryRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -31,9 +32,11 @@ class SubCategoryType extends AbstractType
         }
 
         $builder
-            ->add('name')
+            ->add('nameEn', null, ['label' => 'Name in English', 'label_attr' => ['class' => 'flag-en']])
+            ->add('nameFr', null, ['label' => 'Name in French', 'label_attr' => ['class' => 'flag-fr']])
             ->add('topCategory', EntityType::class, [
                 'class' => TopCategory::class,
+                'query_builder' => fn (TopCategoryRepository $repository) => $repository->createSortedQueryBuilder(),
                 'group_by' => function ($choice) {
                     return $this->translator->trans($choice->getTransactionType());
                 },

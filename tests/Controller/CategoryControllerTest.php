@@ -36,7 +36,8 @@ class CategoryControllerTest extends WebTestCase
     {
         $this->client->request('GET', '/top/category/new');
         $this->client->submitForm('Save', [
-            'top_category[name]' => 'Hobbies',
+            'top_category[nameEn]' => 'Hobbies',
+            'top_category[nameFr]' => 'Hobbies (fr)',
             'top_category[transactionType]' => TransactionType::EXPENSES,
         ]);
         $this->assertResponseRedirects('/category/');
@@ -46,7 +47,7 @@ class CategoryControllerTest extends WebTestCase
         $topCategory = $this->findTopCategory('Hobbies');
         $this->assertNotNull($topCategory);
         $this->client->request('GET', sprintf('/top/category/%s/edit', $topCategory->getId()));
-        $this->client->submitForm('Save', ['top_category[name]' => 'Leisure time']);
+        $this->client->submitForm('Save', ['top_category[nameEn]' => 'Leisure time']);
         $this->assertResponseRedirects('/category/');
         $this->assertNull($this->findTopCategory('Hobbies'));
 
@@ -62,11 +63,28 @@ class CategoryControllerTest extends WebTestCase
 
         $this->client->request('GET', '/top/category/new');
         $this->client->submitForm('Save', [
-            'top_category[name]' => 'Hobbies',
+            'top_category[nameEn]' => 'Hobbies',
+            'top_category[nameFr]' => 'Hobbies (fr)',
             'top_category[transactionType]' => TransactionType::EXPENSES,
         ]);
 
         $this->assertStringContainsString('This value is already used.', $this->client->getCrawler()->filter('form')->text());
+    }
+
+    public function testFrenchNamesAreRequiredAndUnique(): void
+    {
+        $this->createTopCategory('Loisirs');
+
+        foreach (['' => 'This value should not be blank.', 'Loisirs' => 'This value is already used.'] as $nameFr => $error) {
+            $this->client->request('GET', '/top/category/new');
+            $this->client->submitForm('Save', [
+                'top_category[nameEn]' => 'Hobbies',
+                'top_category[nameFr]' => $nameFr,
+                'top_category[transactionType]' => TransactionType::EXPENSES,
+            ]);
+
+            $this->assertStringContainsString($error, $this->client->getCrawler()->filter('form')->text());
+        }
     }
 
     public function testSubCategoryCrud(): void
@@ -75,7 +93,8 @@ class CategoryControllerTest extends WebTestCase
 
         $this->client->request('GET', '/sub/category/new');
         $this->client->submitForm('Save', [
-            'sub_category[name]' => 'Climbing',
+            'sub_category[nameEn]' => 'Climbing',
+            'sub_category[nameFr]' => 'Climbing (fr)',
             'sub_category[topCategory]' => (string) $topCategory->getId(),
         ]);
         $this->assertResponseRedirects('/category/');
@@ -85,7 +104,7 @@ class CategoryControllerTest extends WebTestCase
         $this->assertSame('Hobbies', $subCategory->getTopCategory()->getName());
 
         $this->client->request('GET', sprintf('/sub/category/%s/edit', $subCategory->getId()));
-        $this->client->submitForm('Save', ['sub_category[name]' => 'Bouldering']);
+        $this->client->submitForm('Save', ['sub_category[nameEn]' => 'Bouldering']);
         $this->assertResponseRedirects('/category/');
         $this->assertNotNull($this->findSubCategory('Bouldering'));
 
@@ -121,12 +140,12 @@ class CategoryControllerTest extends WebTestCase
 
     private function findTopCategory(string $name): ?TopCategory
     {
-        return $this->getFreshManager()->getRepository(TopCategory::class)->findOneBy(['name' => $name]);
+        return $this->getFreshManager()->getRepository(TopCategory::class)->findOneBy(['nameEn' => $name]);
     }
 
     private function findSubCategory(string $name): ?SubCategory
     {
-        return $this->getFreshManager()->getRepository(SubCategory::class)->findOneBy(['name' => $name]);
+        return $this->getFreshManager()->getRepository(SubCategory::class)->findOneBy(['nameEn' => $name]);
     }
 
     /**

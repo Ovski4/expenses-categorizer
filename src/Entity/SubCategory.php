@@ -10,18 +10,19 @@ use Ramsey\Uuid\Doctrine\UuidGenerator;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: SubCategoryRepository::class)]
-#[ORM\UniqueConstraint(name: 'sub_category_unique', columns: ['name', 'top_category_id'])]
-#[UniqueEntity(fields: ['name', 'topCategory'])]
+#[ORM\UniqueConstraint(name: 'sub_category_unique', columns: ['name_en', 'top_category_id'])]
+#[ORM\UniqueConstraint(name: 'sub_category_fr_unique', columns: ['name_fr', 'top_category_id'])]
+#[UniqueEntity(fields: ['nameEn', 'topCategory'])]
+#[UniqueEntity(fields: ['nameFr', 'topCategory'])]
 class SubCategory
 {
+    use TranslatedNameTrait;
+
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
     #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
     protected ?string $id = null;
-
-    #[ORM\Column(type: 'string', length: 255)]
-    protected ?string $name = null;
 
     #[ORM\ManyToOne(targetEntity: TopCategory::class, inversedBy: 'subCategories')]
     #[ORM\JoinColumn(nullable: false)]
@@ -44,11 +45,6 @@ class SubCategory
         $this->transactions = new ArrayCollection();
     }
 
-    public function __toString()
-    {
-        return $this->name;
-    }
-
     public function getId(): ?string
     {
         return $this->id;
@@ -57,18 +53,6 @@ class SubCategory
     public function getTransactionType(): ?string
     {
         return $this->getTopCategory()->getTransactionType();
-    }
-
-    public function getName(): ?string
-    {
-        return $this->name;
-    }
-
-    public function setName(string $name): self
-    {
-        $this->name = $name;
-
-        return $this;
     }
 
     public function getTopCategory(): ?TopCategory

@@ -22,9 +22,13 @@ class TopCategoryType extends AbstractType
         }
 
         $builder
-            ->add('name')
+            ->add('nameEn', null, ['label' => 'Name in English', 'label_attr' => ['class' => 'flag-en']])
+            ->add('nameFr', null, ['label' => 'Name in French', 'label_attr' => ['class' => 'flag-fr']])
             ->add('transactionType', ChoiceType::class, [
                 'choices' => $choices,
+            ])
+            ->add('excludedFromGraphs', null, [
+                'help' => 'For money moved between your accounts, which is neither spent nor received.',
             ])
         ;
     }

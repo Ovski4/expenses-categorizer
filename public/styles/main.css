@@ -168,6 +168,26 @@ label.required:before {
     color: var(--danger);
 }
 
+.languages img,
+label.flag-en:after,
+label.flag-fr:after {
+    width: 1.125rem;
+    height: .75rem;
+    outline: 1px solid rgba(128, 128, 128, .4);
+}
+
+label.flag-en:after,
+label.flag-fr:after {
+    display: inline-block;
+    margin-left: .375rem;
+    background: url(/images/flag-en.svg);
+    content: "";
+}
+
+label.flag-fr:after {
+    background-image: url(/images/flag-fr.svg);
+}
+
 .pagerfanta {
     display: flex;
     flex-wrap: wrap;
@@ -260,6 +280,28 @@ label.required:before {
     color: var(--accent);
 }
 
+.app-nav .languages {
+    display: flex;
+    padding: .25rem .5rem;
+}
+
+.app-nav .languages a {
+    padding: .625rem .5rem;
+    color: var(--ink-muted);
+    font-size: .9375rem;
+}
+
+.app-nav .languages img {
+    margin-right: .375rem;
+    vertical-align: baseline;
+}
+
+.app-nav .languages a[aria-current] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .25rem;
+}
+
 .app-nav .version {
     padding: .75rem 1rem;
     color: var(--ink-muted);
@@ -339,8 +381,20 @@ label.required:before {
         color: var(--accent);
     }
 
-    .app-nav .version {
+    .app-nav .languages {
         margin-top: auto;
+    }
+
+    .app-nav .languages a {
+        color: rgba(255, 255, 255, .7);
+    }
+
+    .app-nav .languages a:hover,
+    .app-nav .languages a[aria-current] {
+        color: #fff;
+    }
+
+    .app-nav .version {
         color: #fff;
     }
 }

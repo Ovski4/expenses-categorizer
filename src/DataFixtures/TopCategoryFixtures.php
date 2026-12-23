@@ -22,110 +22,116 @@ class TopCategoryFixtures extends Fixture
         $topCategoryArray = [
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Advance'),
+                'name' => 'Advance',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Cash Withdrawal'),
+                'name' => 'Cash Withdrawal',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Accommodation'),
+                'name' => 'Accommodation',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Activities'),
+                'name' => 'Activities',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Clothes'),
+                'name' => 'Clothes',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Communication'),
+                'name' => 'Communication',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Culture'),
+                'name' => 'Culture',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Drinks'),
+                'name' => 'Drinks',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Tech'),
+                'name' => 'Tech',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Extras'),
+                'name' => 'Extras',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Fees'),
+                'name' => 'Fees',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Food'),
+                'name' => 'Food',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('For nothing'),
+                'name' => 'For nothing',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Gifts'),
+                'name' => 'Gifts',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Health'),
+                'name' => 'Health',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('House'),
+                'name' => 'House',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Payback'),
+                'name' => 'Payback',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Personal care'),
+                'name' => 'Personal care',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Transport'),
+                'name' => 'Transport',
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
-                'name' => $this->translator->trans('Transfer'),
+                'name' => 'Transfer',
+                'excludedFromGraphs' => true,
             ],
             [
                 'transactionType' => TransactionType::REVENUES,
-                'name' => $this->translator->trans('Transfer'),
+                'name' => 'Transfer',
+                'excludedFromGraphs' => true,
             ],
             [
                 'transactionType' => TransactionType::REVENUES,
-                'name' => $this->translator->trans('Interest'),
+                'name' => 'Interest',
             ],
             [
                 'transactionType' => TransactionType::REVENUES,
-                'name' => $this->translator->trans('Payback'),
+                'name' => 'Payback',
             ],
             [
                 'transactionType' => TransactionType::REVENUES,
-                'name' => $this->translator->trans('Salary'),
+                'name' => 'Salary',
             ],
             [
                 'transactionType' => TransactionType::REVENUES,
-                'name' => $this->translator->trans('Rent'),
+                'name' => 'Rent',
             ],
         ];
 
         foreach ($topCategoryArray as $topCategoryItem) {
             $topCategory = new TopCategory();
-            $topCategory->setName($topCategoryItem['name']);
-            $topCategory->setTransactionType($topCategoryItem['transactionType']);
+            $topCategory
+                ->setNameEn($topCategoryItem['name'])
+                ->setNameFr($this->translator->trans($topCategoryItem['name'], locale: 'fr'))
+                ->setTransactionType($topCategoryItem['transactionType'])
+                ->setExcludedFromGraphs($topCategoryItem['excludedFromGraphs'] ?? false)
+            ;
             $manager->persist($topCategory);
         }
 
