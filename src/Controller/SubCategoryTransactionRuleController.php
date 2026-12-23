@@ -83,6 +83,12 @@ class SubCategoryTransactionRuleController extends AbstractController
             ;
         }
 
+        if ($request->query->has('subCategory')) {
+            $subCategoryTransactionRule->setSubCategory(
+                $doctrine->getRepository(SubCategory::class)->find($request->query->get('subCategory'))
+            );
+        }
+
         $form = $this->createForm(SubCategoryTransactionRuleType::class, $subCategoryTransactionRule);
         $form->handleRequest($request);
 

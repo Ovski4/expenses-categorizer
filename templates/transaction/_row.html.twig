@@ -5,6 +5,6 @@
     <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}">{{ transaction.amount|signed_money(transaction.account.currency ?? null) }}</td>
     <td class="actions">
         <a class="icon-button" href="{{ path('transaction_edit', {'id': transaction.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
-        <a class="icon-button" href="{{ path('sub_category_transaction_rule_new', {'transaction': transaction.id }) }}" title="{{ 'Create a new rule'|trans }}" aria-label="{{ 'Create a new rule'|trans }}"><i class="fas fa-sliders-h" aria-hidden="true"></i></a>
+        <a class="icon-button create-rule" href="{{ path('sub_category_transaction_rule_new', {'transaction': transaction.id }) }}" title="{{ 'Create a new rule'|trans }}" aria-label="{{ 'Create a new rule'|trans }}"><i class="fas fa-sliders-h" aria-hidden="true"></i></a>
     </td>
 </tr>
