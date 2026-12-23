@@ -119,8 +119,11 @@ class SubCategoryTransactionRuleController extends AbstractController
         $form = $this->createForm(SubCategoryTransactionRuleType::class, $rule, ['csrf_protection' => false]);
         $form->submit($request->query->all($form->getName()));
 
+        // An amount without its operator would be ignored: wait for both
+        $canBePreviewed = '' !== (string) $rule->getContains() && $rule->isComplete() && $form['amount']->isSynchronized();
+
         return $this->render('sub_category_transaction_rule/_preview.html.twig', [
-            'preview' => '' === (string) $rule->getContains() ? null : $this->ruleApplier->preview($rule),
+            'preview' => $canBePreviewed ? $this->ruleApplier->preview($rule) : null,
         ]);
     }
 

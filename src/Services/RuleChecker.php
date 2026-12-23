@@ -69,20 +69,15 @@ class RuleChecker
     }
 
     /**
-     * The rules that keep another one from deciding for a transaction it matches: they put the
-     * transaction in another sub category, with a higher priority, or with the same one (a conflict).
+     * The rules that decide for a transaction once the given one is saved. They all have the same
+     * priority: when they do not have the same sub category, it is a conflict.
      *
-     * @return list<SubCategoryTransactionRule> all with the same priority
+     * @return SubCategoryTransactionRule[]
      */
-    public function findRivals(SubCategoryTransactionRule $rule, Transaction $transaction): array
+    public function findWinners(SubCategoryTransactionRule $rule, Transaction $transaction): array
     {
         // A new rule, or one being edited, may not be among the ones that match
-        $winners = $this->filterRulesWithHighestPriorities([$rule, ...$this->findMatchingRules($transaction)]);
-
-        return array_values(array_filter(
-            $winners,
-            fn (SubCategoryTransactionRule $winner) => $winner->getSubCategory() !== $rule->getSubCategory()
-        ));
+        return $this->filterRulesWithHighestPriorities([$rule, ...$this->findMatchingRules($transaction)]);
     }
 
     /**

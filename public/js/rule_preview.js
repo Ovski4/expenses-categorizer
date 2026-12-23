@@ -20,7 +20,12 @@ const init = () => {
         controller = new AbortController();
 
         const { signal } = controller;
-        const html = await fetch(`${form.dataset.previewUrl}?${new URLSearchParams(new FormData(form))}`, { signal })
+        const fields = new URLSearchParams(new FormData(form));
+        // Nothing is saved: no need for the token, that would end up in the logs of the server
+        fields.delete('sub_category_transaction_rule[_token]');
+        fields.delete('referer');
+
+        const html = await fetch(`${form.dataset.previewUrl}?${fields}`, { signal })
             .then((response) => (response.ok ? response.text() : ''))
             .catch(() => '');
 

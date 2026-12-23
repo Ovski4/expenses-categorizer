@@ -44,14 +44,8 @@ class RuleApplier
         foreach ($matches as $transaction) {
             if ($transaction->isCategorizedManually()) {
                 ++$outcome->manualCount;
-                continue;
-            }
-
-            // Every rule is a rival until a sub category is chosen
-            $rivals = null === $rule->getSubCategory() ? [] : $this->ruleChecker->findRivals($rule, $transaction);
-
-            if ([] !== $rivals) {
-                $outcome->addRivals($rule, $rivals);
+            } elseif (null !== $rule->getSubCategory()) {
+                $outcome->addWinners($rule, $this->ruleChecker->findWinners($rule, $transaction));
             }
         }
 
@@ -72,12 +66,11 @@ class RuleApplier
 
         foreach ($this->findTransactions(array_keys($toCategorize)) as $transaction) {
             $oldSubCategory = $transaction->getSubCategory();
-            $rivals = $this->ruleChecker->findRivals($rule, $transaction);
             $this->categorizer->categorizeOne($transaction);
+            $outcome->addWinners($rule, $this->ruleChecker->findWinners($rule, $transaction));
 
-            if ([] !== $rivals) {
-                $outcome->addRivals($rule, $rivals);
-            } elseif ($oldSubCategory !== $transaction->getSubCategory()) {
+            // Another rule may have won
+            if ($oldSubCategory !== $transaction->getSubCategory() && $rule->getSubCategory() === $transaction->getSubCategory()) {
                 ++$outcome->categorizedCount;
             }
         }

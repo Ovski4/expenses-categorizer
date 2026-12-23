@@ -150,6 +150,10 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
 
         $this->assertSame('Matches no transaction yet', $this->preview(['contains' => 'nothing like this']));
         $this->assertNull($this->preview(['contains' => ' ']));
+
+        // The amount is not complete yet
+        $this->assertNull($this->preview($expenses + ['amount' => '-10']));
+        $this->assertNull($this->preview($expenses + ['amount' => 'ten']));
     }
 
     public function testASavedRuleIsAppliedAtOnce(): void
@@ -164,6 +168,9 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
         $this->createTransaction('CLIMB UP BY HAND', -9)->setSubCategory($otherSubCategory)->setCategorizedManually(true);
         $this->createTransaction('BLOCK OUT', -10);
         $this->manager->flush();
+
+        $this->preview(['contains' => 'climb up', 'subCategory' => (string) $this->subCategory->getId()]);
+        $this->assertSelectorTextContains('.preview-help', '1 that follows a rule with a higher priority: lyon → Travel.');
 
         $this->client->request('GET', self::LIST_URL.'new');
         $this->client->submitForm('Save', [
@@ -200,8 +207,8 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
         $this->assertSame('Matches 2 transactions, 1 in conflict', $this->preview($rule));
         $this->assertSelectorTextContains('.preview-conflict', '1 in conflict with a rule of the same priority: lyon → Travel.');
 
-        $this->assertSame('Matches 2 transactions', $this->preview($rule + ['priority' => '-1']));
-        $this->assertSelectorTextContains('.preview-help', '1 that follows a rule with a higher priority: lyon → Travel.');
+        // The rules with a higher priority do not agree with each other
+        $this->assertSame('Matches 2 transactions, 1 in conflict', $this->preview($rule + ['priority' => '-1']));
 
         $this->assertSame('Matches 2 transactions', $this->preview($rule + ['priority' => '1']));
         $this->assertSelectorTextSame('.preview-help', 'They are categorized when you save the rule.');
