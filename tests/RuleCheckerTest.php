@@ -58,7 +58,7 @@ class RuleCheckerTest extends TestCase
     {
         $this->ruleRepository = $this->createMock(SubCategoryTransactionRuleRepository::class);
         $this->ruleRepository->expects($this->any())
-            ->method('findAll')
+            ->method('findAllToApply')
             ->willReturn($rules)
         ;
     }

@@ -2,12 +2,11 @@
 
 namespace App\Services;
 
-use App\Dto\RulePreview;
+use App\Dto\RuleOutcome;
 use App\Entity\SubCategoryTransactionRule;
 use App\Entity\Transaction;
 use App\Repository\TransactionRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Ramsey\Uuid\UuidInterface;
 
 class RuleApplier
 {
@@ -21,91 +20,81 @@ class RuleApplier
     ) {
     }
 
-    public function preview(SubCategoryTransactionRule $rule): RulePreview
+    public function preview(SubCategoryTransactionRule $rule): RuleOutcome
     {
         $matches = $this->findMatches($rule);
-        $preview = new RulePreview();
-        $preview->count = count($matches);
-        $preview->latest = $this->findTransactions(array_column(array_slice($matches, 0, self::PREVIEW_LENGTH), 'id'));
+        $outcome = new RuleOutcome();
+        $outcome->count = count($matches);
+        $outcome->latest = $this->findTransactions(array_slice(array_keys($matches), 0, self::PREVIEW_LENGTH));
 
-        foreach ($matches as $match) {
-            if ($match['categorizedManually']) {
-                ++$preview->manualCount;
+        foreach ($matches as $transaction) {
+            if ($transaction->isCategorizedManually()) {
+                ++$outcome->manualCount;
                 continue;
             }
 
             // Every rule is a rival until a sub category is chosen
-            $rivals = null === $rule->getSubCategory() ? [] : $this->ruleChecker->findRivals($rule, $match['transaction']);
-            $rivals = array_column(
-                array_map(fn (SubCategoryTransactionRule $rival) => [(string) $rival->getId(), $rival], $rivals),
-                1,
-                0
-            );
+            $rivals = null === $rule->getSubCategory() ? [] : $this->ruleChecker->findRivals($rule, $transaction);
 
-            if ([] === $rivals) {
-                continue;
-            }
-
-            if (reset($rivals)->getPriority() === $rule->getPriority()) {
-                ++$preview->conflictCount;
-                $preview->conflictingRules += $rivals;
-            } else {
-                ++$preview->overruledCount;
-                $preview->overrulingRules += $rivals;
+            if ([] !== $rivals) {
+                $outcome->addRivals($rule, $rivals);
             }
         }
 
-        return $preview;
+        return $outcome;
     }
 
     /**
      * Categorizes the transactions a rule matches, except the ones categorized by hand.
      * The other rules still count: one with a higher priority wins, one with the same is a conflict.
-     *
-     * @return array{categorized: int, conflicts: int, overruled: int}
      */
-    public function apply(SubCategoryTransactionRule $rule): array
+    public function apply(SubCategoryTransactionRule $rule): RuleOutcome
     {
-        $result = ['categorized' => 0, 'conflicts' => 0, 'overruled' => 0];
-        $matches = array_filter($this->findMatches($rule), fn (array $match) => !$match['categorizedManually']);
+        $matches = $this->findMatches($rule);
+        $toCategorize = array_filter($matches, fn (Transaction $transaction) => !$transaction->isCategorizedManually());
+        $outcome = new RuleOutcome();
+        $outcome->count = count($matches);
+        $outcome->manualCount = count($matches) - count($toCategorize);
 
-        foreach ($this->findTransactions(array_column($matches, 'id')) as $transaction) {
+        foreach ($this->findTransactions(array_keys($toCategorize)) as $transaction) {
             $oldSubCategory = $transaction->getSubCategory();
             $rivals = $this->ruleChecker->findRivals($rule, $transaction);
             $this->categorizer->categorizeOne($transaction);
 
             if ([] !== $rivals) {
-                ++$result[$rivals[0]->getPriority() === $rule->getPriority() ? 'conflicts' : 'overruled'];
+                $outcome->addRivals($rule, $rivals);
             } elseif ($oldSubCategory !== $transaction->getSubCategory()) {
-                ++$result['categorized'];
+                ++$outcome->categorizedCount;
             }
         }
 
         $this->entityManager->flush();
 
-        return $result;
+        return $outcome;
     }
 
     /**
-     * @return list<array{id: UuidInterface, label: string, amount: float, categorizedManually: bool, transaction: Transaction}> latest first
+     * Loading every transaction would be slow: these ones only have what a rule needs to be checked.
+     *
+     * @return array<string, Transaction> indexed by id, latest first
      */
     private function findMatches(SubCategoryTransactionRule $rule): array
     {
-        $rows = array_map(
-            fn (array $row) => $row + [
-                'transaction' => (new Transaction())->setLabel($row['label'])->setAmount($row['amount']),
-            ],
-            $this->transactionRepository->findAllToMatch()
-        );
+        $transactions = [];
 
-        return array_values(array_intersect_key(
-            $rows,
-            $this->ruleChecker->filterMatching($rule, array_column($rows, 'transaction'))
-        ));
+        foreach ($this->transactionRepository->findAllToMatch() as $row) {
+            $transactions[(string) $row['id']] = (new Transaction())
+                ->setLabel($row['label'])
+                ->setAmount($row['amount'])
+                ->setCategorizedManually($row['categorizedManually'])
+            ;
+        }
+
+        return $this->ruleChecker->filterMatching($rule, $transactions);
     }
 
     /**
-     * @param UuidInterface[] $ids
+     * @param string[] $ids
      *
      * @return Transaction[]
      */

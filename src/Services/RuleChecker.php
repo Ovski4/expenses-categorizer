@@ -34,7 +34,7 @@ class RuleChecker
 
     private function setRules(): void
     {
-        $this->rules = $this->repository->findAll();
+        $this->rules = $this->repository->findAllToApply();
 
         // Normalizing is slow: do it once per rule, not once per rule and transaction
         $this->normalizedContains = array_map(
@@ -58,8 +58,8 @@ class RuleChecker
 
         return array_filter(
             $transactions,
-            fn (Transaction $transaction) => str_contains(self::normalize($transaction->getLabel()), $contains)
-                && $this->ruleMatchesTypeAndAmount($rule, $transaction)
+            fn (Transaction $transaction) => $this->ruleMatchesTypeAndAmount($rule, $transaction)
+                && str_contains(self::normalize($transaction->getLabel()), $contains)
         );
     }
 
@@ -72,19 +72,16 @@ class RuleChecker
      * The rules that keep another one from deciding for a transaction it matches: they put the
      * transaction in another sub category, with a higher priority, or with the same one (a conflict).
      *
-     * @return SubCategoryTransactionRule[] all with the same priority
+     * @return list<SubCategoryTransactionRule> all with the same priority
      */
     public function findRivals(SubCategoryTransactionRule $rule, Transaction $transaction): array
     {
-        $otherRules = $this->filterRulesWithHighestPriorities(array_filter(
-            $this->findMatchingRules($transaction),
-            fn (SubCategoryTransactionRule $otherRule) => $otherRule !== $rule
-        ));
+        // A new rule, or one being edited, may not be among the ones that match
+        $winners = $this->filterRulesWithHighestPriorities([$rule, ...$this->findMatchingRules($transaction)]);
 
         return array_values(array_filter(
-            $otherRules,
-            fn (SubCategoryTransactionRule $otherRule) => $otherRule->getPriority() >= $rule->getPriority()
-                && $otherRule->getSubCategory() !== $rule->getSubCategory()
+            $winners,
+            fn (SubCategoryTransactionRule $winner) => $winner->getSubCategory() !== $rule->getSubCategory()
         ));
     }
 
