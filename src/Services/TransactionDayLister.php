@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Dto\TransactionDay;
-use App\Dto\TransactionSummary;
+use App\Dto\TransactionDaySection;
+use App\Dto\TransactionListOverview;
 use App\Entity\Transaction;
 use Doctrine\ORM\QueryBuilder;
 
@@ -18,7 +18,7 @@ class TransactionDayLister
     /**
      * @param Transaction[] $transactions
      *
-     * @return array<string, TransactionDay> latest first
+     * @return array<string, TransactionDaySection> latest first
      */
     public function groupByDay(array $transactions): array
     {
@@ -26,7 +26,7 @@ class TransactionDayLister
 
         foreach ($transactions as $transaction) {
             $date = $transaction->getCreatedAt()->format('Y-m-d');
-            $days[$date] ??= new TransactionDay(new \DateTimeImmutable($date));
+            $days[$date] ??= new TransactionDaySection(new \DateTimeImmutable($date));
             $days[$date]->transactions[] = $transaction;
         }
 
@@ -35,7 +35,7 @@ class TransactionDayLister
         return $days;
     }
 
-    public function summarize(QueryBuilder $queryBuilder): TransactionSummary
+    public function getOverview(QueryBuilder $queryBuilder): TransactionListOverview
     {
         $rows = (clone $queryBuilder)
             ->select('SUBSTRING(transaction.createdAt, 1, 10) AS day')
@@ -50,27 +50,27 @@ class TransactionDayLister
             ->getArrayResult()
         ;
 
-        $summary = new TransactionSummary();
+        $overview = new TransactionListOverview();
 
         foreach ($rows as $row) {
-            $summary->count += (int) $row['transactionCount'];
-            $summary->uncategorizedCount += (int) $row['uncategorizedCount'];
+            $overview->count += (int) $row['transactionCount'];
+            $overview->uncategorizedCount += (int) $row['uncategorizedCount'];
 
-            $day = $summary->days[$row['day']] ??= new TransactionDay(new \DateTimeImmutable($row['day']));
+            $day = $overview->days[$row['day']] ??= new TransactionDaySection(new \DateTimeImmutable($row['day']));
             $day->count += (int) $row['transactionCount'];
             $day->totals[(string) $row['currency']] = (float) $row['total'];
         }
 
-        return $summary;
+        return $overview;
     }
 
     /**
      * Splits days into pages of about $transactionsPerPage transactions. A day is
      * never spread over two pages, otherwise its total would not match its rows.
      *
-     * @param array<string, TransactionDay> $days
+     * @param array<string, TransactionDaySection> $days
      *
-     * @return list<non-empty-array<string, TransactionDay>>
+     * @return list<non-empty-array<string, TransactionDaySection>>
      */
     public function paginate(array $days, int $transactionsPerPage): array
     {
@@ -99,7 +99,7 @@ class TransactionDayLister
     /**
      * Loads the transactions of consecutive days, latest first.
      *
-     * @param non-empty-array<string, TransactionDay> $days
+     * @param non-empty-array<string, TransactionDaySection> $days
      */
     public function load(QueryBuilder $queryBuilder, array $days): void
     {

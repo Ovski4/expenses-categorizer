@@ -102,19 +102,10 @@
                 <tbody>
                     <tr class="section-heading">
                         <th scope="rowgroup" colspan="3">{{ section.title|trans }}</th>
-                        <td class="amount">
-                            {% for currency, amount in totals %}
-                                <div>{{ amount|signed_money(currency) }}</div>
-                            {% endfor %}
-                        </td>
+                        <td class="amount">{{ include('_totals.html.twig', {'totals': totals}) }}</td>
                     </tr>
                     {% for transaction in section.items %}
-                        <tr class="item {{ section.class }}">
-                            <td class="item-title">{{ transaction.label | capitalize }}</td>
-                            <td class="item-meta">{{ transaction.createdAt|localized_date('EEE d MMM y') }}</td>
-                            <td class="item-side">{{ transaction.account }}</td>
-                            <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}">{{ transaction.amount|signed_money(transaction.account.currency) }}</td>
-                        </tr>
+                        {{ include('transaction/import/_row.html.twig', {'transaction': transaction, 'class': section.class}) }}
                     {% endfor %}
                 </tbody>
             {% endfor %}

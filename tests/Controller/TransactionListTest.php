@@ -135,7 +135,7 @@ class TransactionListTest extends WebTestCase
             ->from(Transaction::class, 'transaction')
             ->leftJoin('transaction.account', 'account')
         ;
-        [$days] = $dayLister->paginate($dayLister->summarize($queryBuilder)->days, 20);
+        [$days] = $dayLister->paginate($dayLister->getOverview($queryBuilder)->days, 20);
 
         $this->assertSame(['2025-12-10', '2025-12-05'], array_keys($days));
 

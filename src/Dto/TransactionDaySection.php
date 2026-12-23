@@ -7,7 +7,7 @@ use App\Entity\Transaction;
 /**
  * A section of the transaction list: every transaction of a given day.
  */
-class TransactionDay
+class TransactionDaySection
 {
     public int $count = 0;
 
