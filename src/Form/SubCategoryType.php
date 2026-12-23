@@ -32,8 +32,8 @@ class SubCategoryType extends AbstractType
         }
 
         $builder
-            ->add('nameEn', null, ['label' => 'Name in English'])
-            ->add('nameFr', null, ['label' => 'Name in French'])
+            ->add('nameEn', null, ['label' => 'Name in English', 'label_attr' => ['class' => 'flag-en']])
+            ->add('nameFr', null, ['label' => 'Name in French', 'label_attr' => ['class' => 'flag-fr']])
             ->add('topCategory', EntityType::class, [
                 'class' => TopCategory::class,
                 'query_builder' => fn (TopCategoryRepository $repository) => $repository->createSortedQueryBuilder(),

@@ -168,6 +168,21 @@ label.required:before {
     color: var(--danger);
 }
 
+label.flag-en:after,
+label.flag-fr:after {
+    display: inline-block;
+    width: 1.125rem;
+    height: .75rem;
+    margin-left: .375rem;
+    background: url(/images/flag-en.svg);
+    outline: 1px solid rgba(128, 128, 128, .4);
+    content: "";
+}
+
+label.flag-fr:after {
+    background-image: url(/images/flag-fr.svg);
+}
+
 .pagerfanta {
     display: flex;
     flex-wrap: wrap;

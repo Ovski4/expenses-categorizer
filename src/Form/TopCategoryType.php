@@ -22,8 +22,8 @@ class TopCategoryType extends AbstractType
         }
 
         $builder
-            ->add('nameEn', null, ['label' => 'Name in English'])
-            ->add('nameFr', null, ['label' => 'Name in French'])
+            ->add('nameEn', null, ['label' => 'Name in English', 'label_attr' => ['class' => 'flag-en']])
+            ->add('nameFr', null, ['label' => 'Name in French', 'label_attr' => ['class' => 'flag-fr']])
             ->add('transactionType', ChoiceType::class, [
                 'choices' => $choices,
             ])
