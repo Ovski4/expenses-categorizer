@@ -6,17 +6,23 @@ use App\Entity\SubCategory;
 use App\Entity\TopCategory;
 use App\Entity\TransactionType;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class SubCategoryFixtures extends Fixture implements DependentFixtureInterface
+class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
     private TranslatorInterface $translator;
 
     public function __construct(TranslatorInterface $translator)
     {
         $this->translator = $translator;
+    }
+
+    public static function getGroups(): array
+    {
+        return [DefaultGroupFixturesProvider::DEFAULT_GROUP];
     }
 
     public function getDependencies(): array

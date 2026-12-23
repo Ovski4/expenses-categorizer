@@ -51,7 +51,7 @@ docker compose exec account_statement_parser chown -R 1000 /var/statements
 
 Open [http://localhost](http://localhost).
 
-To start with your own data, replace `demo` with `SubCategoryFixtures`: only a set of categories is loaded.
+To start with your own data, leave out `--group=demo`: only a set of categories is loaded.
 
 This setup is meant for trying the app and developing. The app has no login: do not expose it to the internet without protection.
 
