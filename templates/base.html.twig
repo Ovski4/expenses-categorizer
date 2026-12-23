@@ -21,7 +21,7 @@
     <body>
         {% block navbar %}{% endblock %}
         <main id="main">
-            {% for type, class in {'success': 'success', 'error': 'danger'} %}
+            {% for type, class in {'success': 'success', 'warning': 'warning', 'error': 'danger'} %}
                 {% for message in app.flashes(type) %}
                     <div class="alert alert-{{ class }}" role="alert">{{ message }}</div>
                 {% endfor %}

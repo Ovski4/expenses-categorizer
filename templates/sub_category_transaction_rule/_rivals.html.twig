@@ -1,0 +1,4 @@
+{%- for rule in rules|slice(0, 3) -%}
+    <a href="{{ path('sub_category_transaction_rule_edit', {'id': rule.id}) }}">{{ rule.contains }} → {{ rule.subCategory }}</a>
+    {{- loop.last ? (rules|length > 3 ? '…' : '.') : ', ' -}}
+{%- endfor -%}

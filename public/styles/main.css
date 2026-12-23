@@ -561,13 +561,27 @@ label.flag-fr:after {
     font-size: .875rem;
 }
 
-#rule-preview ul {
-    margin: 0 0 .5rem;
+.preview-help p {
+    margin: 0;
+}
+
+.preview-help ul {
+    margin: .25rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.preview-conflict {
+    color: var(--ink);
+    font-weight: 500;
+}
+
+#rule-preview .preview-transactions {
+    margin: .5rem 0;
     padding: 0;
     list-style: none;
 }
 
-#rule-preview li {
+#rule-preview .preview-transactions li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: .125rem 1rem;
@@ -575,7 +589,7 @@ label.flag-fr:after {
     border-bottom: 1px solid var(--line);
 }
 
-#rule-preview li > :nth-child(even) {
+#rule-preview .preview-transactions li > :nth-child(even) {
     text-align: right;
 }
 
