@@ -86,7 +86,7 @@ class TransactionImportControllerTest extends WebTestCase
         // from the statement, so no account is passed in the url.
         $crawler = $this->client->request(
             'GET',
-            '/transaction/import/validate-transactions/n26/'.self::STATEMENT
+            '/transaction/import/validate-transactions/n26?statements[]='.self::STATEMENT
         );
 
         $this->assertResponseIsSuccessful();
@@ -105,7 +105,7 @@ class TransactionImportControllerTest extends WebTestCase
             ['account' => 'Dollar account', 'date' => '12/04/2025', 'label' => 'DOLLARS', 'value' => -7.0],
         ]);
 
-        $crawler = $this->client->request('GET', '/transaction/import/validate-transactions/n26/'.self::STATEMENT);
+        $crawler = $this->client->request('GET', '/transaction/import/validate-transactions/n26?statements[]='.self::STATEMENT);
 
         $this->assertResponseIsSuccessful();
         $getTexts = fn (string $selector) => $crawler->filter($selector)->each(
@@ -248,7 +248,7 @@ class TransactionImportControllerTest extends WebTestCase
         // No account in the url: the n26 parser reads it from the statement
         $crawler = $this->client->request(
             'GET',
-            '/transaction/import/validate-transactions/n26/'.self::STATEMENT
+            '/transaction/import/validate-transactions/n26?statements[]='.self::STATEMENT
         );
 
         $this->assertResponseIsSuccessful();
@@ -264,6 +264,68 @@ class TransactionImportControllerTest extends WebTestCase
         );
     }
 
+    public function testSeveralStatementsAreImportedAtOnce(): void
+    {
+        $coffee = ['account' => self::ACCOUNT_NAME, 'date' => '30/04/2025', 'label' => 'COFFEE', 'value' => -2.0];
+        $this->mockParserApiResultsByStatement([
+            // Two coffees on the same day are two transactions
+            'april.pdf' => [...self::PARSER_API_RESULTS, $coffee, $coffee],
+            // The second statement starts with the last day of the first one
+            'may.pdf' => [$coffee, $coffee, ['date' => '02/05/2025', 'label' => 'OVH SAS', 'value' => -34.3] + $coffee],
+            'photo.pdf' => [],
+        ]);
+        $url = '/transaction/import/validate-transactions/n26?statements[]=april.pdf&statements[]=may.pdf&statements[]=photo.pdf';
+
+        $crawler = $this->client->request('GET', $url);
+
+        $this->assertSelectorTextContains('.page-subtitle', '3 files');
+        $this->assertSelectorTextSame('.new-count', '6');
+        $this->assertSame(
+            [
+                'No transactions were found in: photo.pdf',
+                '2 of these transactions are already imported, or in another of these files.',
+            ],
+            $crawler->filter('.alert-warning')->each(fn (Crawler $alert) => $alert->text())
+        );
+    }
+
+    public function testTheTransactionsOfSeveralStatementsAreSaved(): void
+    {
+        $coffee = ['account' => self::ACCOUNT_NAME, 'date' => '30/04/2025', 'label' => 'COFFEE', 'value' => -2.0];
+        $this->mockParserApiResultsByStatement(['april.pdf' => [$coffee, $coffee], 'may.pdf' => [$coffee]]);
+
+        $this->client->request(
+            'POST',
+            '/transaction/import/validate-transactions/n26?statements[]=april.pdf&statements[]=may.pdf',
+            ['saveOnlyNewTransactions' => 'true']
+        );
+
+        $this->assertResponseRedirects('/transaction/');
+        $this->assertCount(2, $this->findAccountTransactions());
+    }
+
+    public function testAStatementIsNeverReadOutsideOfItsDirectory(): void
+    {
+        $this->client->request(
+            'GET',
+            '/transaction/import/validate-transactions/n26?statements[]=../../etc/'.self::STATEMENT
+        );
+
+        // The mocked api checks the path it is called with
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextSame('.new-count', '3');
+    }
+
+    public function testAnUnknownAccountIsNotFound(): void
+    {
+        $this->client->request(
+            'POST',
+            '/transaction/import/validate-transactions/n26?statements[]='.self::STATEMENT.'&account=00000000-0000-4000-8000-000000000000'
+        );
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
     /**
      * The url the upload form redirects to for parsers that do not extract the
      * account from the statement (the account is then part of the url).
@@ -271,7 +333,7 @@ class TransactionImportControllerTest extends WebTestCase
     private function getValidateTransactionsUrl(): string
     {
         return sprintf(
-            '/transaction/import/validate-transactions/n26/%s?account=%s',
+            '/transaction/import/validate-transactions/n26?statements[]=%s&account=%s',
             self::STATEMENT,
             $this->account->getId()
         );
@@ -285,15 +347,21 @@ class TransactionImportControllerTest extends WebTestCase
      */
     private function mockParserApiResults(array $results): void
     {
-        $mockHttpClient = static::getContainer()->get(MockHttpClient::class);
-        $mockHttpClient->setResponseFactory(function (string $method, string $url) use ($results) {
-            $this->assertSame('GET', $method);
-            $this->assertSame(
-                'http://account_statement_parser/n26?statement=/var/statements/'.self::STATEMENT,
-                $url
-            );
+        $this->mockParserApiResultsByStatement([self::STATEMENT => $results]);
+    }
 
-            return new MockResponse(json_encode($results, JSON_THROW_ON_ERROR));
+    /**
+     * @param array<string, array<int, array<string, mixed>>> $resultsByStatement
+     */
+    private function mockParserApiResultsByStatement(array $resultsByStatement): void
+    {
+        $mockHttpClient = static::getContainer()->get(MockHttpClient::class);
+        $mockHttpClient->setResponseFactory(function (string $method, string $url) use ($resultsByStatement) {
+            $this->assertSame('GET', $method);
+            $statement = basename($url);
+            $this->assertSame('http://account_statement_parser/n26?statement=/var/statements/'.$statement, $url);
+
+            return new MockResponse(json_encode($resultsByStatement[$statement], JSON_THROW_ON_ERROR));
         });
     }
 

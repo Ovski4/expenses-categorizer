@@ -28,12 +28,18 @@
     </div>
 
     <script type="text/javascript">
-        document.querySelectorAll('.custom-file-input').forEach(function(element) {
-            element.addEventListener('change', function(e) {
-                const fileName = element.files[0].name;
-                const nextSibling = e.target.nextElementSibling
-                nextSibling.innerText = fileName
-            });
+        const input = document.querySelector('.custom-file-input');
+        const chosenFiles = document.createElement('ul');
+        chosenFiles.className = 'chosen-files';
+        input.parentNode.after(chosenFiles);
+
+        input.addEventListener('change', () => {
+            chosenFiles.replaceChildren(...Array.from(input.files, (file) => {
+                const item = document.createElement('li');
+                item.textContent = file.name;
+
+                return item;
+            }));
         });
     </script>
 {% endblock %}

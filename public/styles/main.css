@@ -526,6 +526,17 @@ label.flag-fr:after {
     transform: translateX(50%);
 }
 
+.chosen-files {
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.chosen-files li + li {
+    margin-top: .25rem;
+}
+
 .upload-form .custom-file-input:focus ~ .custom-file-label {
     border-color: var(--button);
 }

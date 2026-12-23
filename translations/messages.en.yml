@@ -60,7 +60,9 @@ New: "New"
 Categorized: Categorized
 rule_count: "{0,1}%count% rule|]1,Inf[ %count% rules"
 categorized_count: "{0,1}%count% categorized|]1,Inf[ %count% categorized"
-Choose a file or drop it here: Choose a file or drop it here
+Choose files or drop them here: Choose files or drop them here
+file_count: "{0,1}%count% file|]1,Inf[ %count% files"
+existing_or_repeated: "{1}1 of these transactions is already imported, or in another of these files.|]1,Inf[ %count% of these transactions are already imported, or in another of these files."
 account_count: "{0,1}%count% account|]1,Inf[ %count% accounts"
 average_of_months: "{0}Average|{1}Previous month|]1,Inf[ Average of %count% months"
 transactions_imported: "{0,1}%count% transaction imported.|]1,Inf[ %count% transactions imported."

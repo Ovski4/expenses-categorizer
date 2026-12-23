@@ -2,18 +2,20 @@
 
 namespace App\Controller;
 
+use App\Entity\Transaction;
 use App\Exception\AccountNotFoundException;
 use App\Form\FileToParseType;
+use App\Repository\AccountRepository;
 use App\Repository\TransactionRepository;
 use App\Services\FileParser\FileParserRegistry;
+use App\Services\StatementReader;
 use App\Services\StatementUploader;
 use App\Services\TransactionCategorizer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
-use Symfony\Component\HttpClient\Exception\ServerException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -48,11 +50,8 @@ class TransactionImportController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $statementFile = $form['statement']->getData();
-            $statementFile = $statementUploader->upload($statementFile);
-
             $parameters = [
-                'statement' => $statementFile,
+                'statements' => array_map($statementUploader->upload(...), $form['statements']->getData()),
                 'parserName' => $parserName,
             ];
 
@@ -72,19 +71,23 @@ class TransactionImportController extends AbstractController
         ]);
     }
 
-    #[Route('/validate-transactions/{parserName}/{statement}', name: 'validate_transactions', methods: ['GET', 'POST'])]
+    /**
+     * @param string[] $statements
+     */
+    #[Route('/validate-transactions/{parserName}', name: 'validate_transactions', methods: ['GET', 'POST'])]
     public function validateTransactions(
         string $parserName,
-        string $statement,
         Request $request,
         ?string $account,
         ?bool $saveOnlyNewTransactions,
         FileParserRegistry $registry,
+        StatementReader $statementReader,
         EntityManagerInterface $manager,
+        AccountRepository $accountRepository,
         TransactionRepository $transactionRepository,
         TransactionCategorizer $categorizer,
-        ParameterBagInterface $params,
         TranslatorInterface $translator,
+        #[MapQueryParameter] array $statements = [],
     ): Response {
         $fileParser = $registry->getFileParser($parserName);
 
@@ -92,11 +95,12 @@ class TransactionImportController extends AbstractController
             throw new NotFoundHttpException($translator->trans('File import for "%parserName%" not available', ['%parserName%' => $parserName]));
         }
 
+        if (null !== $account && null === $accountRepository->find($account)) {
+            throw new NotFoundHttpException($translator->trans('Account "%account%" not found', ['%account%' => $account]));
+        }
+
         try {
-            $transactions = $fileParser->parse(
-                $params->get('app.statements_dir').$statement,
-                $account ? ['accountId' => $account] : []
-            );
+            $import = $statementReader->read($fileParser, $statements, $account);
         } catch (AccountNotFoundException $e) {
             return $this->render('transaction/import/validate_transactions.html.twig', [
                 'error' => sprintf(
@@ -110,35 +114,33 @@ class TransactionImportController extends AbstractController
                     'search' => $e->getAccountSearch(),
                 ],
             ]);
-        } catch (ServerException $e) {
-            $transactions = [];
         }
 
-        if ($request->isMethod('POST')) {
-            $importedCount = 0;
-            $categorizedCount = 0;
+        // Nothing is saved before the user validates: until then, the categories are only shown
+        array_map($categorizer->categorizeOne(...), $import->newTransactions);
 
-            foreach ($transactions as $transaction) {
-                if (!$saveOnlyNewTransactions || !$transactionRepository->exists($transaction)) {
-                    $categorizer->categorizeOne($transaction);
-                    $manager->persist($transaction);
-                    ++$importedCount;
-                    $categorizedCount += $transaction->isCategorized() ? 1 : 0;
-                }
+        if ($request->isMethod('POST')) {
+            $transactions = $import->newTransactions;
+
+            if (!$saveOnlyNewTransactions) {
+                array_map($categorizer->categorizeOne(...), $import->existingTransactions);
+                $transactions = [...$transactions, ...$import->existingTransactions];
             }
 
+            array_map($manager->persist(...), $transactions);
             $manager->flush();
 
+            $categorizedCount = count(array_filter($transactions, fn (Transaction $transaction) => $transaction->isCategorized()));
             $this->addFlash('success', sprintf(
                 '%s %s',
-                $translator->trans('transactions_imported', ['%count%' => $importedCount]),
+                $translator->trans('transactions_imported', ['%count%' => count($transactions)]),
                 $translator->trans('transactions_categorized_by_rules', ['%count%' => $categorizedCount])
             ));
 
             return $this->redirectToRoute('transaction_index');
         }
 
-        if (empty($transactions)) {
+        if ([] === $import->newTransactions && [] === $import->existingTransactions) {
             return $this->render('transaction/import/validate_transactions.html.twig', [
                 'error' => sprintf(
                     '%s %s?',
@@ -153,18 +155,11 @@ class TransactionImportController extends AbstractController
             ]);
         }
 
-        $existingTransactions = [];
-        $newTransactions = [];
         $accounts = [];
 
-        // Some parsers read the account of each transaction from the statement, which can cover several ones
-        foreach ($transactions as $transaction) {
+        // The statements can cover several accounts
+        foreach ([...$import->existingTransactions, ...$import->newTransactions] as $index => $transaction) {
             $transactionAccount = $transaction->getAccount();
-
-            if (is_null($transactionAccount)) {
-                throw new NotFoundHttpException($translator->trans('Account "%account%" not found', ['%account%' => $account]));
-            }
-
             $accountId = (string) $transactionAccount->getId();
             $accounts[$accountId] ??= [
                 'account' => $transactionAccount,
@@ -174,12 +169,7 @@ class TransactionImportController extends AbstractController
                 'toCategorizeCount' => 0,
             ];
 
-            if ($transactionRepository->exists($transaction)) {
-                $existingTransactions[] = $transaction;
-            } else {
-                // Only shown for now, nothing is saved before the user validates
-                $categorizer->categorizeOne($transaction);
-                $newTransactions[] = $transaction;
+            if ($index >= count($import->existingTransactions)) {
                 $accounts[$accountId]['newAmount'] += $transaction->getAmount();
                 ++$accounts[$accountId]['newCount'];
                 $accounts[$accountId]['toCategorizeCount'] += $transaction->isCategorized() ? 0 : 1;
@@ -187,11 +177,11 @@ class TransactionImportController extends AbstractController
         }
 
         return $this->render('transaction/import/validate_transactions.html.twig', [
-            'existingTransactions' => $existingTransactions,
-            'newTransactions' => $newTransactions,
+            'existingTransactions' => $import->existingTransactions,
+            'newTransactions' => $import->newTransactions,
+            'emptyFiles' => array_map(StatementUploader::getOriginalName(...), $import->emptyStatements),
+            'fileCount' => count($statements),
             'accounts' => $accounts,
-            'statement' => $statement,
-            'parserName' => $parserName,
             'parserLabel' => $fileParser->getLabel(),
         ]);
     }

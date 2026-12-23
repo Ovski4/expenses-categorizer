@@ -11,7 +11,10 @@
         <div>
             <h1>{% trans %}Validate transactions{% endtrans %}</h1>
             {% if accounts is defined %}
-                <p class="page-subtitle">{{ parserLabel|trans }}, {{ accounts|map(summary => summary.account)|join(', ') }}</p>
+                <p class="page-subtitle">
+                    {{- parserLabel|trans }}, {{ accounts|map(summary => summary.account)|join(', ') -}}
+                    {% if fileCount > 1 %}, {{ 'file_count'|trans({'%count%': fileCount}) }}{% endif -%}
+                </p>
             {% endif %}
         </div>
     </div>
@@ -46,10 +49,20 @@
             </dl>
         {% endfor %}
 
+        {% if emptyFiles is not empty %}
+            <div class="alert alert-warning" role="alert">
+                {% trans %}No transactions were found in:{% endtrans %} {{ emptyFiles|join(', ') }}
+            </div>
+        {% endif %}
+
         {% if existingTransactions is not empty %}
             <div class="alert alert-{{ newTransactions is empty ? 'danger' : 'warning' }}" role="alert">
-                {{ existingTransactions|length }} {% trans %}of these transactions already exists!{% endtrans %}
-                {% trans %}Are you sure you never imported this file?{% endtrans %}
+                {% if fileCount > 1 %}
+                    {{ 'existing_or_repeated'|trans({'%count%': existingTransactions|length}) }}
+                {% else %}
+                    {{ existingTransactions|length }} {% trans %}of these transactions already exists!{% endtrans %}
+                    {% trans %}Are you sure you never imported this file?{% endtrans %}
+                {% endif %}
             </div>
         {% endif %}
 
@@ -57,11 +70,7 @@
 
             <div class="import-actions">
                 {% if existingTransactions is not empty %}
-                    <form method="post" action="{{ path('validate_transactions', {'statement': statement, 'parserName': parserName }) }}">
-                        <input type="hidden" name="_method" value="POST">
-                        {% if app.request.query.has('account') %}
-                            <input type="hidden" name="account" value="{{ app.request.query.get('account') }}">
-                        {% endif %}
+                    <form method="post">
                         <input type="hidden" name="saveOnlyNewTransactions" value="true">
                         <button class="btn btn-primary">{{ 'save_transactions'|trans({'%count%': newTransactions|length}, 'messages') }}</button>
                     </form>
@@ -69,15 +78,10 @@
 
                 <form
                     method="post"
-                    action="{{ path('validate_transactions', {'statement': statement, 'parserName': parserName }) }}"
                     {% if existingTransactions is not empty %}
                         onsubmit="return confirm('{% trans %}Are you sure you want to save all transactions, even with duplicated records?{% endtrans %}');"
                     {% endif %}
                 >
-                    <input type="hidden" name="_method" value="POST">
-                    {% if app.request.query.has('account') %}
-                        <input type="hidden" name="account" value="{{ app.request.query.get('account') }}">
-                    {% endif %}
                     <button class="btn btn-{{ existingTransactions is not empty ? 'outline-danger' : 'primary' }}">{% trans %}Save all transactions{% endtrans %}</button>
                 </form>
             </div>
@@ -95,7 +99,7 @@
                 </tr>
             </thead>
             {% set sections = [
-                {'title': 'Already imported', 'class': 'existing-transaction', 'items': existingTransactions},
+                {'title': fileCount > 1 ? 'Already imported or repeated' : 'Already imported', 'class': 'existing-transaction', 'items': existingTransactions},
                 {'title': 'New', 'class': 'new-transaction', 'items': newTransactions},
             ] %}
             {% for section in sections|filter(section => section.items is not empty) %}

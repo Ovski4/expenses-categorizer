@@ -23,4 +23,12 @@ class StatementUploader
 
         return $fileName;
     }
+
+    /**
+     * The name of an uploaded file, without what was added for it to be unique.
+     */
+    public static function getOriginalName(string $fileName): string
+    {
+        return preg_replace('/-[0-9a-f]{13}(?=\.\w+$)/', '', $fileName) ?? $fileName;
+    }
 }
