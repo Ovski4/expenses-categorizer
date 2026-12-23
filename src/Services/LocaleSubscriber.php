@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 class LocaleSubscriber implements EventSubscriberInterface
 {
     public const COOKIE = 'locale';
-    public const LOCALES = ['fr', 'en'];
+    public const LOCALES = ['fr' => 'Français', 'en' => 'English'];
 
     public static function getSubscribedEvents(): array
     {
@@ -22,9 +22,9 @@ class LocaleSubscriber implements EventSubscriberInterface
 
     public function onKernelRequest(RequestEvent $event): void
     {
-        $locale = $event->getRequest()->cookies->get(self::COOKIE);
+        $locale = $event->getRequest()->cookies->getString(self::COOKIE);
 
-        if (in_array($locale, self::LOCALES, true)) {
+        if (isset(self::LOCALES[$locale])) {
             $event->getRequest()->setLocale($locale);
         }
     }

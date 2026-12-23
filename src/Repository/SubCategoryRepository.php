@@ -41,9 +41,7 @@ class SubCategoryRepository extends ServiceEntityRepository
      */
     public function findByTransactionTypeGroupedByTopCategory(string $value): array
     {
-        $subCategories = $this->createQueryBuilder('s')
-            ->addSelect('t')
-            ->innerJoin('s.topCategory', 't')
+        $subCategories = $this->createSortedQueryBuilder()
             ->where('t.transactionType = :type')
             ->setParameter('type', $value)
             ->orderBy('t.'.TopCategory::getNameField(), 'ASC')

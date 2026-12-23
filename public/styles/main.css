@@ -168,14 +168,19 @@ label.required:before {
     color: var(--danger);
 }
 
+.languages img,
+label.flag-en:after,
+label.flag-fr:after {
+    width: 1.125rem;
+    height: .75rem;
+    outline: 1px solid rgba(128, 128, 128, .4);
+}
+
 label.flag-en:after,
 label.flag-fr:after {
     display: inline-block;
-    width: 1.125rem;
-    height: .75rem;
     margin-left: .375rem;
     background: url(/images/flag-en.svg);
-    outline: 1px solid rgba(128, 128, 128, .4);
     content: "";
 }
 
@@ -287,11 +292,8 @@ label.flag-fr:after {
 }
 
 .app-nav .languages img {
-    width: 1.125rem;
-    height: .75rem;
     margin-right: .375rem;
     vertical-align: baseline;
-    outline: 1px solid rgba(128, 128, 128, .4);
 }
 
 .app-nav .languages a[aria-current] {

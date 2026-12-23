@@ -99,10 +99,12 @@ class TopCategoryFixtures extends Fixture
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Transfer',
+                'excludedFromGraphs' => true,
             ],
             [
                 'transactionType' => TransactionType::REVENUES,
                 'name' => 'Transfer',
+                'excludedFromGraphs' => true,
             ],
             [
                 'transactionType' => TransactionType::REVENUES,
@@ -128,7 +130,7 @@ class TopCategoryFixtures extends Fixture
                 ->setNameEn($topCategoryItem['name'])
                 ->setNameFr($this->translator->trans($topCategoryItem['name'], locale: 'fr'))
                 ->setTransactionType($topCategoryItem['transactionType'])
-                ->setExcludedFromGraphs('Transfer' === $topCategoryItem['name'])
+                ->setExcludedFromGraphs($topCategoryItem['excludedFromGraphs'] ?? false)
             ;
             $manager->persist($topCategory);
         }

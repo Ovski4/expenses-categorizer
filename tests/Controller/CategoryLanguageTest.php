@@ -97,6 +97,13 @@ class CategoryLanguageTest extends WebTestCase
         $this->assertSelectorTextContains('h1', 'Categories');
     }
 
+    public function testAnUnknownLanguageCannotBePicked(): void
+    {
+        $this->client->request('GET', '/language/de');
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
     public function testSubCategoriesAreSortedInTheLanguageOfTheUser(): void
     {
         $this->assertSame(['Test bakery', 'Test ice creams'], $this->getSubCategoryOptions());
