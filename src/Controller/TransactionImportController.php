@@ -7,6 +7,7 @@ use App\Form\FileToParseType;
 use App\Repository\TransactionRepository;
 use App\Services\FileParser\FileParserRegistry;
 use App\Services\StatementUploader;
+use App\Services\TransactionCategorizer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -81,6 +82,7 @@ class TransactionImportController extends AbstractController
         FileParserRegistry $registry,
         EntityManagerInterface $manager,
         TransactionRepository $transactionRepository,
+        TransactionCategorizer $categorizer,
         ParameterBagInterface $params,
         TranslatorInterface $translator,
     ): Response {
@@ -113,13 +115,25 @@ class TransactionImportController extends AbstractController
         }
 
         if ($request->isMethod('POST')) {
+            $importedCount = 0;
+            $categorizedCount = 0;
+
             foreach ($transactions as $transaction) {
                 if (!$saveOnlyNewTransactions || !$transactionRepository->exists($transaction)) {
+                    $categorizer->categorizeOne($transaction);
                     $manager->persist($transaction);
+                    ++$importedCount;
+                    $categorizedCount += $transaction->isCategorized() ? 1 : 0;
                 }
             }
 
             $manager->flush();
+
+            $this->addFlash('success', sprintf(
+                '%s %s',
+                $translator->trans('transactions_imported', ['%count%' => $importedCount]),
+                $translator->trans('transactions_categorized_by_rules', ['%count%' => $categorizedCount])
+            ));
 
             return $this->redirectToRoute('transaction_index');
         }
@@ -157,14 +171,18 @@ class TransactionImportController extends AbstractController
                 'balance' => $transactionRepository->getBalanceByAccount($transactionAccount),
                 'newAmount' => 0,
                 'newCount' => 0,
+                'toCategorizeCount' => 0,
             ];
 
             if ($transactionRepository->exists($transaction)) {
                 $existingTransactions[] = $transaction;
             } else {
+                // Only shown for now, nothing is saved before the user validates
+                $categorizer->categorizeOne($transaction);
                 $newTransactions[] = $transaction;
                 $accounts[$accountId]['newAmount'] += $transaction->getAmount();
                 ++$accounts[$accountId]['newCount'];
+                $accounts[$accountId]['toCategorizeCount'] += $transaction->isCategorized() ? 0 : 1;
             }
         }
 

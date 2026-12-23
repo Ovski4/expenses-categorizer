@@ -3,7 +3,11 @@
 namespace App\Tests\Controller;
 
 use App\Entity\Account;
+use App\Entity\SubCategory;
+use App\Entity\SubCategoryTransactionRule;
+use App\Entity\TopCategory;
 use App\Entity\Transaction;
+use App\Entity\TransactionType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -156,6 +160,39 @@ class TransactionImportControllerTest extends WebTestCase
         );
     }
 
+    public function testTheCategoriesOfNewTransactionsAreShown(): void
+    {
+        $this->createRule('campus.coach', 'Running');
+        $this->createTransaction('OVH SAS', -34.3, '02/04/2025');
+
+        $crawler = $this->client->request('GET', $this->getValidateTransactionsUrl());
+
+        $this->assertSelectorTextSame('.to-categorize-count', '1');
+        $this->assertSame(
+            ['', 'Running', 'To categorize'],
+            $crawler->filter('.sub-category-cell')->each(fn (Crawler $cell) => $cell->text())
+        );
+        // Nothing is saved before the user validates
+        $this->assertCount(1, $this->findAccountTransactions());
+    }
+
+    public function testSavedTransactionsAreCategorizedByTheRules(): void
+    {
+        $this->createRule('campus.coach', 'Running');
+
+        $this->client->request('POST', $this->getValidateTransactionsUrl());
+        $this->client->followRedirect();
+
+        $this->assertSelectorTextSame('.alert-success', '3 transactions imported. 1 categorized by your rules.');
+        $this->assertSame(
+            [null, 'Running', null],
+            array_map(
+                fn (Transaction $transaction) => $transaction->getSubCategory()?->getNameEn(),
+                $this->findAccountTransactions()
+            )
+        );
+    }
+
     public function testOnlyNewTransactionsAreSavedWhenAsked(): void
     {
         $this->createTransaction('OVH SAS', -34.3, '02/04/2025');
@@ -302,6 +339,18 @@ class TransactionImportControllerTest extends WebTestCase
         return $account;
     }
 
+    private function createRule(string $contains, string $subCategoryName): void
+    {
+        $topCategory = (new TopCategory())->setName('Sport')->setTransactionType(TransactionType::EXPENSES);
+        $subCategory = (new SubCategory())->setName($subCategoryName)->setTopCategory($topCategory);
+        $rule = (new SubCategoryTransactionRule())->setContains($contains)->setSubCategory($subCategory);
+
+        $this->manager->persist($topCategory);
+        $this->manager->persist($subCategory);
+        $this->manager->persist($rule);
+        $this->manager->flush();
+    }
+
     private function createTransaction(string $label, float $amount, string $date): Transaction
     {
         $createdAt = \DateTime::createFromFormat('d/m/Y', $date);
@@ -341,6 +390,6 @@ class TransactionImportControllerTest extends WebTestCase
         $this->assertStringContainsStringIgnoringCase($label, $cells->eq(0)->text());
         $this->assertSame($date, $cells->eq(1)->text());
         $this->assertSame(self::ACCOUNT_NAME, $cells->eq(2)->text());
-        $this->assertStringContainsString($amount, $cells->eq(3)->text());
+        $this->assertStringContainsString($amount, $cells->eq(4)->text());
     }
 }
