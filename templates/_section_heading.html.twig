@@ -1,0 +1,8 @@
+{# top_category: optional, shows its color before the title #}
+<tr class="section-heading">
+    <th scope="rowgroup" colspan="{{ colspan ?? 1 }}">
+        {%- if top_category is defined %}<span class="category-dot category-color-{{ category_color(top_category) }}"></span>{% endif -%}
+        {{- title -}}
+    </th>
+    <td class="section-detail" colspan="2">{{ detail }}</td>
+</tr>

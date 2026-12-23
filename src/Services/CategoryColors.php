@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Entity\TopCategory;
 use App\Repository\TopCategoryRepository;
-use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Gives each top category one of the category-color-* classes of main.css.
@@ -12,7 +11,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * The color comes from the id, so it stays the same when a category is renamed.
  * Two categories only share a color once every color is taken.
  */
-class CategoryColors implements ResetInterface
+class CategoryColors
 {
     public const COLOR_COUNT = 12;
 
@@ -58,10 +57,5 @@ class CategoryColors implements ResetInterface
         }
 
         return $colors;
-    }
-
-    public function reset(): void
-    {
-        $this->colors = null;
     }
 }

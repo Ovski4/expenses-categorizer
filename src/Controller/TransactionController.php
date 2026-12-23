@@ -64,10 +64,10 @@ class TransactionController extends AbstractController
             }
         }
 
-        $summary = $dayLister->summarize($queryBuilder);
+        $overview = $dayLister->getOverview($queryBuilder);
 
         // One item per page: an item is the list of the days of a page
-        $pagerfanta = new Pagerfanta(new ArrayAdapter($dayLister->paginate($summary->days, self::TRANSACTIONS_PER_PAGE)));
+        $pagerfanta = new Pagerfanta(new ArrayAdapter($dayLister->paginate($overview->days, self::TRANSACTIONS_PER_PAGE)));
         $pagerfanta->setMaxPerPage(1);
         $pagerfanta->setNormalizeOutOfRangePages(true);
         $pagerfanta->setCurrentPage(max(1, $request->query->getInt('page', 1)));
@@ -84,7 +84,7 @@ class TransactionController extends AbstractController
 
         return $this->render('transaction/index.html.twig', [
             'days' => $days,
-            'summary' => $summary,
+            'overview' => $overview,
             'pager' => $pagerfanta,
             'filter_form' => $filterForm->createView(),
             'has_filters' => $hasFilters,

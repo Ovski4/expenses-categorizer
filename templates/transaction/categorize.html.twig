@@ -50,10 +50,7 @@
             </thead>
             {% if errors|length > 0 %}
                 <tbody class="rule-conflicts">
-                    <tr class="section-heading">
-                        <th scope="rowgroup" colspan="3">{% trans %}Rule conflicts{% endtrans %}</th>
-                        <td class="section-detail" colspan="2">{{ errors|length }}</td>
-                    </tr>
+                    {{ include('_section_heading.html.twig', {'title': 'Rule conflicts'|trans, 'colspan': 3, 'detail': errors|length}) }}
                     <tr class="section-note">
                         <td colspan="5">{% trans %}Several rules with the same priority match these transactions. Raise the priority of the one that should win.{% endtrans %}</td>
                     </tr>
@@ -70,10 +67,11 @@
             {% endif %}
             {% for day in days %}
                 <tbody class="categorized">
-                    <tr class="section-heading">
-                        <th scope="rowgroup" colspan="3">{{ day.date|localized_date('EEEE d MMMM y') }}</th>
-                        <td class="section-detail" colspan="2">{{ 'categorized_count'|trans({'%count%': day.transactions|length}) }}</td>
-                    </tr>
+                    {{ include('_section_heading.html.twig', {
+                        'title': day.date|localized_date('EEEE d MMMM y'),
+                        'colspan': 3,
+                        'detail': 'categorized_count'|trans({'%count%': day.transactions|length}),
+                    }) }}
                     {% for transaction in day.transactions %}
                         {% embed 'transaction/_categorize_row.html.twig' with {'transaction': transaction, 'pending': false} %}
                             {% block sub_category -%}
@@ -92,10 +90,7 @@
             {% endfor %}
             {% if unmatched_transactions|length > 0 %}
                 <tbody class="unmatched">
-                    <tr class="section-heading">
-                        <th scope="rowgroup" colspan="3">{% trans %}No matching rule{% endtrans %}</th>
-                        <td class="section-detail" colspan="2">{{ unmatched_transactions|length }}</td>
-                    </tr>
+                    {{ include('_section_heading.html.twig', {'title': 'No matching rule'|trans, 'colspan': 3, 'detail': unmatched_transactions|length}) }}
                     {% for transaction in unmatched_transactions %}
                         {% embed 'transaction/_categorize_row.html.twig' with {'transaction': transaction, 'pending': true} %}
                             {% block sub_category %}
