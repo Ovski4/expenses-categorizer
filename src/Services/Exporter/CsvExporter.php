@@ -29,7 +29,7 @@ class CsvExporter
             throw new \RuntimeException('Unable to open a temporary stream to build the CSV content.');
         }
 
-        fputcsv($fp, $input, $delimiter, $enclosure);
+        fputcsv($fp, $input, $delimiter, $enclosure, '\\');
         rewind($fp);
         $data = fread($fp, 1048576);
         fclose($fp);
