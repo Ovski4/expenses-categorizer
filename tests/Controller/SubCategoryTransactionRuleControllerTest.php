@@ -137,8 +137,8 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
         $this->manager->flush();
 
         $this->assertSame('Matches 3 transactions', $this->preview(['contains' => 'climb up']));
-        $this->assertSelectorTextContains('.preview-transactions', 'Climb up paris');
-        $this->assertSelectorTextContains('.preview-transactions', 'To categorize');
+        $this->assertSelectorTextContains('.expenses', 'Climb up paris');
+        $this->assertSelectorTextContains('.expenses', 'To categorize');
 
         // Only expenses can be in this sub category
         $expenses = ['contains' => 'climb up', 'subCategory' => (string) $this->subCategory->getId()];

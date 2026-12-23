@@ -19,20 +19,17 @@ const init = () => {
         controller.abort();
         controller = new AbortController();
 
-        try {
-            const response = await fetch(
-                `${form.dataset.previewUrl}?${new URLSearchParams(new FormData(form))}`,
-                { signal: controller.signal }
-            );
-            preview.innerHTML = response.ok ? await response.text() : '';
-        } catch (error) {
-            // Replaced by a more recent request
-            if ('AbortError' === error.name) {
-                return;
-            }
+        const { signal } = controller;
+        const html = await fetch(`${form.dataset.previewUrl}?${new URLSearchParams(new FormData(form))}`, { signal })
+            .then((response) => (response.ok ? response.text() : ''))
+            .catch(() => '');
 
-            preview.innerHTML = '';
+        // Replaced by a more recent request
+        if (signal.aborted) {
+            return;
         }
+
+        preview.innerHTML = html;
 
         const section = preview.querySelector('section');
         help.textContent = section ? section.dataset.summary : initialHelp;

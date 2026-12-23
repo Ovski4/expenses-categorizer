@@ -165,17 +165,17 @@ class SubCategoryTransactionRuleController extends AbstractController
 
     private function applyRule(SubCategoryTransactionRule $rule): void
     {
-        $result = $this->ruleApplier->apply($rule);
-        $message = $this->translator->trans('rule_saved', ['%count%' => $result['categorized']]);
+        $outcome = $this->ruleApplier->apply($rule);
+        $message = $this->translator->trans('rule_saved', ['%count%' => $outcome->categorizedCount]);
 
-        if ($result['overruled'] > 0) {
-            $message .= ' '.$this->translator->trans('rule_overruled', ['%count%' => $result['overruled']]);
+        if ($outcome->overruledCount > 0) {
+            $message .= ' '.$this->translator->trans('rule_overruled', ['%count%' => $outcome->overruledCount]);
         }
 
         $this->addFlash('success', $message);
 
-        if ($result['conflicts'] > 0) {
-            $this->addFlash('warning', $this->translator->trans('rule_conflicts', ['%count%' => $result['conflicts']]));
+        if ($outcome->conflictCount > 0) {
+            $this->addFlash('warning', $this->translator->trans('rule_conflicts', ['%count%' => $outcome->conflictCount]));
         }
     }
 }
