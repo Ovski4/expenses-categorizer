@@ -28,14 +28,6 @@ class RequestParameterValueResolver implements ValueResolverInterface
             : $request->request->get($argumentName)
         ;
 
-        if ('bool' === $argument->getType()) {
-            return [boolval($value)];
-        }
-
-        if ('string' === $argument->getType()) {
-            return [strval($value)];
-        }
-
-        throw new \UnexpectedValueException(sprintf('Unable to support argument with name %s and type %s', $argumentName, $argument->getType()));
+        return ['bool' === $argument->getType() ? boolval($value) : strval($value)];
     }
 }

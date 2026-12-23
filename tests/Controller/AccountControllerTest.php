@@ -2,6 +2,8 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\Account;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -22,6 +24,24 @@ class AccountControllerTest extends WebTestCase
         $this->createAccount();
         $this->editAccount();
         $this->deleteAccount();
+    }
+
+    public function testAnAliasBelongsToASingleAccount(): void
+    {
+        $manager = static::getContainer()->get(EntityManagerInterface::class);
+        $manager->persist((new Account())->setName('First')->setCurrency('EUR')->setAliases(['N26 MAIN']));
+        $second = (new Account())->setName('Second')->setCurrency('EUR')->setAliases(['SECOND']);
+        $manager->persist($second);
+        $manager->flush();
+
+        $url = sprintf('/account/%s/edit', $second->getId());
+        $this->client->request('GET', $url);
+        $this->client->submitForm('Save', ['account[aliases][0]' => 'N26 MAIN']);
+        $this->assertStringContainsString('The alias "N26 MAIN" is already present for account "First".', $this->client->getCrawler()->filter('.form-panel')->text());
+
+        $this->client->request('GET', $url);
+        $this->client->submitForm('Save', ['account[aliases][0]' => 'SECOND ONE']);
+        $this->assertResponseRedirects('/account/');
     }
 
     private function listAccounts(): void
