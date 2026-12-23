@@ -7,17 +7,20 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Tag list{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Tag list{% endtrans %}</h1>
+        <div class="page-actions">
+            <a class="btn btn-outline-primary" href="{{ path('tag_new') }}">
+                {% trans %}Create a new tag{% endtrans %}
+            </a>
+        </div>
+    </div>
 
-    <a type="button" class="btn btn-outline-primary" href="{{ path('tag_new') }}">
-        {% trans %}Create a new tag{% endtrans %}
-    </a>
-
-    <table class="table">
-        <thead class="thead-dark">
+    <table class="table table-cards">
+        <thead>
             <tr>
                 <th>{% trans %}Name{% endtrans %}</th>
-                <th>{% trans %}Balance{% endtrans %}</th>
+                <th class="amount">{% trans %}Balance{% endtrans %}</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -25,9 +28,9 @@
         {% for tag in tags %}
             <tr>
                 <td>{{ tag.name }}</td>
-                <td>{{ balances[tag.id] ?? '-' }}</td>
-                <td>
-                    <a href="{{ path('tag_edit', {'id': tag.id}) }}"><i class="fas fa-edit"></i></a>
+                <td class="amount" data-label="{{ 'Balance'|trans }}">{{ balances[tag.id] ?? '-' }}</td>
+                <td class="actions">
+                    <a class="icon-button" href="{{ path('tag_edit', {'id': tag.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                 </td>
             </tr>
         {% else %}

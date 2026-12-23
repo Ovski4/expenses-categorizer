@@ -7,31 +7,53 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Sub category transaction rule list{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Sub category transaction rule list{% endtrans %}</h1>
+        <div class="page-actions">
+            <a class="btn btn-outline-primary" href="{{ path('sub_category_transaction_rule_new') }}">
+                {% trans %}Create a new rule{% endtrans %}
+            </a>
+        </div>
+    </div>
 
-    <a type="button" class="btn btn-outline-primary" href="{{ path('sub_category_transaction_rule_new') }}">
-        {% trans %}Create a new rule{% endtrans %}
-    </a>
-
-    <form id="filter-form" class="large-filter-form" method="get" action=".">
-        {{ form_rest(filter_form) }}
-        <span>
-            <input class="btn btn-primary" type="submit" name="submit-filter" value="{% trans %}Filter{% endtrans %}" />
-        </span>
-        {% if has_filters %}
-            <span>
-                <a class="btn btn-primary" href="{{ path('sub_category_transaction_rule_index') }}">
-                    <i class="fas fa-redo"></i> {% trans %}Reset filters{% endtrans %}
+    <div class="filters">
+        <div class="filters-bar">
+            <button
+                class="btn btn-outline-primary"
+                type="button"
+                data-toggle="collapse"
+                data-target="#filter-form"
+                aria-controls="filter-form"
+                aria-expanded="{{ filter_form.vars.valid ? 'false' : 'true' }}"
+            >
+                <i class="fas fa-filter" aria-hidden="true"></i> {% trans %}Filters{% endtrans %}
+            </button>
+            {% if has_filters %}
+                <a class="btn btn-outline-primary" href="{{ path('sub_category_transaction_rule_index') }}">
+                    <i class="fas fa-redo" aria-hidden="true"></i> {% trans %}Reset filters{% endtrans %}
                 </a>
-            </span>
-        {% endif %}
-    </form>
+            {% endif %}
+        </div>
 
-    <table class="table">
-        <thead class="thead-dark">
+        {# Only folded on small screens, see main.css #}
+        <form id="filter-form" class="panel collapse{{ filter_form.vars.valid ? '' : ' show' }}" method="get" action=".">
+            {{ form_rest(filter_form) }}
+            <div class="filter-actions">
+                <input class="btn btn-primary" type="submit" name="submit-filter" value="{% trans %}Filter{% endtrans %}" />
+                {% if has_filters %}
+                    <a class="btn btn-outline-primary d-none d-lg-inline-block" href="{{ path('sub_category_transaction_rule_index') }}">
+                        <i class="fas fa-redo" aria-hidden="true"></i> {% trans %}Reset filters{% endtrans %}
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <table class="table table-cards">
+        <thead>
             <tr>
                 <th>{% trans %}Contains{% endtrans %}</th>
-                <th>{% trans %}Amount{% endtrans %}</th>
+                <th class="amount">{% trans %}Amount{% endtrans %}</th>
                 <th>{% trans %}Operator{% endtrans %}</th>
                 <th>{% trans %}Transaction type{% endtrans %}</th>
                 <th>{% trans %}Sub category{% endtrans %}</th>
@@ -43,26 +65,26 @@
         {% for sub_category_transaction_rule in sub_category_transaction_rules %}
             <tr>
                 <td>{{ sub_category_transaction_rule.contains | capitalize }}</td>
-                <td>
+                <td class="amount" data-label="{{ 'Amount'|trans }}">
                     {{ sub_category_transaction_rule.amount }}
                     <em>{% if sub_category_transaction_rule.amount is null %}{% trans %}undefined{% endtrans %}{% endif %}</em>
                 </td>
-                <td>
+                <td data-label="{{ 'Operator'|trans }}">
                     {% if sub_category_transaction_rule.operator is not null %}
                         {{ sub_category_transaction_rule.operator|trans }}
                     {% endif %}
                     <em>{% if sub_category_transaction_rule.operator is null %}{% trans %}undefined{% endtrans %}{% endif %}</em>
                 </td>
-                <td>{{ sub_category_transaction_rule.subCategory.topCategory.transactionType }}</td>
-                <td>{{ sub_category_transaction_rule.subCategory }}</td>
-                <td>{{ sub_category_transaction_rule.priority }}</td>
-                <td>
-                    <a href="{{ path('sub_category_transaction_rule_edit', {'id': sub_category_transaction_rule.id}) }}"><i class="fas fa-edit"></i></a>
+                <td data-label="{{ 'Transaction type'|trans }}">{{ sub_category_transaction_rule.subCategory.topCategory.transactionType }}</td>
+                <td data-label="{{ 'Sub category'|trans }}">{{ sub_category_transaction_rule.subCategory }}</td>
+                <td data-label="{{ 'Priority'|trans }}">{{ sub_category_transaction_rule.priority }}</td>
+                <td class="actions">
+                    <a class="icon-button" href="{{ path('sub_category_transaction_rule_edit', {'id': sub_category_transaction_rule.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                 </td>
             </tr>
         {% else %}
             <tr>
-                <td colspan="4">{% trans %}No rules found{% endtrans %}</td>
+                <td colspan="7">{% trans %}No rules found{% endtrans %}</td>
             </tr>
         {% endfor %}
         </tbody>

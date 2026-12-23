@@ -79,5 +79,6 @@ services:
       - ./:/var/www/html
     depends_on:
       - php
+      - web_socket
     ports:
       - 80:80

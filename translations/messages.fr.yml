@@ -47,6 +47,7 @@ Delete this tag: Supprimer cette étiquette
 Delete this transaction: Supprimer cette transaction
 Delete this top category: Supprimer cette catégorie
 Delete this sub category: Supprimer cette sous-catégorie
+Edit: Éditer
 Edit this tag: Éditer cette étiquette
 Edit this transaction: Éditer cette transaction
 Edit this sub category transaction rule: Éditer cette règle
@@ -64,6 +65,7 @@ Exporting: Export en cours
 Export transactions: Exporter des transactions
 Export transactions to elasticsearch: Exporter des transactions sur elasticsearch
 Filter: Filtrer
+Filters: Filtres
 File import for "%parserName%" not available: L'import de fichier pour "%parserName%" n'est pas disponible
 File type: Type de fichier
 From a: À partir d'un
@@ -84,6 +86,7 @@ Import transactions: Importer des transactions
 Incomplete rule: Règle non complète
 Label: Label
 Multiple rules with identical priorities match this transaction: Plusieurs règles aux priorités identiques correspondent à cette transaction
+Menu: Menu
 Name: Nom
 New Tag: Nouvelle étiquette
 New transaction: Nouvelle transaction
@@ -104,6 +107,7 @@ Please upload a valid PDF document: Veuillez importer un document PDF valide
 Please upload a valid CSV document: Veuillez importer un document CSV valide
 positive: positive
 Priority: Priorité
+Reset filters: Réinitialiser les filtres
 Revenues: Revenues
 rule: règle
 Save: Sauvegarder

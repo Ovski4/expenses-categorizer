@@ -7,21 +7,21 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Export transactions{% endtrans %}</h1>
-    <hr><br>
+    <div class="page-header">
+        <h1>{% trans %}Export transactions{% endtrans %}</h1>
+    </div>
 
     <form method="post" action="{{ path('elasticsearch_export') }}">
         <input type="hidden" name="_method" value="PATCH">
         <button class="btn btn-primary">{% trans %}Export transactions to elasticsearch{% endtrans %}</button>
     </form>
-    <br>
 
     {% if error is defined %}
         <p class="alert alert-danger" role="alert">{{ error }}</p>
     {% endif %}
 
     <table class="table" {{ total_transactions_count is defined ? 'table' : 'style="display: none"' }}>
-        <thead class="thead-dark">
+        <thead>
             <tr>
                 <th>{% trans %}Total{% endtrans %}</th>
                 <th>{% trans %}Synced{% endtrans %}</th>
@@ -133,7 +133,7 @@
 
                 const hiddenTable = document.querySelector('table[style="display: none"]');
                 if (hiddenTable) {
-                    hiddenTable.style.display = 'table';
+                    hiddenTable.style.display = '';
                 }
 
                 document.querySelector('table tbody').innerHTML = '<tr><td colspan="6">{% trans %}Exporting{% endtrans %}...</td></tr>';

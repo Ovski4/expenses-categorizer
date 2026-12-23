@@ -7,45 +7,67 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Transaction list{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Transaction list{% endtrans %}</h1>
+        <div class="page-actions">
+            <a class="btn btn-outline-primary" href="{{ path('transaction_new') }}">
+                {% trans %}Create a new transaction{% endtrans %}
+            </a>
+        </div>
+    </div>
 
     {% for message in app.flashes('error') %}
         <div class="alert alert-danger" role="alert">{{ message }}</div>
     {% endfor %}
 
-    <div class="pagerfanta">
+    <div class="pagerfanta pagerfanta-top">
         {{ pagerfanta(pager, 'custom_view') }}
         <p>{{ pager.getNbResults }} transactions</p>
     </div>
 
-    <form id="filter-form" class="large-filter-form" method="get" action=".">
-        {{ form_rest(filter_form) }}
-        <span>
-            <input class="btn btn-primary" type="submit" name="submit-filter" value="{% trans %}Filter{% endtrans %}" />
-        </span>
-        {% if has_filters %}
-            <span>
-                <a class="btn btn-primary" href="{{ path('transaction_index') }}">
-                    <i class="fas fa-redo"></i> {% trans %}Reset filters{% endtrans %}
+    <div class="filters">
+        <div class="filters-bar">
+            <button
+                class="btn btn-outline-primary"
+                type="button"
+                data-toggle="collapse"
+                data-target="#filter-form"
+                aria-controls="filter-form"
+                aria-expanded="{{ filter_form.vars.valid ? 'false' : 'true' }}"
+            >
+                <i class="fas fa-filter" aria-hidden="true"></i> {% trans %}Filters{% endtrans %}
+            </button>
+            {% if has_filters %}
+                <a class="btn btn-outline-primary" href="{{ path('transaction_index') }}">
+                    <i class="fas fa-redo" aria-hidden="true"></i> {% trans %}Reset filters{% endtrans %}
                 </a>
-            </span>
-        {% endif %}
-    </form>
+            {% endif %}
+        </div>
 
-    <a type="button" class="btn btn-outline-primary" href="{{ path('transaction_new') }}">
-        {% trans %}Create a new transaction{% endtrans %}
-    </a>
+        {# Only folded on small screens, see main.css #}
+        <form id="filter-form" class="panel collapse{{ filter_form.vars.valid ? '' : ' show' }}" method="get" action=".">
+            {{ form_rest(filter_form) }}
+            <div class="filter-actions">
+                <input class="btn btn-primary" type="submit" name="submit-filter" value="{% trans %}Filter{% endtrans %}" />
+                {% if has_filters %}
+                    <a class="btn btn-outline-primary d-none d-lg-inline-block" href="{{ path('transaction_index') }}">
+                        <i class="fas fa-redo" aria-hidden="true"></i> {% trans %}Reset filters{% endtrans %}
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
 
     <table
-        class="table"
+        class="table table-cards"
         id="transaction-list"
         data-saved-label="{% trans %}saved{% endtrans %}"
         data-error-label="{% trans %}Could not save the sub category{% endtrans %}"
     >
-        <thead class="thead-dark">
+        <thead>
             <tr>
                 <th>{% trans %}Label{% endtrans %}</th>
-                <th>{% trans %}Amount{% endtrans %}</th>
+                <th class="amount">{% trans %}Amount{% endtrans %}</th>
                 <th>{% trans %}Created at{% endtrans %}</th>
                 <th>{% trans %}Account{% endtrans %}</th>
                 <th class="sub-category-column">{% trans %}Sub category{% endtrans %}</th>
@@ -55,14 +77,14 @@
         <tbody>
         {% for transaction in pager.currentPageResults %}
             <tr{% if transaction.subCategory is null %} class="uncategorized-transaction"{% endif %}>
-                <td>{{ transaction.label | capitalize }}</td>
-                <td>{{ transaction.amount }}</td>
-                <td>{{ transaction.createdAt|date('d/m/Y') }}</td>
-                <td>{{ transaction.account }}</td>
+                <td class="transaction-label">{{ transaction.label | capitalize }}</td>
+                <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}">{{ transaction.amount }}</td>
+                <td class="transaction-meta">{{ transaction.createdAt|date('d/m/Y') }}</td>
+                <td class="transaction-meta">{{ transaction.account }}</td>
                 {{ include('transaction/_sub_category_cell.html.twig', {'transaction': transaction}) }}
-                <td>
-                    <a href="{{ path('transaction_edit', {'id': transaction.id}) }}"><i class="fas fa-edit"></i></a>
-                    <a href="{{ path('sub_category_transaction_rule_new', {'transaction': transaction.id }) }}"><i class="fas fa-sliders-h"></i></a>
+                <td class="actions">
+                    <a class="icon-button" href="{{ path('transaction_edit', {'id': transaction.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
+                    <a class="icon-button" href="{{ path('sub_category_transaction_rule_new', {'transaction': transaction.id }) }}" title="{{ 'Create a new rule'|trans }}" aria-label="{{ 'Create a new rule'|trans }}"><i class="fas fa-sliders-h" aria-hidden="true"></i></a>
                 </td>
             </tr>
         {% else %}

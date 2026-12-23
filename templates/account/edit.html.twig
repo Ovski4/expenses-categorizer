@@ -7,15 +7,18 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Edit this account{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Edit this account{% endtrans %}</h1>
+    </div>
 
     {{ include('account/_form.html.twig') }}
 
-    <a class="btn btn-outline-primary" href="{{ path('account_index') }}">
-        {% trans %}Go back to the account list{% endtrans %}
-    </a>
-
-    {{ include('account/_delete_form.html.twig') }}
+    <div class="form-footer">
+        <a class="btn btn-outline-primary" href="{{ path('account_index') }}">
+            {% trans %}Go back to the account list{% endtrans %}
+        </a>
+        {{ include('account/_delete_form.html.twig') }}
+    </div>
 {% endblock %}
 
 {% block javascripts %}

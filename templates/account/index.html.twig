@@ -7,19 +7,22 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Account list{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Account list{% endtrans %}</h1>
+        <div class="page-actions">
+            <a class="btn btn-outline-primary" href="{{ path('account_new') }}">
+                {% trans %}Create a new account{% endtrans %}
+            </a>
+        </div>
+    </div>
 
-    <a type="button" class="btn btn-outline-primary" href="{{ path('account_new') }}">
-        {% trans %}Create a new account{% endtrans %}
-    </a>
-
-    <table class="table">
-        <thead class="thead-dark">
+    <table class="table table-cards">
+        <thead>
             <tr>
                 <th>{% trans %}Name{% endtrans %}</th>
                 <th>{% trans %}Aliases{% endtrans %}</th>
                 <th>{% trans %}Currency{% endtrans %}</th>
-                <th>{% trans %}Balance{% endtrans %}</th>
+                <th class="amount">{% trans %}Balance{% endtrans %}</th>
                 <th>{% trans %}Actions{% endtrans %}</th>
             </tr>
         </thead>
@@ -27,11 +30,11 @@
         {% for account in accounts %}
             <tr>
                 <td>{{ account.name }}</td>
-                <td>{{ account.aliases | join(', ') }}</td>
-                <td>{{ account.currency }}</td>
-                <td>{{ balances[account.id] ?? '-' }}</td>
-                <td>
-                    <a href="{{ path('account_edit', {'id': account.id}) }}"><i class="fas fa-edit"></i></a>
+                <td data-label="{{ 'Aliases'|trans }}">{{ account.aliases | join(', ') }}</td>
+                <td data-label="{{ 'Currency'|trans }}">{{ account.currency }}</td>
+                <td class="amount" data-label="{{ 'Balance'|trans }}">{{ balances[account.id] ?? '-' }}</td>
+                <td class="actions">
+                    <a class="icon-button" href="{{ path('account_edit', {'id': account.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                 </td>
             </tr>
         {% else %}

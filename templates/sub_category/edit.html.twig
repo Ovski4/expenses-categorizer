@@ -7,13 +7,16 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{% trans %}Edit this sub category{% endtrans %}</h1>
+    <div class="page-header">
+        <h1>{% trans %}Edit this sub category{% endtrans %}</h1>
+    </div>
 
     {{ include('sub_category/_form.html.twig') }}
 
-    <a class="btn btn-outline-primary" href="{{ path('category_index') }}">
-        {% trans %}Back to the category list{% endtrans %}
-    </a>
-
-    {{ include('sub_category/_delete_form.html.twig') }}
+    <div class="form-footer">
+        <a class="btn btn-outline-primary" href="{{ path('category_index') }}">
+            {% trans %}Back to the category list{% endtrans %}
+        </a>
+        {{ include('sub_category/_delete_form.html.twig') }}
+    </div>
 {% endblock %}
