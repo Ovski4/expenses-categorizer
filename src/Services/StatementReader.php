@@ -9,6 +9,7 @@ use App\Repository\TransactionRepository;
 use App\Services\FileParser\AbstractFileParser;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TimeoutExceptionInterface;
 
 class StatementReader
 {
@@ -67,7 +68,7 @@ class StatementReader
                 $this->statementsDirectory.basename($statement),
                 null === $accountId ? [] : ['accountId' => $accountId]
             );
-        } catch (HttpExceptionInterface) {
+        } catch (HttpExceptionInterface|TimeoutExceptionInterface) {
             // Reported as an empty statement, for the other ones to be imported
             return [];
         }

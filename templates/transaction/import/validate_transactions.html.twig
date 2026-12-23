@@ -70,7 +70,7 @@
 
             <div class="import-actions">
                 {% if existingTransactions is not empty %}
-                    <form method="post">
+                    <form method="post" action="{{ saveUrl }}">
                         <input type="hidden" name="saveOnlyNewTransactions" value="true">
                         <button class="btn btn-primary">{{ 'save_transactions'|trans({'%count%': newTransactions|length}, 'messages') }}</button>
                     </form>
@@ -78,6 +78,7 @@
 
                 <form
                     method="post"
+                    action="{{ saveUrl }}"
                     {% if existingTransactions is not empty %}
                         onsubmit="return confirm('{% trans %}Are you sure you want to save all transactions, even with duplicated records?{% endtrans %}');"
                     {% endif %}

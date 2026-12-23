@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpClient\Exception\TimeoutException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -318,6 +319,24 @@ class TransactionImportControllerTest extends WebTestCase
         $this->assertSelectorTextSame('.alert-warning', 'No transactions were found in: photo.pdf');
     }
 
+    public function testAStatementThatFailsIsNotSavedWithoutBeingChecked(): void
+    {
+        $url = '/transaction/import/validate-transactions/n26?statements[]=april.pdf&statements[]=may.pdf';
+        $may = ['account' => self::ACCOUNT_NAME, 'date' => '02/05/2025', 'label' => 'OVH SAS', 'value' => -34.3];
+
+        // Keeps the mocked api from one request to the next
+        $this->client->disableReboot();
+        $this->mockParserApiResultsByStatement(['april.pdf' => self::PARSER_API_RESULTS, 'may.pdf' => 'timeout']);
+        $form = $this->client->request('GET', $url)->selectButton('Save all transactions')->form();
+        $this->assertSelectorTextSame('.alert-warning', 'No transactions were found in: may.pdf');
+
+        // The file could be read now
+        $this->mockParserApiResultsByStatement(['april.pdf' => self::PARSER_API_RESULTS, 'may.pdf' => [$may]]);
+        $this->client->submit($form);
+
+        $this->assertCount(count(self::PARSER_API_RESULTS), $this->findAccountTransactions());
+    }
+
     public function testAStatementIsNeverReadOutsideOfItsDirectory(): void
     {
         $this->client->request(
@@ -365,7 +384,7 @@ class TransactionImportControllerTest extends WebTestCase
     }
 
     /**
-     * @param array<string, array<int, array<string, mixed>>|null> $resultsByStatement null for a file that cannot be read
+     * @param array<string, array<int, array<string, mixed>>|'timeout'|null> $resultsByStatement null for a file that cannot be read
      */
     private function mockParserApiResultsByStatement(array $resultsByStatement): void
     {
@@ -377,6 +396,10 @@ class TransactionImportControllerTest extends WebTestCase
 
             if (null === $resultsByStatement[$statement]) {
                 return new MockResponse('', ['http_code' => 400]);
+            }
+
+            if ('timeout' === $resultsByStatement[$statement]) {
+                throw new TimeoutException();
             }
 
             return new MockResponse(json_encode($resultsByStatement[$statement], JSON_THROW_ON_ERROR));

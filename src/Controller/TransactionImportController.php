@@ -191,6 +191,12 @@ class TransactionImportController extends AbstractController
             'fileCount' => count($statements),
             'accounts' => $summaries,
             'parserLabel' => $fileParser->getLabel(),
+            // Without the files that failed: they could be read this time, and saved without having been checked
+            'saveUrl' => $this->generateUrl('validate_transactions', [
+                'parserName' => $parserName,
+                'account' => $account,
+                'statements' => array_values(array_diff($statements, $import->emptyStatements)),
+            ]),
         ]);
     }
 }
