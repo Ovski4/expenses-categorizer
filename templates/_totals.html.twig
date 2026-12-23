@@ -1,0 +1,3 @@
+{% for currency, amount in totals %}
+    <div>{{ amount|signed_money(currency) }}</div>
+{% endfor %}

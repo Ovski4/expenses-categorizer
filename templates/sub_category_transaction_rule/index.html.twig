@@ -36,27 +36,16 @@
                 <th scope="col" class="actions">{% trans %}Actions{% endtrans %}</th>
             </tr>
         </thead>
-        {% set operators = constant('App\\Entity\\Operator::SYMBOLS') %}
         {% for rules in rules_by_sub_category %}
             {% set sub_category = rules|first.subCategory %}
             <tbody>
-                <tr class="section-heading">
-                    <th scope="rowgroup"><span class="category-dot category-color-{{ category_color(sub_category.topCategory) }}"></span>{{ sub_category.name }}</th>
-                    <td class="section-detail" colspan="2">{{ sub_category.topCategory.name }} ({{ sub_category.transactionType|trans|lower }}), {{ 'rule_count'|trans({'%count%': rules|length}) }}</td>
-                </tr>
+                {{ include('_section_heading.html.twig', {
+                    'top_category': sub_category.topCategory,
+                    'title': sub_category.name,
+                    'detail': sub_category.topCategory.name ~ ' (' ~ sub_category.transactionType|trans|lower ~ '), ' ~ 'rule_count'|trans({'%count%': rules|length}),
+                }) }}
                 {% for rule in rules %}
-                    <tr class="item rule">
-                        <td>
-                            {% trans %}Label contains{% endtrans %} <strong>{{ rule.contains }}</strong>
-                            {%- if rule.amount is not null and rule.operator is not null -%}
-                                , {{ 'Amount'|trans|lower }} {{ operators[rule.operator] }} {{ rule.amount|money(null) }}
-                            {%- endif -%}
-                        </td>
-                        <td class="amount{{ rule.priority == 0 ? ' default-priority' }}"><span class="d-lg-none">{% trans %}Priority{% endtrans %} </span>{{ rule.priority }}</td>
-                        <td class="actions">
-                            <a class="icon-button" href="{{ path('sub_category_transaction_rule_edit', {'id': rule.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
-                        </td>
-                    </tr>
+                    {{ include('sub_category_transaction_rule/_rule_row.html.twig', {'rule': rule}) }}
                 {% endfor %}
             </tbody>
         {% else %}

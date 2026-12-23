@@ -23,13 +23,13 @@
     <dl class="summary">
         <div>
             <dt>{% trans %}Transactions{% endtrans %}</dt>
-            <dd id="transaction-count">{{ summary.count }}</dd>
+            <dd id="transaction-count">{{ overview.count }}</dd>
         </div>
         <div>
             <dt>{% trans %}To categorize{% endtrans %}</dt>
-            <dd id="uncategorized-count">{{ summary.uncategorizedCount }}</dd>
+            <dd id="uncategorized-count">{{ overview.uncategorizedCount }}</dd>
         </div>
-        {% if summary.uncategorizedCount > 0 %}
+        {% if overview.uncategorizedCount > 0 %}
             <div class="summary-action">
                 <a class="btn btn-primary" href="{{ path('transaction_categorize') }}">{% trans %}Categorize from rules{% endtrans %}</a>
             </div>
@@ -94,24 +94,11 @@
             <tbody>
                 <tr class="section-heading">
                     <th scope="rowgroup" colspan="3">{{ day.date|localized_date('EEEE d MMMM y') }}</th>
-                    <td class="amount">
-                        {% for currency, amount in day.totals %}
-                            <div>{{ amount|signed_money(currency) }}</div>
-                        {% endfor %}
-                    </td>
+                    <td class="amount">{{ include('_totals.html.twig', {'totals': day.totals}) }}</td>
                     <td></td>
                 </tr>
                 {% for transaction in day.transactions %}
-                    <tr class="item transaction{{ transaction.subCategory is null ? ' uncategorized-transaction' }}">
-                        <td class="item-title transaction-label">{{ transaction.label | capitalize }}</td>
-                        <td class="item-meta">{{ transaction.account }}</td>
-                        {{ include('transaction/_sub_category_cell.html.twig', {'transaction': transaction}) }}
-                        <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}">{{ transaction.amount|signed_money(transaction.account.currency ?? null) }}</td>
-                        <td class="actions">
-                            <a class="icon-button" href="{{ path('transaction_edit', {'id': transaction.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
-                            <a class="icon-button" href="{{ path('sub_category_transaction_rule_new', {'transaction': transaction.id }) }}" title="{{ 'Create a new rule'|trans }}" aria-label="{{ 'Create a new rule'|trans }}"><i class="fas fa-sliders-h" aria-hidden="true"></i></a>
-                        </td>
-                    </tr>
+                    {{ include('transaction/_row.html.twig', {'transaction': transaction}) }}
                 {% endfor %}
             </tbody>
         {% else %}
