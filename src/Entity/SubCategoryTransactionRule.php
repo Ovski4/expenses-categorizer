@@ -8,6 +8,7 @@ use App\Validator\Constraints\RuleIsLogicalConstraint;
 use Doctrine\ORM\Mapping as ORM;
 use Ramsey\Uuid\Doctrine\UuidGenerator;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SubCategoryTransactionRuleRepository::class)]
 #[ORM\HasLifecycleCallbacks]
@@ -31,6 +32,7 @@ class SubCategoryTransactionRule
     protected ?string $id = null;
 
     #[ORM\Column(type: 'string', length: 255)]
+    #[Assert\NotBlank]
     protected ?string $contains = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
@@ -41,6 +43,7 @@ class SubCategoryTransactionRule
 
     #[ORM\ManyToOne(targetEntity: SubCategory::class, inversedBy: 'subCategoryTransactionRules')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[Assert\NotNull]
     protected ?SubCategory $subCategory = null;
 
     #[ORM\Column(type: 'smallint', options: ['default' => 0])]
@@ -122,7 +125,7 @@ class SubCategoryTransactionRule
 
     public function getTransactionType(): ?string
     {
-        return $this->subCategory->getTransactionType();
+        return $this->subCategory?->getTransactionType();
     }
 
     public function getOperator(): ?string

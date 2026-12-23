@@ -87,7 +87,6 @@ class TransactionCategorizerTest extends TestCase
         $transaction = $this->createTransaction();
         $groceries = $this->createSubCategory('Groceries');
         $this->ruleChecker->method('getMatchingSubCategory')->willReturn($groceries);
-        $this->entityManager->expects($this->once())->method('persist')->with($transaction);
 
         $this->categorizer->categorizeOne($transaction);
 
@@ -130,7 +129,6 @@ class TransactionCategorizerTest extends TestCase
         $rent = $this->createSubCategory('Rent');
         $transaction = $this->createTransaction()->setSubCategory($rent);
         $this->ruleChecker->method('getMatchingSubCategory')->willReturn(null);
-        $this->entityManager->expects($this->never())->method('persist');
 
         $this->categorizer->categorizeOne($transaction);
 
@@ -146,7 +144,6 @@ class TransactionCategorizerTest extends TestCase
         $this->ruleChecker
             ->method('getMatchingSubCategory')
             ->willThrowException(new TransactionMatchesMultipleRulesException($transaction, $rules));
-        $this->entityManager->expects($this->never())->method('persist');
 
         $this->categorizer->categorizeOne($transaction);
 

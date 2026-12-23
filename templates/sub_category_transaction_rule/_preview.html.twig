@@ -1,0 +1,32 @@
+{% if preview %}
+    <section data-summary="{{ 'rule_matches'|trans({'%count%': preview.count}) }}">
+        {% if preview.count > 0 %}
+            <h2>{% trans %}Matching transactions{% endtrans %}</h2>
+            <p class="preview-help">
+                {% trans %}They are categorized when you save the rule.{% endtrans %}
+                {% if preview.manualCount > 0 %}
+                    {{ 'rule_manual_matches'|trans({'%count%': preview.manualCount}) }}
+                {% endif %}
+            </p>
+            <ul>
+                {% for transaction in preview.latest %}
+                    <li>
+                        <span class="preview-label">{{ transaction.label|capitalize }}</span>
+                        <span class="amount">{{ transaction.amount|signed_money(transaction.account.currency ?? null) }}</span>
+                        <span class="preview-detail">{{ transaction.createdAt|localized_date('d MMM y') }}</span>
+                        <span class="preview-detail">
+                            {%- if transaction.subCategory is null -%}
+                                {% trans %}To categorize{% endtrans %}
+                            {%- else -%}
+                                {{ include('_sub_category.html.twig', {'sub_category': transaction.subCategory}) }}
+                            {%- endif -%}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if preview.count > preview.latest|length %}
+                <p class="preview-detail">{{ 'more_transactions'|trans({'%count%': preview.count - preview.latest|length}) }}</p>
+            {% endif %}
+        {% endif %}
+    </section>
+{% endif %}

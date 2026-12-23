@@ -14,9 +14,11 @@ class RuleChecker
     private SubCategoryTransactionRuleRepository $repository;
 
     /**
-     * @var SubCategoryTransactionRule[]
+     * Loaded at the first use, for a rule saved during the request to be included.
+     *
+     * @var SubCategoryTransactionRule[]|null
      */
-    private array $rules;
+    private ?array $rules = null;
 
     /**
      * Normalized "contains" property of the rules, with the same keys as $rules.
@@ -28,7 +30,6 @@ class RuleChecker
     public function __construct(SubCategoryTransactionRuleRepository $repository)
     {
         $this->repository = $repository;
-        $this->setRules();
     }
 
     private function setRules(): void
@@ -42,8 +43,32 @@ class RuleChecker
         );
     }
 
+    /**
+     * The transactions a rule matches, whatever the other rules say. Keys are preserved.
+     *
+     * @template TKey of array-key
+     *
+     * @param array<TKey, Transaction> $transactions
+     *
+     * @return array<TKey, Transaction>
+     */
+    public function filterMatching(SubCategoryTransactionRule $rule, array $transactions): array
+    {
+        $contains = self::normalize($rule->getContains());
+
+        return array_filter(
+            $transactions,
+            fn (Transaction $transaction) => str_contains(self::normalize($transaction->getLabel()), $contains)
+                && $this->ruleMatchesTypeAndAmount($rule, $transaction)
+        );
+    }
+
     public function getMatchingSubCategory(Transaction $transaction): ?SubCategory
     {
+        if (null === $this->rules) {
+            $this->setRules();
+        }
+
         $matchingRules = [];
         $normalizedLabel = self::normalize($transaction->getLabel());
 
@@ -65,8 +90,8 @@ class RuleChecker
 
     private function ruleMatchesTypeAndAmount(SubCategoryTransactionRule $rule, Transaction $transaction): bool
     {
-        // types differ
-        if ($transaction->getType() !== $rule->getTransactionType()) {
+        // types differ (a rule being written may not have a sub category yet)
+        if (null !== $rule->getSubCategory() && $transaction->getType() !== $rule->getTransactionType()) {
             return false;
         }
 

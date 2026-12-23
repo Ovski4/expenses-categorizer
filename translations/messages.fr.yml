@@ -127,7 +127,7 @@ uncategorized: non catégorisé
 Using a CSV file: Avec un fichier au format CSV
 Using a PDF file statement: Avec un relevé de compte au format PDF
 Validate transactions: Valider les transactions
-will be categorized in: seront catégorisés dans
+will be categorized in: seront catégorisées dans
 You need to create an account with this name or alias before importing transactions: Vous devez créer un compte avec ce nom ou alias pour pouvoir importer ces transactions
 
 Accommodation: Logement
@@ -307,3 +307,13 @@ Name in French: Nom en français
 Excluded from graphs: Exclure des graphiques
 For money moved between your accounts, which is neither spent nor received.: "Pour l'argent déplacé entre vos comptes, qui n'est ni dépensé ni reçu."
 Salary: Salaire
+transactions_imported: "{0,1}%count% transaction importée.|]1,Inf[ %count% transactions importées."
+transactions_categorized_by_rules: "{0}Aucune ne correspond à vos règles.|{1}1 catégorisée par vos règles.|]1,Inf[ %count% catégorisées par vos règles."
+rule_saved: "{0}Règle enregistrée. Aucune transaction à catégoriser.|{1}Règle enregistrée, 1 transaction catégorisée.|]1,Inf[ Règle enregistrée, %count% transactions catégorisées."
+rule_skipped: "{1}Une autre règle décide pour 1 autre.|]1,Inf[ D'autres règles décident pour %count% autres."
+rule_matches: "{0}Aucune transaction ne correspond pour l'instant|{1}1 transaction correspond|]1,Inf[ %count% transactions correspondent"
+rule_manual_matches: "{1}1 ne change pas : vous l'avez catégorisée vous-même.|]1,Inf[ %count% ne changent pas : vous les avez catégorisées vous-même."
+more_transactions: "{1}et 1 autre|]1,Inf[ et %count% autres"
+Matching transactions: Transactions correspondantes
+They are categorized when you save the rule.: Elles sont catégorisées à l'enregistrement de la règle.
+Part of the label. Case and accents are ignored.: Une partie du libellé. La casse et les accents sont ignorés.

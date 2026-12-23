@@ -16,10 +16,6 @@
         </div>
     </div>
 
-    {% for message in app.flashes('error') %}
-        <div class="alert alert-danger" role="alert">{{ message }}</div>
-    {% endfor %}
-
     <dl class="summary">
         <div>
             <dt>{% trans %}Transactions{% endtrans %}</dt>

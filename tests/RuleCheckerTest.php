@@ -257,4 +257,26 @@ class RuleCheckerTest extends TestCase
 
         $this->assertNull($ruleChecker->getMatchingSubCategory($transaction));
     }
+
+    public function testTheTransactionsOfARuleAreFiltered(): void
+    {
+        $this->mockSubCategoryTransactionRuleRepository([]);
+        $ruleChecker = new RuleChecker($this->ruleRepository);
+        $transactions = [
+            'small' => $this->createTransaction('CB CARREFOUR', -10),
+            'big' => $this->createTransaction('Cb Carrefour', -100),
+            'refund' => $this->createTransaction('CB CARREFOUR', 10),
+            'other' => $this->createTransaction('CB AUCHAN', -100),
+        ];
+
+        // Not finished yet: any type of transaction matches
+        $rule = (new SubCategoryTransactionRule())->setContains('carrefour');
+        $this->assertSame(['small', 'big', 'refund'], array_keys($ruleChecker->filterMatching($rule, $transactions)));
+
+        $rule->setSubCategory($this->createSubCategory());
+        $this->assertSame(['small', 'big'], array_keys($ruleChecker->filterMatching($rule, $transactions)));
+
+        $rule->setAmount(-50)->setOperator(Operator::LOWER_THAN_OR_EQUAL);
+        $this->assertSame(['big'], array_keys($ruleChecker->filterMatching($rule, $transactions)));
+    }
 }

@@ -530,6 +530,67 @@ label.flag-fr:after {
     border-color: var(--button);
 }
 
+/* The rule being written, then what it matches */
+@media (min-width: 992px) {
+    .rule-form {
+        display: grid;
+        grid-template-columns: 35rem minmax(0, 32rem);
+        gap: 3rem;
+        align-items: start;
+    }
+}
+
+#rule-preview:not(:empty) {
+    margin-top: 1.5rem;
+}
+
+@media (min-width: 992px) {
+    #rule-preview:not(:empty) {
+        margin-top: 0;
+    }
+}
+
+#rule-preview h2 {
+    margin: 0 0 .25rem;
+    font-size: 1.125rem;
+}
+
+.preview-help,
+.preview-detail {
+    color: var(--ink-muted);
+    font-size: .875rem;
+}
+
+#rule-preview ul {
+    margin: 0 0 .5rem;
+    padding: 0;
+    list-style: none;
+}
+
+#rule-preview li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .125rem 1rem;
+    padding: .5rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+#rule-preview li > :nth-child(even) {
+    text-align: right;
+}
+
+.preview-label {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#rule-form .has-matches {
+    color: var(--ink) !important;
+    font-weight: 500;
+}
+
 .form-footer {
     display: flex;
     flex-wrap: wrap;
@@ -1389,6 +1450,18 @@ label.flag-fr:after {
         color: var(--ink-muted);
         font-size: .875rem;
         text-align: right;
+    }
+
+    /* In the title of the page, unless there are several */
+    #main .list-table .item-account {
+        display: none;
+    }
+
+    #main .list-table .item-account.several {
+        display: block;
+        grid-area: 3 / 1 / 4 / 4;
+        color: var(--ink-muted);
+        font-size: .875rem;
     }
 
     /* No actions: the amounts go up to the edge */

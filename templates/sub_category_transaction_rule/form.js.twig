@@ -7,7 +7,7 @@
 
     const renderFormObject = () => {
         const subCategoryElement = document.getElementById('sub_category_transaction_rule_subCategory');
-        const subCategoryText = subCategoryElement.options[subCategoryElement.selectedIndex].text;
+        const subCategoryText = subCategoryElement.value ? subCategoryElement.options[subCategoryElement.selectedIndex].text : '';
 
         const operatorElement = document.getElementById('sub_category_transaction_rule_operator');
         const operatorText = operatorElement.options[operatorElement.selectedIndex].text;
@@ -52,4 +52,8 @@
         });
     });
 
+</script>
+<script type="module">
+    import lib from '/js/rule_preview.js';
+    lib.init();
 </script>

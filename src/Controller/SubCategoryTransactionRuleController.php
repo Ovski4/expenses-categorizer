@@ -7,6 +7,7 @@ use App\Entity\SubCategoryTransactionRule;
 use App\Entity\Transaction;
 use App\FilterForm\SubCategoryTransactionRuleFilterType;
 use App\Form\SubCategoryTransactionRuleType;
+use App\Services\RuleApplier;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdaterInterface;
@@ -15,10 +16,17 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/sub/category/transaction/rule')]
 class SubCategoryTransactionRuleController extends AbstractController
 {
+    public function __construct(
+        private readonly RuleApplier $ruleApplier,
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
     #[Route('/', name: 'sub_category_transaction_rule_index', methods: ['GET'])]
     public function index(
         Request $request,
@@ -82,6 +90,7 @@ class SubCategoryTransactionRuleController extends AbstractController
             $entityManager = $doctrine->getManager();
             $entityManager->persist($subCategoryTransactionRule);
             $entityManager->flush();
+            $this->applyRule($subCategoryTransactionRule);
 
             $referer = $request->request->getString('referer');
 
@@ -99,6 +108,21 @@ class SubCategoryTransactionRuleController extends AbstractController
         ]);
     }
 
+    /**
+     * What the rule being written matches: called while the form is filled in.
+     */
+    #[Route('/preview', name: 'sub_category_transaction_rule_preview', methods: ['GET'])]
+    public function preview(Request $request): Response
+    {
+        $rule = new SubCategoryTransactionRule();
+        $form = $this->createForm(SubCategoryTransactionRuleType::class, $rule, ['csrf_protection' => false]);
+        $form->submit($request->query->all($form->getName()));
+
+        return $this->render('sub_category_transaction_rule/_preview.html.twig', [
+            'preview' => '' === (string) $rule->getContains() ? null : $this->ruleApplier->preview($rule),
+        ]);
+    }
+
     #[Route('/{id}/edit', name: 'sub_category_transaction_rule_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, SubCategoryTransactionRule $subCategoryTransactionRule, ManagerRegistry $doctrine): Response
     {
@@ -107,6 +131,7 @@ class SubCategoryTransactionRuleController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $doctrine->getManager()->flush();
+            $this->applyRule($subCategoryTransactionRule);
 
             return $this->redirectToRoute('sub_category_transaction_rule_index');
         }
@@ -130,5 +155,17 @@ class SubCategoryTransactionRuleController extends AbstractController
         }
 
         return $this->redirectToRoute('sub_category_transaction_rule_index');
+    }
+
+    private function applyRule(SubCategoryTransactionRule $rule): void
+    {
+        $result = $this->ruleApplier->apply($rule);
+        $message = $this->translator->trans('rule_saved', ['%count%' => $result['categorized']]);
+
+        if ($result['skipped'] > 0) {
+            $message .= ' '.$this->translator->trans('rule_skipped', ['%count%' => $result['skipped']]);
+        }
+
+        $this->addFlash('success', $message);
     }
 }

@@ -11,6 +11,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Ramsey\Uuid\UuidInterface;
 
 /**
  * @extends ServiceEntityRepository<Transaction>
@@ -74,6 +75,22 @@ class TransactionRepository extends ServiceEntityRepository
         ;
 
         return $results;
+    }
+
+    /**
+     * What a rule needs to be checked, without loading the transactions.
+     *
+     * @return array<int, array{id: UuidInterface, label: string, amount: float, categorizedManually: bool}> latest first
+     */
+    public function findAllToMatch(): array
+    {
+        return $this->createQueryBuilder('t')
+            ->select('t.id', 't.label', 't.amount', 't.categorizedManually')
+            ->orderBy('t.createdAt', 'desc')
+            ->addOrderBy('t.label', 'asc')
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**

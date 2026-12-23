@@ -20,7 +20,6 @@
             <button class="btn btn-sm btn-primary">{% trans %}Save{% endtrans %}</button>
         </form>
     {%- else -%}
-        <span class="category-dot category-color-{{ category_color(transaction.subCategory.topCategory) }}"></span>
-        {{- transaction.subCategory -}}
+        {{ include('_sub_category.html.twig', {'sub_category': transaction.subCategory}) }}
     {%- endif -%}
 </td>
