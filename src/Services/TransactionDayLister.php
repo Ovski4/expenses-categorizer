@@ -15,6 +15,26 @@ use Doctrine\ORM\QueryBuilder;
  */
 class TransactionDayLister
 {
+    /**
+     * @param Transaction[] $transactions
+     *
+     * @return array<string, TransactionDay> latest first
+     */
+    public function groupByDay(array $transactions): array
+    {
+        $days = [];
+
+        foreach ($transactions as $transaction) {
+            $date = $transaction->getCreatedAt()->format('Y-m-d');
+            $days[$date] ??= new TransactionDay(new \DateTimeImmutable($date));
+            $days[$date]->transactions[] = $transaction;
+        }
+
+        krsort($days);
+
+        return $days;
+    }
+
     public function summarize(QueryBuilder $queryBuilder): TransactionSummary
     {
         $rows = (clone $queryBuilder)
@@ -50,7 +70,7 @@ class TransactionDayLister
      *
      * @param array<string, TransactionDay> $days
      *
-     * @return list<non-empty-list<TransactionDay>>
+     * @return list<non-empty-array<string, TransactionDay>>
      */
     public function paginate(array $days, int $transactionsPerPage): array
     {
@@ -58,14 +78,14 @@ class TransactionDayLister
         $page = [];
         $count = 0;
 
-        foreach ($days as $day) {
+        foreach ($days as $date => $day) {
             if ([] !== $page && $count + $day->count > $transactionsPerPage) {
                 $pages[] = $page;
                 $page = [];
                 $count = 0;
             }
 
-            $page[] = $day;
+            $page[$date] = $day;
             $count += $day->count;
         }
 
@@ -79,7 +99,7 @@ class TransactionDayLister
     /**
      * Loads the transactions of consecutive days, latest first.
      *
-     * @param non-empty-list<TransactionDay> $days
+     * @param non-empty-array<string, TransactionDay> $days
      */
     public function load(QueryBuilder $queryBuilder, array $days): void
     {
@@ -87,19 +107,19 @@ class TransactionDayLister
         $transactions = (clone $queryBuilder)
             ->andWhere('transaction.createdAt >= :firstDay')
             ->andWhere('transaction.createdAt < :dayAfterLast')
-            ->setParameter('firstDay', $days[count($days) - 1]->date)
-            ->setParameter('dayAfterLast', $days[0]->date->modify('+1 day'))
+            ->setParameter('firstDay', $days[array_key_last($days)]->date)
+            ->setParameter('dayAfterLast', $days[array_key_first($days)]->date->modify('+1 day'))
             ->getQuery()
             ->getResult()
         ;
 
-        $daysByDate = [];
-        foreach ($days as $day) {
-            $daysByDate[$day->date->format('Y-m-d')] = $day;
-        }
-
         foreach ($transactions as $transaction) {
-            $daysByDate[$transaction->getCreatedAt()->format('Y-m-d')]->transactions[] = $transaction;
+            $date = $transaction->getCreatedAt()->format('Y-m-d');
+
+            // The day is missing if the transaction was added after the days were listed
+            if (isset($days[$date])) {
+                $days[$date]->transactions[] = $transaction;
+            }
         }
     }
 }

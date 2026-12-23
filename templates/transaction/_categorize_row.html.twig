@@ -5,7 +5,7 @@
     </td>
     <td class="item-meta">{{ transaction.account }}</td>
     <td class="sub-category-cell">{% block sub_category %}{% endblock %}</td>
-    <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}">{{ transaction.amount|signed_money(transaction.account ? transaction.account.currency : null) }}</td>
+    <td class="amount{{ transaction.amount > 0 ? ' amount-positive' }}">{{ transaction.amount|signed_money(transaction.account.currency ?? null) }}</td>
     <td class="actions">
         <a class="icon-button" href="{{ path('transaction_edit', {'id': transaction.id}) }}" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}"><i class="fas fa-edit" aria-hidden="true"></i></a>
     </td>

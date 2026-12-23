@@ -74,17 +74,7 @@ class AppExtension extends AbstractExtension
      */
     public function formatDate(\DateTimeInterface $date, string $pattern): string
     {
-        $formatter = new \IntlDateFormatter(
-            $this->getLocale(),
-            \IntlDateFormatter::NONE,
-            \IntlDateFormatter::NONE,
-            $date->getTimezone(),
-            null,
-            $pattern
-        );
-        $formatted = (string) $formatter->format($date);
-
-        return mb_strtoupper(mb_substr($formatted, 0, 1)).mb_substr($formatted, 1);
+        return mb_ucfirst((string) \IntlDateFormatter::formatObject($date, $pattern, $this->getLocale()));
     }
 
     private function getLocale(): string

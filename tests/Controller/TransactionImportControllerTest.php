@@ -92,6 +92,28 @@ class TransactionImportControllerTest extends WebTestCase
         $this->assertCount(3, $crawler->filter('tbody tr.item'));
     }
 
+    public function testAccountsAreNotMixedWhenAStatementCoversSeveral(): void
+    {
+        $this->manager->persist((new Account())->setName('Dollar account')->setCurrency('USD'));
+        $this->manager->flush();
+        $this->mockParserApiResults([
+            ...self::PARSER_API_RESULTS,
+            ['account' => 'Dollar account', 'date' => '12/04/2025', 'label' => 'DOLLARS', 'value' => -7.0],
+        ]);
+
+        $crawler = $this->client->request('GET', '/transaction/import/validate-transactions/n26/'.self::STATEMENT);
+
+        $this->assertResponseIsSuccessful();
+        $getTexts = fn (string $selector) => $crawler->filter($selector)->each(
+            fn (Crawler $node) => str_replace("\u{a0}", ' ', $node->text())
+        );
+        $this->assertSame([self::ACCOUNT_NAME, 'Dollar account'], $getTexts('h2'));
+        $this->assertSame(['3', '1'], $getTexts('.new-count'));
+        $this->assertSame(['−69.30 €', '−7.00 $'], $getTexts('.expected-amount'));
+        $this->assertSame(['−69.30 €', '−7.00 $'], $getTexts('.section-heading .amount div'));
+        $this->assertSame(['−34.30 €', '−15.00 €', '−20.00 €', '−7.00 $'], $getTexts('.item .amount'));
+    }
+
     public function testAlreadyImportedTransactionsAreFlagged(): void
     {
         $this->createTransaction('OVH SAS', -34.3, '02/04/2025');
