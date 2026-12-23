@@ -1,7 +1,7 @@
 <div class="form-panel">
     {{ form_start(form) }}
         {{ form_widget(form) }}
-        <input type="hidden" name="referer" value="{{ app.request.headers.get('referer') }}"/>
+        <input type="hidden" name="referer" value="{{ app.request.request.get('referer', app.request.headers.get('referer')) }}"/>
         <button class="btn btn-primary">{% trans %}Save{% endtrans %}</button>
     {{ form_end(form) }}
 </div>

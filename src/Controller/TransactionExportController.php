@@ -5,7 +5,6 @@ namespace App\Controller;
 use App\Event\TransactionExportedEvent;
 use App\Services\Exporter\CsvExporter;
 use App\Services\Exporter\ElasticsearchExporter;
-use Doctrine\ORM\EntityManagerInterface;
 use Elasticsearch\Common\Exceptions\NoNodesAvailableException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -23,8 +22,7 @@ class TransactionExportController extends AbstractController
         ElasticsearchExporter $exporter,
         TranslatorInterface $translator,
         EventDispatcherInterface $dispatcher,
-        EntityManagerInterface $entityManager): Response
-    {
+    ): Response {
         if ($request->isMethod('PATCH')) {
             try {
                 $createdTransactions = [];
@@ -41,14 +39,10 @@ class TransactionExportController extends AbstractController
                         } elseif ('updated' === $response['result']) {
                             $updatedTransactions[] = $transaction;
                         }
-
-                        $transaction->setToSyncInElasticsearch(false);
                     }
                 );
 
                 $exporter->exportAllSync();
-
-                $entityManager->flush();
 
                 return $this->render('transaction/export.html.twig', [
                     'total_transactions_count' => count($createdTransactions) + count($updatedTransactions),

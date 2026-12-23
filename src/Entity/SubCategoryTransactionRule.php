@@ -66,12 +66,17 @@ class SubCategoryTransactionRule
     #[ORM\PreUpdate]
     public function checkOperatorAndAmountFields(): void
     {
-        if (
-            (null !== $this->amount && null == $this->operator)
-            || (null == $this->amount && null != $this->operator)
-        ) {
+        if (!$this->isComplete()) {
             throw new \Exception('Entity SubCategoryTransactionRule must have both operator and amount set or none');
         }
+    }
+
+    /**
+     * The amount and its operator only make sense together.
+     */
+    public function isComplete(): bool
+    {
+        return (null === $this->amount) === (null === $this->operator);
     }
 
     public function getId(): ?string

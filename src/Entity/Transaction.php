@@ -62,11 +62,17 @@ class Transaction
     #[ORM\PreUpdate]
     public function checkSubCategory(): void
     {
-        if (null !== $this->subCategory) {
-            if ($this->subCategory->getTransactionType() !== $this->getType()) {
-                throw new \Exception(sprintf('Invalid sub category transaction type (%s) for transaction %s with amount %s', $this->getType(), $this->id, $this->amount));
-            }
+        if (!$this->isSubCategoryLogical()) {
+            throw new \Exception(sprintf('Invalid sub category transaction type (%s) for transaction %s with amount %s', $this->getType(), $this->id, $this->amount));
         }
+    }
+
+    /**
+     * An expense cannot be in a sub category of revenues, nor the other way round.
+     */
+    public function isSubCategoryLogical(): bool
+    {
+        return null === $this->subCategory || $this->subCategory->getTransactionType() === $this->getType();
     }
 
     public function __toString()

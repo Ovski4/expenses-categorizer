@@ -6,8 +6,8 @@ use App\Entity\Account;
 use App\Entity\Transaction;
 use App\Exception\AccountNotFoundException;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -30,17 +30,9 @@ class AccountRepository extends ServiceEntityRepository
      */
     public function findByAliasOrName(string $search): Account
     {
-        try {
-            return $this->createQueryBuilder('a')
-                ->andWhere('a.aliases LIKE :alias or a.name = :name')
-                ->setParameter('alias', '%'.$search.'%')
-                ->setParameter('name', $search)
-                ->getQuery()
-                ->getSingleResult()
-            ;
-        } catch (NoResultException $e) {
-            throw new AccountNotFoundException($search);
-        }
+        return $this->findOneBy(['name' => $search])
+            ?? $this->createAliasQueryBuilder($search)->getQuery()->getOneOrNullResult()
+            ?? throw new AccountNotFoundException($search);
     }
 
     /**
@@ -66,12 +58,7 @@ class AccountRepository extends ServiceEntityRepository
 
     public function findWithAliasExceptAccount(string $alias, ?string $skipAccountId): ?Account
     {
-        $queryBuilder = $this->createQueryBuilder('a');
-
-        $queryBuilder
-            ->andWhere('a.aliases LIKE :alias')
-            ->setParameter('alias', '%'.$alias.'%')
-        ;
+        $queryBuilder = $this->createAliasQueryBuilder($alias);
 
         if (null !== $skipAccountId) {
             $queryBuilder
@@ -83,6 +70,17 @@ class AccountRepository extends ServiceEntityRepository
         return $queryBuilder
             ->getQuery()
             ->getOneOrNullResult()
+        ;
+    }
+
+    /**
+     * Aliases are stored in a single column, separated by commas.
+     */
+    private function createAliasQueryBuilder(string $alias): QueryBuilder
+    {
+        return $this->createQueryBuilder('a')
+            ->where("CONCAT(',', a.aliases, ',') LIKE :alias")
+            ->setParameter('alias', '%,'.addcslashes($alias, '%_\\').',%')
         ;
     }
 }

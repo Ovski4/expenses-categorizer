@@ -29,15 +29,12 @@ class AccountAliasesAreUniqueConstraintValidator extends ConstraintValidator
         foreach ($account->getAliases() as $alias) {
             $otherAccount = $this->accountRepository->findWithAliasExceptAccount($alias, $account->getId());
             if (null !== $otherAccount) {
-                // in case of an alias which is a substring of another
-                if (in_array($alias, $otherAccount->getAliases())) {
-                    $this->context
-                        ->buildViolation($constraint->message)
-                        ->setParameter('%alias%', $alias)
-                        ->setParameter('%account%', $otherAccount)
-                        ->addViolation()
-                    ;
-                }
+                $this->context
+                    ->buildViolation($constraint->message)
+                    ->setParameter('%alias%', $alias)
+                    ->setParameter('%account%', $otherAccount)
+                    ->addViolation()
+                ;
             }
         }
     }
