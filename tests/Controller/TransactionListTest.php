@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\Account;
 use App\Entity\Transaction;
+use App\Services\TransactionDayLister;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -120,6 +121,30 @@ class TransactionListTest extends WebTestCase
 
         // Categorizing with a filter on can leave fewer pages than the current one
         $this->assertCount(30, $this->request('?page=9')->filter('.transaction'));
+    }
+
+    public function testATransactionAddedWhileTheListIsLoadingIsIgnored(): void
+    {
+        $this->createTransaction('Tenth', -1.0, '2025-12-10');
+        $this->createTransaction('Fifth', -1.0, '2025-12-05');
+        $this->manager->flush();
+
+        $dayLister = static::getContainer()->get(TransactionDayLister::class);
+        $queryBuilder = $this->manager->createQueryBuilder()
+            ->select('transaction', 'account')
+            ->from(Transaction::class, 'transaction')
+            ->leftJoin('transaction.account', 'account')
+        ;
+        [$days] = $dayLister->paginate($dayLister->summarize($queryBuilder)->days, 20);
+
+        $this->assertSame(['2025-12-10', '2025-12-05'], array_keys($days));
+
+        $this->createTransaction('Seventh', -1.0, '2025-12-07');
+        $this->manager->flush();
+        $dayLister->load($queryBuilder, $days);
+
+        $this->assertCount(1, $days['2025-12-10']->transactions);
+        $this->assertCount(1, $days['2025-12-05']->transactions);
     }
 
     public function testAnEmptyListIsDisplayed(): void
