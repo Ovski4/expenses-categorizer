@@ -16,6 +16,8 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 class ElasticsearchExporter
 {
+    private const BATCH_SIZE = 500;
+
     private string $elasticsearchIndex;
     private EntityManagerInterface $entityManager;
 
@@ -41,27 +43,47 @@ class ElasticsearchExporter
         $this->clientFactory = $clientFactory;
     }
 
-    public function exportOne(Transaction $transaction): void
+    /**
+     * Sends the transactions in a single request.
+     *
+     * @param Transaction[] $transactions
+     */
+    private function exportBatch(array $transactions): void
     {
-        $body = $transaction->toArray();
-        unset($body['id']);
+        $body = [];
 
-        $params = [
-            'index' => $this->elasticsearchIndex,
-            'id' => $transaction->getId(),
-            'body' => $body,
-        ];
+        foreach ($transactions as $transaction) {
+            $document = $transaction->toArray();
+            unset($document['id']);
 
-        $response = $this->client->index($params);
-
-        if (!in_array($response['result'], ['created', 'updated'])) {
-            throw new \Exception('Error creating or updating transaction');
+            $body[] = ['index' => ['_index' => $this->elasticsearchIndex, '_id' => (string) $transaction->getId()]];
+            $body[] = $document;
         }
 
-        $this->dispatcher->dispatch(
-            new TransactionExportedEvent($transaction, $response),
-            TransactionExportedEvent::NAME
-        );
+        $response = $this->client->bulk(['body' => $body]);
+        $error = null;
+
+        // A bulk request succeeds even when some documents are rejected. There is
+        // one item per document, in the order they were sent.
+        foreach (array_values($transactions) as $position => $transaction) {
+            $item = $response['items'][$position]['index'] ?? [];
+
+            if (!in_array($item['result'] ?? null, ['created', 'updated'], true)) {
+                $error ??= 'Error creating or updating transaction'
+                    .(isset($item['error']['reason']) ? ': '.$item['error']['reason'] : '');
+
+                continue;
+            }
+
+            $this->dispatcher->dispatch(
+                new TransactionExportedEvent($transaction, $item),
+                TransactionExportedEvent::NAME
+            );
+        }
+
+        if (null !== $error) {
+            throw new \Exception($error);
+        }
     }
 
     public function exportAllSync(): void
@@ -79,8 +101,8 @@ class ElasticsearchExporter
             TransactionsExportingEvent::NAME
         );
 
-        foreach ($transactions as $transaction) {
-            $this->exportOne($transaction);
+        foreach (array_chunk($transactions, self::BATCH_SIZE) as $batch) {
+            $this->exportBatch($batch);
         }
 
         $this->dispatcher->dispatch(
@@ -97,8 +119,7 @@ class ElasticsearchExporter
     {
         $loop->futureTick(function () use ($loop, $transactions, $listeners) {
             if (count($transactions) > 0) {
-                $transaction = array_pop($transactions);
-                $this->exportOne($transaction);
+                $this->exportBatch(array_splice($transactions, 0, self::BATCH_SIZE));
                 $this->exportInNextTick($loop, $transactions, $listeners);
             } else {
                 $this->dispatcher->dispatch(

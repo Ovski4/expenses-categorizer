@@ -18,6 +18,13 @@ class RuleChecker
      */
     private array $rules;
 
+    /**
+     * Normalized "contains" property of the rules, with the same keys as $rules.
+     *
+     * @var string[]
+     */
+    private array $normalizedContains;
+
     public function __construct(SubCategoryTransactionRuleRepository $repository)
     {
         $this->repository = $repository;
@@ -26,16 +33,27 @@ class RuleChecker
 
     public function setRules(): void
     {
-        $this->rules = $this->repository->findAll()
-        ;
+        $this->rules = $this->repository->findAll();
+
+        // Normalizing is slow: do it once per rule, not once per rule and transaction
+        $this->normalizedContains = array_map(
+            fn (SubCategoryTransactionRule $rule) => self::normalize($rule->getContains()),
+            $this->rules
+        );
     }
 
     public function getMatchingSubCategory(Transaction $transaction): ?SubCategory
     {
         $matchingRules = [];
+        $normalizedLabel = self::normalize($transaction->getLabel());
 
-        foreach ($this->rules as $rule) {
-            if ($this->ruleMatchesTransaction($rule, $transaction)) {
+        foreach ($this->rules as $key => $rule) {
+            // label does not include the rule "contains" property (ignoring case, accents and spacing)
+            if (!str_contains($normalizedLabel, $this->normalizedContains[$key])) {
+                continue;
+            }
+
+            if ($this->ruleMatchesTypeAndAmount($rule, $transaction)) {
                 $matchingRules[] = $rule;
             }
         }
@@ -45,15 +63,8 @@ class RuleChecker
         return null === $bestRule ? null : $bestRule->getSubCategory();
     }
 
-    private function ruleMatchesTransaction(SubCategoryTransactionRule $rule, Transaction $transaction): bool
+    private function ruleMatchesTypeAndAmount(SubCategoryTransactionRule $rule, Transaction $transaction): bool
     {
-        // label is not within rule "contains" property (ignoring case, accents and spacing)
-        $normalizedTransactionLabel = self::normalize($transaction->getLabel());
-        $normalizedRuleContains = self::normalize($rule->getContains());
-        if (false === strpos($normalizedTransactionLabel, $normalizedRuleContains)) {
-            return false;
-        }
-
         // types differ
         if ($transaction->getType() !== $rule->getTransactionType()) {
             return false;

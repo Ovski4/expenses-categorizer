@@ -45,12 +45,17 @@ class TransactionElasticsearchExportTest extends WebTestCase
         $this->indices = $this->createMock(IndicesNamespace::class);
         $elasticsearch = $this->createMock(Client::class);
         $elasticsearch->method('indices')->willReturn($this->indices);
-        $elasticsearch->method('index')->willReturnCallback(function (array $params) {
-            $label = $params['body']['label'];
-            $this->indexedLabels[] = $label;
+        $elasticsearch->method('bulk')->willReturnCallback(function (array $params) {
+            $items = [];
 
-            // Elasticsearch answers "updated" for a document it already holds.
-            return ['result' => str_contains($label, 'again') ? 'updated' : 'created'];
+            foreach (array_chunk($params['body'], 2) as [, $document]) {
+                $this->indexedLabels[] = $document['label'];
+
+                // Elasticsearch answers "updated" for a document it already holds.
+                $items[] = ['index' => ['result' => str_contains($document['label'], 'again') ? 'updated' : 'created']];
+            }
+
+            return ['items' => $items];
         });
         $clientFactory = $this->createStub(ElasticsearchClientFactory::class);
         $clientFactory->method('create')->willReturn($elasticsearch);

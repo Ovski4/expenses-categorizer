@@ -54,6 +54,13 @@ class ElasticsearchExporterTest extends TestCase
      */
     private array $indexed = [];
 
+    /**
+     * Number of documents of each bulk request, in order.
+     *
+     * @var int[]
+     */
+    private array $batchSizes = [];
+
     protected function setUp(): void
     {
         $this->indices = $this->createMock(IndicesNamespace::class);
@@ -61,10 +68,22 @@ class ElasticsearchExporterTest extends TestCase
 
         $this->client = $this->createMock(Client::class);
         $this->client->method('indices')->willReturn($this->indices);
-        $this->client->method('index')->willReturnCallback(function (array $params) {
-            $this->indexed[] = $params;
+        $this->client->method('bulk')->willReturnCallback(function (array $params) {
+            // One action line then one document line per transaction
+            $operations = array_chunk($params['body'], 2);
+            $this->batchSizes[] = count($operations);
+            $items = [];
 
-            return ['result' => 'created', '_id' => $params['id']];
+            foreach ($operations as [$action, $document]) {
+                $this->indexed[] = [
+                    'index' => $action['index']['_index'],
+                    'id' => $action['index']['_id'],
+                    'body' => $document,
+                ];
+                $items[] = ['index' => ['result' => 'created', '_id' => $action['index']['_id']]];
+            }
+
+            return ['errors' => false, 'items' => $items];
         });
 
         $this->repository = $this->createMock(EntityRepository::class);
@@ -186,7 +205,7 @@ class ElasticsearchExporterTest extends TestCase
     {
         $client = $this->createMock(Client::class);
         $client->method('indices')->willReturn($this->indices);
-        $client->method('index')->willReturn(['result' => 'noop']);
+        $client->method('bulk')->willReturn(['items' => [['index' => ['result' => 'noop']]]]);
         $exporter = $this->createExporter($client);
         $this->repository->method('findBy')->willReturn([$this->createTransaction('id-1', 'Biocoop')]);
 
@@ -199,6 +218,48 @@ class ElasticsearchExporterTest extends TestCase
 
         // The transaction is not announced as exported, so it keeps its "to sync" flag.
         $this->assertSame([TransactionsExportingEvent::class], $this->getEventClasses());
+    }
+
+    public function testARejectedTransactionStopsTheExportWithoutHidingTheAcceptedOnes(): void
+    {
+        $client = $this->createMock(Client::class);
+        $client->method('indices')->willReturn($this->indices);
+        $client->method('bulk')->willReturn(['errors' => true, 'items' => [
+            ['index' => ['status' => 400, 'error' => ['reason' => 'failed to parse field']]],
+            ['index' => ['status' => 201, 'result' => 'created']],
+        ]]);
+        $exporter = $this->createExporter($client);
+        $accepted = $this->createTransaction('id-2', 'Payslip');
+        $this->repository->method('findBy')->willReturn([$this->createTransaction('id-1', 'Biocoop'), $accepted]);
+
+        try {
+            $exporter->exportAllSync();
+            $this->fail('An exception was expected');
+        } catch (\Exception $e) {
+            $this->assertSame('Error creating or updating transaction: failed to parse field', $e->getMessage());
+        }
+
+        $this->assertSame(
+            [TransactionsExportingEvent::class, TransactionExportedEvent::class],
+            $this->getEventClasses()
+        );
+        $exported = $this->events[1];
+        $this->assertInstanceOf(TransactionExportedEvent::class, $exported);
+        $this->assertSame($accepted, $exported->getTransaction());
+    }
+
+    public function testTransactionsAreSentInBatches(): void
+    {
+        $transactions = array_map(
+            fn (int $number) => $this->createTransaction('id-'.$number, 'Biocoop'),
+            range(1, 501)
+        );
+        $this->repository->method('findBy')->willReturn($transactions);
+
+        $this->exporter->exportAllSync();
+
+        $this->assertSame([500, 1], $this->batchSizes);
+        $this->assertSame('id-501', $this->indexed[500]['id']);
     }
 
     public function testTheIndexIsNotCreatedWhenItExists(): void
@@ -230,7 +291,7 @@ class ElasticsearchExporterTest extends TestCase
         });
         $client = $this->createMock(Client::class);
         $client->method('indices')->willReturn($indices);
-        $client->method('index')->willReturnCallback($this->client->index(...));
+        $client->method('bulk')->willReturnCallback($this->client->bulk(...));
         $exporter = $this->createExporter($client);
         $this->repository->method('findBy')->willReturn([$this->createTransaction('id-1', 'Biocoop')]);
 

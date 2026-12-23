@@ -37,10 +37,15 @@ class ExportTransactionsToElasticsearchCommandTest extends KernelTestCase
         $indices->method('exists')->willReturn(true);
         $elasticsearch = $this->createStub(Client::class);
         $elasticsearch->method('indices')->willReturn($indices);
-        $elasticsearch->method('index')->willReturnCallback(function (array $params) {
-            $this->indexedIds[] = (string) $params['id'];
+        $elasticsearch->method('bulk')->willReturnCallback(function (array $params) {
+            $items = [];
 
-            return ['result' => 'created'];
+            foreach (array_chunk($params['body'], 2) as [$action]) {
+                $this->indexedIds[] = $action['index']['_id'];
+                $items[] = ['index' => ['result' => 'created']];
+            }
+
+            return ['items' => $items];
         });
         $clientFactory = $this->createStub(ElasticsearchClientFactory::class);
         $clientFactory->method('create')->willReturn($elasticsearch);
