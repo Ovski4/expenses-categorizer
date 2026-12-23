@@ -83,7 +83,7 @@ class RuleChecker
     /**
      * @return SubCategoryTransactionRule[]
      */
-    private function findMatchingRules(Transaction $transaction): array
+    public function findMatchingRules(Transaction $transaction): array
     {
         if (null === $this->rules) {
             $this->setRules();

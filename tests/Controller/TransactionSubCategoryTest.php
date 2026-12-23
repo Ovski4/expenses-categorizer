@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\Account;
 use App\Entity\SubCategory;
+use App\Entity\SubCategoryTransactionRule;
 use App\Entity\TopCategory;
 use App\Entity\Transaction;
 use App\Entity\TransactionType;
@@ -255,15 +256,19 @@ class TransactionSubCategoryTest extends WebTestCase
         $this->createTransaction($this->expense->getAccount(), 'CB BIOCOOP PARIS', -12.0);
         $this->manager->flush();
 
-        $this->patch($this->expense, [
-            '_token' => $this->getToken($this->expense),
-            'subCategory' => (string) $this->groceries->getId(),
-        ], true);
-
         $this->assertSame(
             '/sub/category/transaction/rule/new?transaction='.$this->expense->getId(),
-            json_decode((string) $this->client->getResponse()->getContent(), true)['ruleUrl']
+            $this->chooseGroceriesAndGetTheSuggestedRule()
         );
+    }
+
+    public function testARuleThatExistsIsNotSuggested(): void
+    {
+        $this->createTransaction($this->expense->getAccount(), 'CB BIOCOOP PARIS', -12.0);
+        $this->manager->persist((new SubCategoryTransactionRule())->setContains('biocoop')->setSubCategory($this->groceries));
+        $this->manager->flush();
+
+        $this->assertNull($this->chooseGroceriesAndGetTheSuggestedRule());
     }
 
     public function testAnInvalidCsrfTokenIsRejected(): void
@@ -330,5 +335,15 @@ class TransactionSubCategoryTest extends WebTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(404);
+    }
+
+    private function chooseGroceriesAndGetTheSuggestedRule(): ?string
+    {
+        $this->patch($this->expense, [
+            '_token' => $this->getToken($this->expense),
+            'subCategory' => (string) $this->groceries->getId(),
+        ], true);
+
+        return json_decode((string) $this->client->getResponse()->getContent(), true)['ruleUrl'];
     }
 }
