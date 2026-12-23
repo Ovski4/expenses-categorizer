@@ -63,7 +63,19 @@ class CsvExporter
         $lines = $this->arrayToCsvString($header)."\n";
 
         foreach ($transactions as $transaction) {
-            $lines = $lines.$this->arrayToCsvString($transaction->toArray($this->translator))."\n";
+            $subCategory = $transaction->getSubCategory();
+
+            $lines = $lines.$this->arrayToCsvString([
+                $transaction->getId(),
+                $transaction->getLabel(),
+                $transaction->getAccount()->getCurrency(),
+                $transaction->getAccount()->getName(),
+                $transaction->getCreatedAt()->format('c'),
+                $transaction->getAmount(),
+                $this->translator->trans($transaction->getType()),
+                $subCategory?->getTopCategory()->getName(),
+                $subCategory?->getName(),
+            ])."\n";
         }
 
         return $lines;

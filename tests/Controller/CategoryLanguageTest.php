@@ -129,7 +129,7 @@ class CategoryLanguageTest extends WebTestCase
         \Locale::setDefault('fr');
 
         try {
-            $document = $this->transaction->toArray();
+            $document = $this->transaction->toElasticsearchDocument();
         } finally {
             \Locale::setDefault($locale);
         }

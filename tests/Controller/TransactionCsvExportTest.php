@@ -102,14 +102,13 @@ class TransactionCsvExportTest extends WebTestCase
         $this->assertStringStartsWith('2025-04-02T00:00:00', (string) $rows[1][4]);
         $this->assertSame(-42.1, (float) $rows[1][5]);
         $this->assertSame('Expenses', $rows[1][6]);
-        // Not checked by position: the rows hold the sub category before the top
-        // category, while the header announces them the other way round.
-        $this->assertEqualsCanonicalizing(['Groceries', 'Everyday'], array_slice($rows[1], 7));
+        $this->assertSame('Everyday', $rows[1][7]);
+        $this->assertSame('Groceries', $rows[1][8]);
 
         $this->assertSame($payslip->getId(), $rows[2][0]);
         $this->assertSame('Payslip', $rows[2][1]);
         $this->assertSame('Revenues', $rows[2][6]);
-        // An uncategorized transaction has no category columns at all.
-        $this->assertCount(7, $rows[2]);
+        // An uncategorized transaction has empty category columns
+        $this->assertSame(['', ''], array_slice($rows[2], 7));
     }
 }

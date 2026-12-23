@@ -47,11 +47,8 @@ class ElasticsearchExporter
         $body = [];
 
         foreach ($transactions as $transaction) {
-            $document = $transaction->toArray();
-            unset($document['id']);
-
             $body[] = ['index' => ['_index' => $this->elasticsearchIndex, '_id' => (string) $transaction->getId()]];
-            $body[] = $document;
+            $body[] = $transaction->toElasticsearchDocument();
         }
 
         $response = $this->client->bulk(['body' => $body]);
