@@ -271,7 +271,7 @@ class TransactionImportControllerTest extends WebTestCase
             // Two coffees on the same day are two transactions
             'april.pdf' => [...self::PARSER_API_RESULTS, $coffee, $coffee],
             // The second statement starts with the last day of the first one
-            'may.pdf' => [$coffee, $coffee, ['date' => '02/05/2025', 'label' => 'OVH SAS', 'value' => -34.3] + $coffee],
+            'may.pdf' => [$coffee, $coffee, $coffee, ['date' => '02/05/2025', 'label' => 'OVH SAS', 'value' => -34.3] + $coffee],
             'photo.pdf' => [],
         ]);
         $url = '/transaction/import/validate-transactions/n26?statements[]=april.pdf&statements[]=may.pdf&statements[]=photo.pdf';
@@ -279,7 +279,7 @@ class TransactionImportControllerTest extends WebTestCase
         $crawler = $this->client->request('GET', $url);
 
         $this->assertSelectorTextContains('.page-subtitle', '3 files');
-        $this->assertSelectorTextSame('.new-count', '6');
+        $this->assertSelectorTextSame('.new-count', '7');
         $this->assertSame(
             [
                 'No transactions were found in: photo.pdf',
@@ -302,6 +302,20 @@ class TransactionImportControllerTest extends WebTestCase
 
         $this->assertResponseRedirects('/transaction/');
         $this->assertCount(2, $this->findAccountTransactions());
+    }
+
+    public function testAStatementThatCannotBeReadDoesNotBlockTheOthers(): void
+    {
+        $this->mockParserApiResultsByStatement(['april.pdf' => self::PARSER_API_RESULTS, 'photo.pdf' => null]);
+
+        $this->client->request(
+            'POST',
+            '/transaction/import/validate-transactions/n26?statements[]=april.pdf&statements[]=photo.pdf'
+        );
+        $this->client->followRedirect();
+
+        $this->assertCount(count(self::PARSER_API_RESULTS), $this->findAccountTransactions());
+        $this->assertSelectorTextSame('.alert-warning', 'No transactions were found in: photo.pdf');
     }
 
     public function testAStatementIsNeverReadOutsideOfItsDirectory(): void
@@ -351,7 +365,7 @@ class TransactionImportControllerTest extends WebTestCase
     }
 
     /**
-     * @param array<string, array<int, array<string, mixed>>> $resultsByStatement
+     * @param array<string, array<int, array<string, mixed>>|null> $resultsByStatement null for a file that cannot be read
      */
     private function mockParserApiResultsByStatement(array $resultsByStatement): void
     {
@@ -360,6 +374,10 @@ class TransactionImportControllerTest extends WebTestCase
             $this->assertSame('GET', $method);
             $statement = basename($url);
             $this->assertSame('http://account_statement_parser/n26?statement=/var/statements/'.$statement, $url);
+
+            if (null === $resultsByStatement[$statement]) {
+                return new MockResponse('', ['http_code' => 400]);
+            }
 
             return new MockResponse(json_encode($resultsByStatement[$statement], JSON_THROW_ON_ERROR));
         });

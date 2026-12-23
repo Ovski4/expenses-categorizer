@@ -17,8 +17,9 @@ class StatementUploader
     public function upload(UploadedFile $file): string
     {
         $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        $safeFilename = transliterator_transliterate('Any-Latin; Latin-ASCII; [^A-Za-z0-9_-] remove; Lower()', $originalFilename);
-        $fileName = $safeFilename.'-'.uniqid().'.'.$file->guessExtension();
+        $safeFilename = (string) transliterator_transliterate('Any-Latin; Latin-ASCII; [^A-Za-z0-9_-] remove; Lower()', $originalFilename);
+        // The names of all the files have to fit in the url of the next page
+        $fileName = substr($safeFilename, 0, 50).'-'.uniqid().'.'.$file->guessExtension();
         $file->move($this->params->get('app.statements_dir'), $fileName);
 
         return $fileName;

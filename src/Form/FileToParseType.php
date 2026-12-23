@@ -50,7 +50,6 @@ class FileToParseType extends AbstractType
                 'mapped' => false,
                 'constraints' => [
                     new NotBlank(),
-                    // Their names have to fit in the url of the next page
                     new Count(max: self::MAX_FILES, maxMessage: 'statements.too_many'),
                     new All([
                         new File(

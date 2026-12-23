@@ -117,6 +117,8 @@ class TransactionImportController extends AbstractController
             ]);
         }
 
+        $emptyFiles = array_map(StatementUploader::getOriginalName(...), $import->emptyStatements);
+
         // Nothing is saved before the user validates: until then, the categories are only shown
         array_map($categorizer->categorizeOne(...), $import->newTransactions);
 
@@ -137,6 +139,11 @@ class TransactionImportController extends AbstractController
                 $translator->trans('transactions_imported', ['%count%' => count($transactions)]),
                 $translator->trans('transactions_categorized_by_rules', ['%count%' => $categorizedCount])
             ));
+
+            // The files are read again: one of them may only fail now
+            if ([] !== $emptyFiles) {
+                $this->addFlash('warning', $translator->trans('No transactions were found in:').' '.implode(', ', $emptyFiles));
+            }
 
             return $this->redirectToRoute('transaction_index');
         }
@@ -180,7 +187,7 @@ class TransactionImportController extends AbstractController
         return $this->render('transaction/import/validate_transactions.html.twig', [
             'existingTransactions' => $import->existingTransactions,
             'newTransactions' => $import->newTransactions,
-            'emptyFiles' => array_map(StatementUploader::getOriginalName(...), $import->emptyStatements),
+            'emptyFiles' => $emptyFiles,
             'fileCount' => count($statements),
             'accounts' => $summaries,
             'parserLabel' => $fileParser->getLabel(),

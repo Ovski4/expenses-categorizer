@@ -8,7 +8,7 @@ use App\Exception\AccountNotFoundException;
 use App\Repository\TransactionRepository;
 use App\Services\FileParser\AbstractFileParser;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpClient\Exception\ServerException;
+use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 
 class StatementReader
 {
@@ -27,20 +27,25 @@ class StatementReader
     public function read(AbstractFileParser $fileParser, array $statements, ?string $accountId): StatementImport
     {
         $import = new StatementImport();
-        $firstStatements = [];
+        $seenCounts = [];
 
-        foreach ($statements as $index => $statement) {
+        foreach ($statements as $statement) {
             $transactions = $this->parse($fileParser, $statement, $accountId);
 
             if ([] === $transactions) {
                 $import->emptyStatements[] = $statement;
             }
 
-            foreach ($transactions as $transaction) {
-                // Identical transactions are only expected inside a single statement
-                $firstStatement = $firstStatements[$this->getKey($transaction)] ??= $index;
+            $counts = [];
 
-                if ($firstStatement !== $index || $this->transactionRepository->exists($transaction)) {
+            foreach ($transactions as $transaction) {
+                // A statement can have identical transactions: only the ones previous statements also have are repeated
+                $key = $this->getKey($transaction);
+                $counts[$key] = ($counts[$key] ?? 0) + 1;
+                $seenCount = $seenCounts[$key] ?? 0;
+                $seenCounts[$key] = max($seenCount, $counts[$key]);
+
+                if ($counts[$key] <= $seenCount || $this->transactionRepository->exists($transaction)) {
                     $import->existingTransactions[] = $transaction;
                 } else {
                     $import->newTransactions[] = $transaction;
@@ -62,7 +67,8 @@ class StatementReader
                 $this->statementsDirectory.basename($statement),
                 null === $accountId ? [] : ['accountId' => $accountId]
             );
-        } catch (ServerException) {
+        } catch (HttpExceptionInterface) {
+            // Reported as an empty statement, for the other ones to be imported
             return [];
         }
     }
