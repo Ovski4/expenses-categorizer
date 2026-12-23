@@ -1,7 +1,7 @@
 <tr class="item {{ class }}">
     <td class="item-title">{{ transaction.label | capitalize }}</td>
     <td class="item-meta">{{ transaction.createdAt|localized_date('EEE d MMM y') }}</td>
-    <td class="item-account{{ several_accounts ? ' several' }}">{{ transaction.account }}</td>
+    <td class="{{ several_accounts ? 'item-account' : 'd-none d-lg-table-cell' }}">{{ transaction.account }}</td>
     <td class="sub-category-cell">
         {%- if transaction.subCategory is not null -%}
             {{ include('_sub_category.html.twig', {'sub_category': transaction.subCategory}) }}

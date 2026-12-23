@@ -540,23 +540,12 @@ label.flag-fr:after {
     }
 }
 
-#rule-preview:not(:empty) {
-    margin-top: 1.5rem;
-}
-
-@media (min-width: 992px) {
-    #rule-preview:not(:empty) {
-        margin-top: 0;
-    }
-}
-
 #rule-preview h2 {
     margin: 0 0 .25rem;
     font-size: 1.125rem;
 }
 
-.preview-help,
-.preview-detail {
+.preview-help {
     color: var(--ink-muted);
     font-size: .875rem;
 }
@@ -573,31 +562,6 @@ label.flag-fr:after {
 .preview-conflict {
     color: var(--ink);
     font-weight: 500;
-}
-
-#rule-preview .preview-transactions {
-    margin: .5rem 0;
-    padding: 0;
-    list-style: none;
-}
-
-#rule-preview .preview-transactions li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: .125rem 1rem;
-    padding: .5rem 0;
-    border-bottom: 1px solid var(--line);
-}
-
-#rule-preview .preview-transactions li > :nth-child(even) {
-    text-align: right;
-}
-
-.preview-label {
-    overflow: hidden;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 #rule-form .has-matches {
@@ -1466,12 +1430,7 @@ label.flag-fr:after {
         text-align: right;
     }
 
-    /* In the title of the page, unless there are several */
     #main .list-table .item-account {
-        display: none;
-    }
-
-    #main .list-table .item-account.several {
         display: block;
         grid-area: 3 / 1 / 4 / 4;
         color: var(--ink-muted);
