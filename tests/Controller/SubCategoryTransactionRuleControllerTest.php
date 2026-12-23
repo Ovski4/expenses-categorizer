@@ -122,8 +122,8 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
         $this->manager->flush();
 
         $this->assertSame('Matches 3 transactions', $this->preview(['contains' => 'climb up']));
-        $this->assertSelectorTextContains('ul', 'Climb up paris');
-        $this->assertSelectorTextContains('ul', 'To categorize');
+        $this->assertSelectorTextContains('.preview-transactions', 'Climb up paris');
+        $this->assertSelectorTextContains('.preview-transactions', 'To categorize');
 
         // Only expenses can be in this sub category
         $expenses = ['contains' => 'climb up', 'subCategory' => (string) $this->subCategory->getId()];
@@ -134,7 +134,7 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
         );
 
         $this->assertSame('Matches 1 transaction', $this->preview(['contains' => 'biocoop']));
-        $this->assertSelectorTextContains('.preview-help', '1 is left alone: you categorized it yourself.');
+        $this->assertSelectorTextContains('.preview-help', '1 that you categorized yourself.');
 
         $this->assertSame('Matches no transaction yet', $this->preview(['contains' => 'nothing like this']));
         $this->assertNull($this->preview(['contains' => ' ']));
@@ -160,7 +160,7 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
         ]);
         $this->client->followRedirect();
 
-        $this->assertSelectorTextSame('.alert-success', 'Rule saved, 1 transaction categorized. Another rule decides for 1 more.');
+        $this->assertSelectorTextSame('.alert-success', 'Rule saved, 1 transaction categorized. 1 more follows a rule with a higher priority.');
         $this->assertSame('Climbing', $this->findSubCategoryName('CLIMB UP PARIS'));
         $this->assertSame('Travel', $this->findSubCategoryName('CLIMB UP LYON'));
         $this->assertSame('Travel', $this->findSubCategoryName('CLIMB UP BY HAND'));
@@ -170,6 +170,44 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
         $this->client->submitForm('Save', ['sub_category_transaction_rule[contains]' => 'block out']);
 
         $this->assertSame('Climbing', $this->findSubCategoryName('BLOCK OUT'));
+    }
+
+    public function testConflictsWithOtherRulesAreShown(): void
+    {
+        $travel = (new SubCategory())->setName('Travel')->setTopCategory($this->subCategory->getTopCategory());
+        $this->manager->persist($travel);
+        $lyon = (new SubCategoryTransactionRule())->setContains('lyon')->setSubCategory($travel);
+        $this->manager->persist($lyon);
+        // Not a rival: same sub category
+        $this->manager->persist((new SubCategoryTransactionRule())->setContains('up')->setSubCategory($this->subCategory));
+        $this->createTransaction('CLIMB UP PARIS', -12.5);
+        $this->createTransaction('CLIMB UP LYON', -8);
+        $this->manager->flush();
+        $rule = ['contains' => 'climb', 'subCategory' => (string) $this->subCategory->getId()];
+
+        $this->assertSame('Matches 2 transactions, 1 in conflict', $this->preview($rule));
+        $this->assertSelectorTextContains('.preview-conflict', '1 in conflict with a rule of the same priority: lyon → Travel.');
+
+        $this->assertSame('Matches 2 transactions', $this->preview($rule + ['priority' => '-1']));
+        $this->assertSelectorTextContains('.preview-help', '1 that follows a rule with a higher priority: lyon → Travel.');
+
+        $this->assertSame('Matches 2 transactions', $this->preview($rule + ['priority' => '1']));
+        $this->assertSelectorTextSame('.preview-help', 'They are categorized when you save the rule.');
+
+        // Changing the sub category of a rule does not put it in conflict with itself
+        $this->assertSame('Matches 1 transaction', $this->preview(['contains' => 'lyon'] + $rule, '/'.$lyon->getId()));
+        $this->assertSelectorTextSame('.preview-help', 'They are categorized when you save the rule.');
+
+        $this->client->request('GET', self::LIST_URL.'new');
+        $this->client->submitForm('Save', [
+            'sub_category_transaction_rule[contains]' => 'climb',
+            'sub_category_transaction_rule[subCategory]' => (string) $this->subCategory->getId(),
+        ]);
+        $this->client->followRedirect();
+
+        $this->assertSelectorTextSame('.alert-success', 'Rule saved, 1 transaction categorized.');
+        $this->assertSelectorTextContains('.alert-warning', '1 transaction is in conflict');
+        $this->assertNull($this->findSubCategoryName('CLIMB UP LYON'));
     }
 
     public function testARuleNeedsATextAndASubCategory(): void
@@ -212,9 +250,9 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
     /**
      * @param array<string, string> $fields
      */
-    private function preview(array $fields): ?string
+    private function preview(array $fields, string $id = ''): ?string
     {
-        $crawler = $this->client->request('GET', self::LIST_URL.'preview', ['sub_category_transaction_rule' => $fields]);
+        $crawler = $this->client->request('GET', self::LIST_URL.'preview'.$id, ['sub_category_transaction_rule' => $fields]);
         $this->assertResponseIsSuccessful();
         $section = $crawler->filter('section');
 

@@ -65,6 +65,34 @@ class RuleChecker
 
     public function getMatchingSubCategory(Transaction $transaction): ?SubCategory
     {
+        return $this->getBestRule($transaction, $this->findMatchingRules($transaction))?->getSubCategory();
+    }
+
+    /**
+     * The rules that keep another one from deciding for a transaction it matches: they put the
+     * transaction in another sub category, with a higher priority, or with the same one (a conflict).
+     *
+     * @return SubCategoryTransactionRule[] all with the same priority
+     */
+    public function findRivals(SubCategoryTransactionRule $rule, Transaction $transaction): array
+    {
+        $otherRules = $this->filterRulesWithHighestPriorities(array_filter(
+            $this->findMatchingRules($transaction),
+            fn (SubCategoryTransactionRule $otherRule) => $otherRule !== $rule
+        ));
+
+        return array_values(array_filter(
+            $otherRules,
+            fn (SubCategoryTransactionRule $otherRule) => $otherRule->getPriority() >= $rule->getPriority()
+                && $otherRule->getSubCategory() !== $rule->getSubCategory()
+        ));
+    }
+
+    /**
+     * @return SubCategoryTransactionRule[]
+     */
+    private function findMatchingRules(Transaction $transaction): array
+    {
         if (null === $this->rules) {
             $this->setRules();
         }
@@ -83,9 +111,7 @@ class RuleChecker
             }
         }
 
-        $bestRule = $this->getBestRule($transaction, $matchingRules);
-
-        return null === $bestRule ? null : $bestRule->getSubCategory();
+        return $matchingRules;
     }
 
     private function ruleMatchesTypeAndAmount(SubCategoryTransactionRule $rule, Transaction $transaction): bool
