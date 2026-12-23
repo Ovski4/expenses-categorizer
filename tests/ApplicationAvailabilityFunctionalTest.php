@@ -27,6 +27,10 @@ class ApplicationAvailabilityFunctionalTest extends WebTestCase
         yield ['/account/'];
         yield ['/account/new'];
         yield ['/category/'];
+        yield ['/graph/month'];
+        yield ['/graph/year'];
+        yield ['/graph/categories'];
+        yield ['/graph/assets'];
         yield ['/sub/category/new'];
         yield ['/top/category/new'];
         yield ['/sub/category/transaction/rule/'];

@@ -8,6 +8,7 @@ use App\Entity\TopCategory;
 use App\Entity\Transaction;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -100,7 +101,97 @@ class TransactionRepository extends ServiceEntityRepository
             ->getSingleScalarResult()
         ;
 
-        return (float) ($sum ?? 0);
+        return $account->getStartingBalance() + (float) ($sum ?? 0);
+    }
+
+    /**
+     * @param Account[] $accounts
+     *
+     * @return array{first: string, last: string}|null the dates of the first and last transactions
+     */
+    public function findDateRange(array $accounts): ?array
+    {
+        $range = $this->createQueryBuilder('t')
+            ->select('MIN(t.createdAt) AS first', 'MAX(t.createdAt) AS last')
+            ->where('t.account IN (:accounts)')
+            ->setParameter('accounts', $accounts)
+            ->getQuery()
+            ->getSingleResult()
+        ;
+
+        return null === $range['first'] ? null : $range;
+    }
+
+    /**
+     * @param Account[] $accounts
+     *
+     * @return array<array{account: string, month: string, amount: float}>
+     */
+    public function sumByAccountAndMonth(array $accounts): array
+    {
+        return $this->createQueryBuilder('t')
+            ->select('IDENTITY(t.account) AS account', 'SUBSTRING(t.createdAt, 1, 7) AS month', 'SUM(t.amount) AS amount')
+            ->where('t.account IN (:accounts)')
+            ->setParameter('accounts', $accounts)
+            ->groupBy('account', 'month')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * Expenses and revenues are summed apart. Transfers are left out.
+     *
+     * @param Account[] $accounts
+     *
+     * @return array<array{day: string, topCategoryId: ?string, subCategoryName: ?string, spent: float, received: float}>
+     */
+    public function sumByDayAndCategory(array $accounts, \DateTimeInterface $from, \DateTimeInterface $to): array
+    {
+        return $this->createSpendingQueryBuilder($accounts, $from, $to)
+            ->select('SUBSTRING(t.createdAt, 1, 10) AS day')
+            ->addSelect('topCategory.id AS topCategoryId', 'subCategory.name AS subCategoryName')
+            ->addSelect('SUM(CASE WHEN t.amount < 0 THEN -t.amount ELSE 0 END) AS spent')
+            ->addSelect('SUM(CASE WHEN t.amount > 0 THEN t.amount ELSE 0 END) AS received')
+            ->groupBy('day', 'topCategory.id', 'subCategory.name')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * @param Account[] $accounts
+     *
+     * @return Transaction[]
+     */
+    public function findBiggestExpenses(array $accounts, \DateTimeInterface $from, \DateTimeInterface $to, int $limit): array
+    {
+        return $this->createSpendingQueryBuilder($accounts, $from, $to)
+            ->addSelect('subCategory', 'topCategory')
+            ->andWhere('t.amount < 0')
+            ->orderBy('t.amount', 'asc')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    /**
+     * @param Account[] $accounts
+     */
+    private function createSpendingQueryBuilder(array $accounts, \DateTimeInterface $from, \DateTimeInterface $to): QueryBuilder
+    {
+        return $this->createQueryBuilder('t')
+            ->leftJoin('t.subCategory', 'subCategory')
+            ->leftJoin('subCategory.topCategory', 'topCategory')
+            ->where('t.account IN (:accounts)')
+            ->andWhere('t.createdAt BETWEEN :from AND :to')
+            ->andWhere('topCategory.id IS NULL OR topCategory.name NOT IN (:transfers)')
+            ->setParameter('accounts', $accounts)
+            ->setParameter('from', $from)
+            ->setParameter('to', $to)
+            ->setParameter('transfers', TopCategory::TRANSFER_NAMES)
+        ;
     }
 
     public function getBalanceByTag(Tag $tag): float

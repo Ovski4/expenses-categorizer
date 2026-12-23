@@ -1,0 +1,4 @@
+{# See graphs.js for the options. "title" describes the graph to screen readers. #}
+<div class="graph" style="height: {{ height|default(18) }}rem">
+    <canvas role="img" aria-label="{{ title }}" data-graph="{{ options|json_encode }}"></canvas>
+</div>

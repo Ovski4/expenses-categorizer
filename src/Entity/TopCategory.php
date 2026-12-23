@@ -14,6 +14,11 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[UniqueEntity(fields: ['name', 'transactionType'])]
 class TopCategory
 {
+    /**
+     * Money moved between accounts. The fixtures create this category in the language of the app.
+     */
+    public const TRANSFER_NAMES = ['Transfer', 'Virements'];
+
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]

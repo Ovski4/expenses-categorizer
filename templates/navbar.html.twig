@@ -39,6 +39,11 @@
                     </li>
                 </ul>
             </li>
+            <li class="nav-item{% if current is defined and current == 'graph' %} active{% endif %}">
+                <a class="nav-link" href="{{ path('graph_month') }}">
+                    <i class="fas fa-chart-bar"></i> {% trans %}Graphs{% endtrans %}
+                </a>
+            </li>
             <li class="nav-item{% if current is defined and current == 'sub_category_transaction_rule' %} active{% endif %}">
                 <a class="nav-link" href="{{ path('sub_category_transaction_rule_index') }}">
                     <i class="fas fa-sliders-h"></i> {% trans %}Sub categories rules{% endtrans %}

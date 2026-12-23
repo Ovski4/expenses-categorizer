@@ -257,3 +257,48 @@ New: "Nouvelles"
 rule_count: "{0,1}%count% règle|]1,Inf[ %count% règles"
 categorized_count: "{0,1}%count% catégorisée|]1,Inf[ %count% catégorisées"
 Choose a file or drop it here: Choisissez un fichier ou déposez-le ici
+Graphs: Graphiques
+Month: Mois
+Year: Année
+Top categories: Catégories parentes
+All top categories: Toutes les catégories parentes
+Assets: Avoirs
+Previous: Précédent
+Next: Suivant
+Checking account: Compte courant
+Credit card: Carte de crédit
+Checking and credit: Courant et crédit
+Savings: Épargne
+Investment: Placement
+Starting balance: Solde de départ
+What was in the account before its first transaction here. Leave 0 if you have its whole history.: "Ce que contenait le compte avant sa première transaction ici. Laissez 0 si vous avez tout son historique."
+Checking accounts and credit cards are in every graph. Savings and investments are only in the assets.: "Les comptes courants et cartes de crédit sont dans tous les graphiques. L'épargne et les placements sont seulement dans les avoirs."
+Select all: Tout cocher
+Clear all: Tout décocher
+Show these accounts: Afficher ces comptes
+Transfers are never counted. Savings and investments are in the assets.: "Les virements ne sont jamais comptés. L'épargne et les placements sont dans les avoirs."
+Your choice is saved in this browser.: Votre choix est enregistré dans ce navigateur.
+Spent: Dépensé
+Received: Reçu
+Saved: Économisé
+Overspent: Dépensé en trop
+Received minus spent: Reçu moins dépensé
+"%amount% more than usual": "%amount% de plus que d'habitude"
+"%amount% less than usual": "%amount% de moins que d'habitude"
+"%amount% on average": "%amount% en moyenne"
+"%amount% a month": "%amount% par mois"
+"%amount% since January": "%amount% depuis janvier"
+"%percent% % of what came in": "%percent% % de ce qui est rentré"
+"%percent% % more than what came in": "%percent% % de plus que ce qui est rentré"
+Since January: Depuis janvier
+Spending through the month: Dépenses au fil du mois
+Spending by top category: Dépenses par catégorie parente
+Spending by sub category: Dépenses par sous-catégorie
+Biggest expenses: Plus grosses dépenses
+Month by month: Mois par mois
+Others: Autres
+Each graph has its own scale: Chaque graphique a sa propre échelle
+What you have, at the end of each month: "Ce que vous avez, à la fin de chaque mois"
+account_count: "{0,1}%count% compte|]1,Inf[ %count% comptes"
+average_of_months: "{0}Moyenne|{1}Mois précédent|]1,Inf[ Moyenne sur %count% mois"
+Closed accounts only: Comptes clôturés uniquement

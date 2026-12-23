@@ -1,0 +1,9 @@
+<div class="period">
+    {% if previous %}
+        <a class="icon-button" href="{{ path(route, selection.parameters|merge(previous)) }}" title="{{ 'Previous'|trans }}" aria-label="{{ 'Previous'|trans }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+    {% endif %}
+    <strong>{{ label }}</strong>
+    {% if next %}
+        <a class="icon-button" href="{{ path(route, selection.parameters|merge(next)) }}" title="{{ 'Next'|trans }}" aria-label="{{ 'Next'|trans }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+    {% endif %}
+</div>
