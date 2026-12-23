@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\SubCategory;
 use App\Entity\SubCategoryTransactionRule;
 use App\Entity\Transaction;
 use App\FilterForm\SubCategoryTransactionRuleFilterType;
@@ -34,7 +35,7 @@ class SubCategoryTransactionRuleController extends AbstractController
             ->from(SubCategoryTransactionRule::class, 'rule')
             ->innerJoin('rule.subCategory', 'subCategory')
             ->innerJoin('subCategory.topCategory', 'topCategory')
-            ->orderBy('subCategory.name', 'asc')
+            ->orderBy('subCategory.'.SubCategory::getNameField(), 'asc')
             ->addOrderBy('rule.contains', 'asc')
         ;
 

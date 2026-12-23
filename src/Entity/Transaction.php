@@ -81,6 +81,8 @@ class Transaction
     }
 
     /**
+     * Without a translator the data is meant for Elasticsearch, where categories are always in English.
+     *
      * @return array<string, mixed>
      */
     public function toArray(?TranslatorInterface $translator = null): array
@@ -100,8 +102,10 @@ class Transaction
         }
 
         if (null != $this->getSubCategory()) {
-            $array['sub_category'] = $this->getSubCategory()->getName();
-            $array['top_category'] = $this->getSubCategory()->getTopCategory()->getName();
+            $subCategory = $this->getSubCategory();
+            $topCategory = $subCategory->getTopCategory();
+            $array['sub_category'] = null !== $translator ? $subCategory->getName() : $subCategory->getNameEn();
+            $array['top_category'] = null !== $translator ? $topCategory->getName() : $topCategory->getNameEn();
         }
 
         return $array;

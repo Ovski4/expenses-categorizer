@@ -3,7 +3,9 @@
 namespace App\Repository;
 
 use App\Entity\SubCategory;
+use App\Entity\TopCategory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -22,49 +24,39 @@ class SubCategoryRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return SubCategory[] Returns an array of SubCategory objects
+     * Sorted by transaction type, then by name.
      */
-    public function findByTransactionType(string $value)
+    public function createSortedQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('s')
             ->addSelect('t')
-            ->innerJoin('s.topCategory', 't', 'WITH', 't.transactionType = ?1')
-            ->orderBy('s.name', 'ASC')
-            ->setParameter(1, $value)
-            ->getQuery()
-            ->getResult()
+            ->innerJoin('s.topCategory', 't')
+            ->orderBy('t.transactionType', 'ASC')
+            ->addOrderBy('s.'.SubCategory::getNameField(), 'ASC')
         ;
     }
 
     /**
-     * @return array<string, SubCategory[]>
+     * @return array<string, SubCategory[]> indexed by the name of the top category
      */
     public function findByTransactionTypeGroupedByTopCategory(string $value): array
     {
+        $subCategories = $this->createQueryBuilder('s')
+            ->addSelect('t')
+            ->innerJoin('s.topCategory', 't')
+            ->where('t.transactionType = :type')
+            ->setParameter('type', $value)
+            ->orderBy('t.'.TopCategory::getNameField(), 'ASC')
+            ->addOrderBy('s.'.SubCategory::getNameField(), 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
         $grouped = [];
 
-        foreach ($this->findByTransactionType($value) as $subCategory) {
+        foreach ($subCategories as $subCategory) {
             $grouped[$subCategory->getTopCategory()->getName()][] = $subCategory;
         }
 
-        ksort($grouped);
-
         return $grouped;
-    }
-
-    /**
-     * @return SubCategory[] Returns an array of SubCategory objects
-     */
-    public function findByNameAndTransactionType(string $name, string $type)
-    {
-        return $this->createQueryBuilder('s')
-            ->innerJoin('s.topCategory', 't', 'WITH', 't.transactionType = ?1')
-            ->andWhere('s.name = ?2')
-            ->orderBy('s.name', 'ASC')
-            ->setParameter(1, $type)
-            ->setParameter(2, $name)
-            ->getQuery()
-            ->getSingleResult()
-        ;
     }
 }

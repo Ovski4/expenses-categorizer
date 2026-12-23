@@ -65,6 +65,11 @@
                 </a>
             </li>
         </ul>
+        <div class="languages">
+            {% for locale, label in {'fr': 'Français', 'en': 'English'} %}
+                <a href="{{ path('set_locale', {'locale': locale}) }}" lang="{{ locale }}"{% if locale == app.request.locale %} aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </div>
         <div class="version">
             {{ app.request.server.get('VERSION') ?? 'Version not set.' }}
         </div>

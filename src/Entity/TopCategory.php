@@ -10,23 +10,19 @@ use Ramsey\Uuid\Doctrine\UuidGenerator;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: TopCategoryRepository::class)]
-#[ORM\UniqueConstraint(name: 'top_category_unique', columns: ['name', 'transaction_type'])]
-#[UniqueEntity(fields: ['name', 'transactionType'])]
+#[ORM\UniqueConstraint(name: 'top_category_unique', columns: ['name_en', 'transaction_type'])]
+#[ORM\UniqueConstraint(name: 'top_category_fr_unique', columns: ['name_fr', 'transaction_type'])]
+#[UniqueEntity(fields: ['nameEn', 'transactionType'])]
+#[UniqueEntity(fields: ['nameFr', 'transactionType'])]
 class TopCategory
 {
-    /**
-     * Money moved between accounts. The fixtures create this category in the language of the app.
-     */
-    public const TRANSFER_NAMES = ['Transfer', 'Virements'];
+    use TranslatedNameTrait;
 
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
     #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
     protected ?string $id = null;
-
-    #[ORM\Column(type: 'string', length: 255)]
-    protected ?string $name = null;
 
     /**
      * @var Collection<int, SubCategory>
@@ -37,31 +33,20 @@ class TopCategory
     #[ORM\Column(type: 'string', length: 255)]
     protected ?string $transactionType = null;
 
+    /**
+     * For money moved between accounts, which is neither spent nor received.
+     */
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    protected bool $excludedFromGraphs = false;
+
     public function __construct()
     {
         $this->subCategories = new ArrayCollection();
     }
 
-    public function __toString()
-    {
-        return $this->name;
-    }
-
     public function getId(): ?string
     {
         return $this->id;
-    }
-
-    public function getName(): ?string
-    {
-        return $this->name;
-    }
-
-    public function setName(string $name): self
-    {
-        $this->name = $name;
-
-        return $this;
     }
 
     /**
@@ -107,6 +92,18 @@ class TopCategory
         }
 
         $this->transactionType = $transactionType;
+
+        return $this;
+    }
+
+    public function isExcludedFromGraphs(): bool
+    {
+        return $this->excludedFromGraphs;
+    }
+
+    public function setExcludedFromGraphs(bool $excludedFromGraphs): self
+    {
+        $this->excludedFromGraphs = $excludedFromGraphs;
 
         return $this;
     }

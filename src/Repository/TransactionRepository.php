@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Account;
+use App\Entity\SubCategory;
 use App\Entity\Tag;
 use App\Entity\TopCategory;
 use App\Entity\Transaction;
@@ -140,7 +141,7 @@ class TransactionRepository extends ServiceEntityRepository
     }
 
     /**
-     * Expenses and revenues are summed apart. Transfers are left out.
+     * Expenses and revenues are summed apart.
      *
      * @param Account[] $accounts
      *
@@ -148,12 +149,14 @@ class TransactionRepository extends ServiceEntityRepository
      */
     public function sumByDayAndCategory(array $accounts, \DateTimeInterface $from, \DateTimeInterface $to): array
     {
+        $subCategoryName = 'subCategory.'.SubCategory::getNameField();
+
         return $this->createSpendingQueryBuilder($accounts, $from, $to)
             ->select('SUBSTRING(t.createdAt, 1, 10) AS day')
-            ->addSelect('topCategory.id AS topCategoryId', 'subCategory.name AS subCategoryName')
+            ->addSelect('topCategory.id AS topCategoryId', $subCategoryName.' AS subCategoryName')
             ->addSelect('SUM(CASE WHEN t.amount < 0 THEN -t.amount ELSE 0 END) AS spent')
             ->addSelect('SUM(CASE WHEN t.amount > 0 THEN t.amount ELSE 0 END) AS received')
-            ->groupBy('day', 'topCategory.id', 'subCategory.name')
+            ->groupBy('day', 'topCategory.id', $subCategoryName)
             ->getQuery()
             ->getArrayResult()
         ;
@@ -186,11 +189,10 @@ class TransactionRepository extends ServiceEntityRepository
             ->leftJoin('subCategory.topCategory', 'topCategory')
             ->where('t.account IN (:accounts)')
             ->andWhere('t.createdAt BETWEEN :from AND :to')
-            ->andWhere('topCategory.id IS NULL OR topCategory.name NOT IN (:transfers)')
+            ->andWhere('topCategory.id IS NULL OR topCategory.excludedFromGraphs = false')
             ->setParameter('accounts', $accounts)
             ->setParameter('from', $from)
             ->setParameter('to', $to)
-            ->setParameter('transfers', TopCategory::TRANSFER_NAMES)
         ;
     }
 

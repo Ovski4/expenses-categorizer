@@ -260,6 +260,23 @@ label.required:before {
     color: var(--accent);
 }
 
+.app-nav .languages {
+    display: flex;
+    padding: .25rem .5rem;
+}
+
+.app-nav .languages a {
+    padding: .625rem .5rem;
+    color: var(--ink-muted);
+    font-size: .9375rem;
+}
+
+.app-nav .languages a[aria-current] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .25rem;
+}
+
 .app-nav .version {
     padding: .75rem 1rem;
     color: var(--ink-muted);
@@ -339,8 +356,20 @@ label.required:before {
         color: var(--accent);
     }
 
-    .app-nav .version {
+    .app-nav .languages {
         margin-top: auto;
+    }
+
+    .app-nav .languages a {
+        color: rgba(255, 255, 255, .7);
+    }
+
+    .app-nav .languages a:hover,
+    .app-nav .languages a[aria-current] {
+        color: #fff;
+    }
+
+    .app-nav .version {
         color: #fff;
     }
 }
