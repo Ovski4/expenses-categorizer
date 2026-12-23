@@ -206,7 +206,9 @@ class TransactionController extends AbstractController
                     'id' => $subCategory->getId(),
                     'name' => $subCategory->getName(),
                 ],
-                'suggestRule' => $ruleApplier->hasSimilarTransactions($transaction),
+                'ruleUrl' => $ruleApplier->hasSimilarTransactions($transaction)
+                    ? $this->generateUrl('sub_category_transaction_rule_new', ['transaction' => $transaction->getId()])
+                    : null,
             ]);
         }
 

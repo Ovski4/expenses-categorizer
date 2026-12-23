@@ -72,10 +72,7 @@ const decrementUncategorizedCount = () => {
 /**
  * A link to the rule form, with the label and the chosen category filled in.
  */
-const createRuleSuggestion = (row, subCategoryId, text) => {
-    const url = new URL(row.querySelector('.create-rule').href);
-    url.searchParams.set('subCategory', subCategoryId);
-
+const createRuleSuggestion = (url, text) => {
     const link = document.createElement('a');
     link.className = 'rule-suggestion';
     link.href = url;
@@ -88,7 +85,7 @@ const createRuleSuggestion = (row, subCategoryId, text) => {
  * Replaces the form with the plain category name, as on a row that was already
  * categorized on page load, and offers to create a rule if other transactions have the same label.
  */
-const settleRow = (form, select, { subCategory, suggestRule }, labels) => {
+const settleRow = (form, select, { subCategory, ruleUrl }, labels) => {
     const cell = form.parentNode;
     const row = form.closest('tr');
     const dot = document.createElement('span');
@@ -106,8 +103,8 @@ const settleRow = (form, select, { subCategory, suggestRule }, labels) => {
     const marker = createMarker('sub-category-marker text-success', `✓ ${labels.saved}`);
     cell.append(marker);
 
-    if (suggestRule) {
-        cell.append(createRuleSuggestion(row, select.value, labels.suggestion));
+    if (ruleUrl) {
+        cell.append(createRuleSuggestion(ruleUrl, labels.suggestion));
     }
 
     window.setTimeout(() => marker.remove(), SAVED_MARKER_DURATION);

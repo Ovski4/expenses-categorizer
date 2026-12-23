@@ -244,7 +244,7 @@ class TransactionSubCategoryTest extends WebTestCase
                     'id' => (string) $this->groceries->getId(),
                     'name' => 'Groceries',
                 ],
-                'suggestRule' => false,
+                'ruleUrl' => null,
             ],
             json_decode((string) $this->client->getResponse()->getContent(), true)
         );
@@ -260,7 +260,10 @@ class TransactionSubCategoryTest extends WebTestCase
             'subCategory' => (string) $this->groceries->getId(),
         ], true);
 
-        $this->assertTrue(json_decode((string) $this->client->getResponse()->getContent(), true)['suggestRule']);
+        $this->assertSame(
+            '/sub/category/transaction/rule/new?transaction='.$this->expense->getId(),
+            json_decode((string) $this->client->getResponse()->getContent(), true)['ruleUrl']
+        );
     }
 
     public function testAnInvalidCsrfTokenIsRejected(): void

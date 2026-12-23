@@ -113,15 +113,12 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
         $this->assertSame(0.0, $this->findRule('climb up')?->getAmount());
     }
 
-    public function testTheSubCategoryChosenInTheListIsFilledIn(): void
+    public function testTheSubCategoryOfTheTransactionIsFilledIn(): void
     {
-        $transaction = $this->createTransaction('CLIMB UP PARIS', -12.5);
+        $transaction = $this->createTransaction('CLIMB UP PARIS', -12.5)->setSubCategory($this->subCategory);
         $this->manager->flush();
 
-        $crawler = $this->client->request('GET', self::LIST_URL.'new', [
-            'transaction' => $transaction->getId(),
-            'subCategory' => $this->subCategory->getId(),
-        ]);
+        $crawler = $this->client->request('GET', self::LIST_URL.'new?transaction='.$transaction->getId());
 
         $values = $crawler->selectButton('Save')->form()->getValues();
         $this->assertSame('CLIMB UP PARIS', $values['sub_category_transaction_rule[contains]']);
