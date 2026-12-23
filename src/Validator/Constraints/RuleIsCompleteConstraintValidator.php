@@ -18,9 +18,7 @@ class RuleIsCompleteConstraintValidator extends ConstraintValidator
             return;
         }
 
-        try {
-            $rule->checkOperatorAndAmountFields();
-        } catch (\Exception $e) {
+        if (!$rule->isComplete()) {
             $this->context
                 ->buildViolation($constraint->message)
                 ->addViolation()

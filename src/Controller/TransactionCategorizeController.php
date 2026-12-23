@@ -23,6 +23,7 @@ class TransactionCategorizeController extends AbstractController
     {
         if ($request->isMethod('PATCH')) {
             $transactions = [];
+            $oldSubCategories = [];
             $errors = [];
 
             $dispatcher->addListener(
@@ -34,17 +35,10 @@ class TransactionCategorizeController extends AbstractController
 
             $dispatcher->addListener(
                 TransactionCategoryChangedEvent::NAME,
-                function (TransactionCategoryChangedEvent $event) use (&$transactions) {
-                    $transaction = clone $event->getTransaction();
-                    $subCategory = clone $transaction->getSubCategory();
-                    $subCategory->setName(sprintf(
-                        '%s -> %s',
-                        $event->getOldSubCategory(),
-                        $transaction->getSubCategory()->getName()
-                    ));
-                    $transaction->setSubCategory($subCategory);
-
+                function (TransactionCategoryChangedEvent $event) use (&$transactions, &$oldSubCategories) {
+                    $transaction = $event->getTransaction();
                     $transactions[] = $transaction;
+                    $oldSubCategories[$transaction->getId()] = $event->getOldSubCategory();
                 }
             );
 
@@ -68,6 +62,7 @@ class TransactionCategorizeController extends AbstractController
 
             return $this->render('transaction/categorize.html.twig', [
                 'days' => $dayLister->groupByDay($transactions),
+                'old_sub_categories' => $oldSubCategories,
                 'categorized_count' => count($transactions),
                 'errors' => $errors,
                 'unmatched_transactions' => array_filter(

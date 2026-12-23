@@ -76,7 +76,11 @@
                         {% embed 'transaction/_categorize_row.html.twig' with {'transaction': transaction, 'pending': false} %}
                             {% block sub_category -%}
                                 <span class="category-dot category-color-{{ category_color(transaction.subCategory.topCategory) }}"></span>
-                                {{- transaction.subCategory -}}
+                                {%- if old_sub_categories[transaction.id] is defined -%}
+                                    {{ old_sub_categories[transaction.id] }} -> {{ transaction.subCategory }}
+                                {%- else -%}
+                                    {{ transaction.subCategory }}
+                                {%- endif -%}
                             {%- endblock %}
                         {% endembed %}
                     {% endfor %}

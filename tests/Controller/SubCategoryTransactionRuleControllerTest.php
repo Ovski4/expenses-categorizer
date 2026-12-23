@@ -91,13 +91,31 @@ class SubCategoryTransactionRuleControllerTest extends WebTestCase
         $form = $crawler->selectButton('Save')->form();
         $this->assertSame('CLIMB UP PARIS', $form->getValues()['sub_category_transaction_rule[contains]']);
 
+        // The previous page is still known after an error
+        $form = $this->client->submit($form, ['sub_category_transaction_rule[amount]' => '-10'])->selectButton('Save')->form();
+
         $this->client->submit($form, [
+            'sub_category_transaction_rule[amount]' => '',
             'sub_category_transaction_rule[subCategory]' => (string) $this->subCategory->getId(),
         ]);
 
         // Back to the list the transaction was found in
         $this->assertResponseRedirects('http://localhost/transaction/?page=2');
         $this->assertSame(0, $this->findRule('CLIMB UP PARIS')?->getPriority());
+    }
+
+    public function testARuleCanHaveAnAmountOfZeroAndNoPreviousPage(): void
+    {
+        $this->client->request('GET', self::LIST_URL.'new');
+        $this->client->submitForm('Save', [
+            'sub_category_transaction_rule[contains]' => 'climb up',
+            'sub_category_transaction_rule[subCategory]' => (string) $this->subCategory->getId(),
+            'sub_category_transaction_rule[amount]' => '0',
+            'sub_category_transaction_rule[operator]' => Operator::LOWER_THAN_OR_EQUAL,
+        ]);
+
+        $this->assertResponseRedirects(self::LIST_URL);
+        $this->assertSame(0.0, $this->findRule('climb up')?->getAmount());
     }
 
     #[DataProvider('invalidAmountProvider')]

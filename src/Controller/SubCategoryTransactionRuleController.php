@@ -12,7 +12,6 @@ use Doctrine\Persistence\ManagerRegistry;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdaterInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -86,11 +85,12 @@ class SubCategoryTransactionRuleController extends AbstractController
 
             $referer = $request->request->getString('referer');
 
-            if (str_contains($referer, 'rule')) {
-                return $this->redirectToRoute('sub_category_transaction_rule_index');
+            // Back to the list the transaction was found in
+            if ($request->query->has('transaction') && '' !== $referer) {
+                return $this->redirect($referer);
             }
 
-            return new RedirectResponse($referer);
+            return $this->redirectToRoute('sub_category_transaction_rule_index');
         }
 
         return $this->render('sub_category_transaction_rule/new.html.twig', [

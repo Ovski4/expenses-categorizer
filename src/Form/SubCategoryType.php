@@ -4,7 +4,6 @@ namespace App\Form;
 
 use App\Entity\SubCategory;
 use App\Entity\TopCategory;
-use App\Entity\TransactionType;
 use App\Repository\TopCategoryRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -26,11 +25,6 @@ class SubCategoryType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $choices = [];
-        foreach (TransactionType::getAll() as $transactionType) {
-            $choices[$transactionType] = $transactionType;
-        }
-
         $builder
             ->add('nameEn', null, ['label' => 'Name in English', 'label_attr' => ['class' => 'flag-en']])
             ->add('nameFr', null, ['label' => 'Name in French', 'label_attr' => ['class' => 'flag-fr']])

@@ -5,7 +5,6 @@ namespace App\Tests\Services\Exporter;
 use App\Entity\Account;
 use App\Entity\Transaction;
 use App\Event\TransactionExportedEvent;
-use App\Event\TransactionsExportedEvent;
 use App\Services\ElasticsearchClientFactory;
 use App\Services\Exporter\ElasticsearchExporter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -88,7 +87,6 @@ class ElasticsearchExporterTest extends TestCase
         $this->dispatcher = new EventDispatcher();
         $eventNames = [
             TransactionExportedEvent::NAME,
-            TransactionsExportedEvent::NAME,
         ];
         foreach ($eventNames as $eventName) {
             $this->dispatcher->addListener($eventName, function (Event $event): void {
@@ -168,21 +166,22 @@ class ElasticsearchExporterTest extends TestCase
         $this->assertSame('id-2', $this->indexed[1]['id']);
     }
 
-    public function testTheExportAnnouncesEachTransactionThenTheEnd(): void
+    public function testEachExportedTransactionIsAnnouncedAndSavedAsSynced(): void
     {
         $biocoop = $this->createTransaction('id-1', 'Biocoop');
         $this->repository->method('findBy')->willReturn([$biocoop, $this->createTransaction('id-2', 'Payslip')]);
+        $this->entityManager->expects($this->once())->method('flush');
 
         $this->exporter->exportAllSync();
 
         $this->assertSame([
             TransactionExportedEvent::class,
             TransactionExportedEvent::class,
-            TransactionsExportedEvent::class,
         ], $this->getEventClasses());
 
         $exported = $this->events[0];
         $this->assertInstanceOf(TransactionExportedEvent::class, $exported);
+        $this->assertFalse($biocoop->getToSyncInElasticsearch());
         $this->assertSame($biocoop, $exported->getTransaction());
         $this->assertSame(['result' => 'created', '_id' => 'id-1'], $exported->getResponse());
     }
@@ -215,8 +214,10 @@ class ElasticsearchExporterTest extends TestCase
             ['index' => ['status' => 201, 'result' => 'created']],
         ]]);
         $exporter = $this->createExporter($client);
+        $rejected = $this->createTransaction('id-1', 'Biocoop');
         $accepted = $this->createTransaction('id-2', 'Payslip');
-        $this->repository->method('findBy')->willReturn([$this->createTransaction('id-1', 'Biocoop'), $accepted]);
+        $this->repository->method('findBy')->willReturn([$rejected, $accepted]);
+        $this->entityManager->expects($this->once())->method('flush');
 
         try {
             $exporter->exportAllSync();
@@ -232,6 +233,8 @@ class ElasticsearchExporterTest extends TestCase
         $exported = $this->events[0];
         $this->assertInstanceOf(TransactionExportedEvent::class, $exported);
         $this->assertSame($accepted, $exported->getTransaction());
+        $this->assertFalse($accepted->getToSyncInElasticsearch());
+        $this->assertTrue($rejected->getToSyncInElasticsearch());
     }
 
     public function testTransactionsAreSentInBatches(): void

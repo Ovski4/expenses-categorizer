@@ -4,7 +4,6 @@ namespace App\Services\Exporter;
 
 use App\Entity\Transaction;
 use App\Event\TransactionExportedEvent;
-use App\Event\TransactionsExportedEvent;
 use App\Services\ElasticsearchClientFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Elasticsearch\Client;
@@ -66,6 +65,7 @@ class ElasticsearchExporter
                 continue;
             }
 
+            $transaction->setToSyncInElasticsearch(false);
             $this->dispatcher->dispatch(
                 new TransactionExportedEvent($transaction, $item),
                 TransactionExportedEvent::NAME
@@ -87,14 +87,14 @@ class ElasticsearchExporter
             ->findBy(['toSyncInElasticsearch' => true])
         ;
 
-        foreach (array_chunk($transactions, self::BATCH_SIZE) as $batch) {
-            $this->exportBatch($batch);
+        try {
+            foreach (array_chunk($transactions, self::BATCH_SIZE) as $batch) {
+                $this->exportBatch($batch);
+            }
+        } finally {
+            // Also after an error: do not send again what was accepted
+            $this->entityManager->flush();
         }
-
-        $this->dispatcher->dispatch(
-            new TransactionsExportedEvent(),
-            TransactionsExportedEvent::NAME
-        );
     }
 
     private function createIndexIfNotExists(): void

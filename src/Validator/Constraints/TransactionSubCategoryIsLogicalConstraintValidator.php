@@ -26,9 +26,7 @@ class TransactionSubCategoryIsLogicalConstraintValidator extends ConstraintValid
             return;
         }
 
-        try {
-            $transaction->checkSubCategory();
-        } catch (\Exception $e) {
+        if (!$transaction->isSubCategoryLogical()) {
             $this->context
                 ->buildViolation($constraint->message)
                 ->setParameter('%sign%', $this->translator->trans($transaction->getAmount() > 0 ? 'positive' : 'negative'))
