@@ -25,7 +25,7 @@ class RuleOutcome
     public int $conflictCount = 0;
 
     /**
-     * @var array<string, SubCategoryTransactionRule> with the same priority, indexed by id
+     * @var array<string, SubCategoryTransactionRule> indexed by id
      */
     public array $conflictingRules = [];
 
@@ -42,22 +42,27 @@ class RuleOutcome
     public array $latest = [];
 
     /**
-     * @param non-empty-list<SubCategoryTransactionRule> $rivals of the rule for one transaction, all with the same priority
+     * @param SubCategoryTransactionRule[] $winners the rules that decide for one of the matches
      */
-    public function addRivals(SubCategoryTransactionRule $rule, array $rivals): void
+    public function addWinners(SubCategoryTransactionRule $rule, array $winners): void
     {
-        $rivalsById = [];
+        $rivals = [];
+        $subCategories = [];
 
-        foreach ($rivals as $rival) {
-            $rivalsById[(string) $rival->getId()] = $rival;
+        foreach ($winners as $winner) {
+            $subCategories[(string) $winner->getSubCategory()->getId()] = true;
+
+            if ($winner->getSubCategory() !== $rule->getSubCategory()) {
+                $rivals[(string) $winner->getId()] = $winner;
+            }
         }
 
-        if ($rivals[0]->getPriority() === $rule->getPriority()) {
+        if (count($subCategories) > 1) {
             ++$this->conflictCount;
-            $this->conflictingRules += $rivalsById;
-        } else {
+            $this->conflictingRules += $rivals;
+        } elseif ([] !== $rivals) {
             ++$this->overruledCount;
-            $this->overrulingRules += $rivalsById;
+            $this->overrulingRules += $rivals;
         }
     }
 }
