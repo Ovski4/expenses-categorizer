@@ -271,6 +271,14 @@ label.required:before {
     font-size: .9375rem;
 }
 
+.app-nav .languages img {
+    width: 1.125rem;
+    height: .75rem;
+    margin-right: .375rem;
+    vertical-align: baseline;
+    outline: 1px solid rgba(128, 128, 128, .4);
+}
+
 .app-nav .languages a[aria-current] {
     color: var(--ink);
     text-decoration: underline;

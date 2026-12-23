@@ -67,7 +67,7 @@
         </ul>
         <div class="languages">
             {% for locale, label in {'fr': 'Français', 'en': 'English'} %}
-                <a href="{{ path('set_locale', {'locale': locale}) }}" lang="{{ locale }}"{% if locale == app.request.locale %} aria-current="true"{% endif %}>{{ label }}</a>
+                <a href="{{ path('set_locale', {'locale': locale}) }}" lang="{{ locale }}"{% if locale == app.request.locale %} aria-current="true"{% endif %}><img src="/images/flag-{{ locale }}.svg" alt="">{{ label }}</a>
             {% endfor %}
         </div>
         <div class="version">
