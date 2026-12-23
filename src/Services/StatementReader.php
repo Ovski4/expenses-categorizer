@@ -27,30 +27,25 @@ class StatementReader
     public function read(AbstractFileParser $fileParser, array $statements, ?string $accountId): StatementImport
     {
         $import = new StatementImport();
-        $previousKeys = [];
+        $firstStatements = [];
 
-        foreach ($statements as $statement) {
+        foreach ($statements as $index => $statement) {
             $transactions = $this->parse($fileParser, $statement, $accountId);
 
             if ([] === $transactions) {
                 $import->emptyStatements[] = $statement;
             }
 
-            $keys = [];
-
             foreach ($transactions as $transaction) {
-                $key = $this->getKey($transaction);
-                $keys[$key] = true;
-
                 // Identical transactions are only expected inside a single statement
-                if (isset($previousKeys[$key]) || $this->transactionRepository->exists($transaction)) {
+                $firstStatement = $firstStatements[$this->getKey($transaction)] ??= $index;
+
+                if ($firstStatement !== $index || $this->transactionRepository->exists($transaction)) {
                     $import->existingTransactions[] = $transaction;
                 } else {
                     $import->newTransactions[] = $transaction;
                 }
             }
-
-            $previousKeys += $keys;
         }
 
         return $import;

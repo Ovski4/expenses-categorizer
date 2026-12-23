@@ -29,17 +29,12 @@
 
     <script type="text/javascript">
         const input = document.querySelector('.custom-file-input');
-        const chosenFiles = document.createElement('ul');
+        const chosenFiles = document.createElement('p');
         chosenFiles.className = 'chosen-files';
         input.parentNode.after(chosenFiles);
 
         input.addEventListener('change', () => {
-            chosenFiles.replaceChildren(...Array.from(input.files, (file) => {
-                const item = document.createElement('li');
-                item.textContent = file.name;
-
-                return item;
-            }));
+            chosenFiles.textContent = Array.from(input.files, (file) => file.name).join('\n');
         });
     </script>
 {% endblock %}

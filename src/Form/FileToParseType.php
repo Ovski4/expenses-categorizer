@@ -13,6 +13,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\All;
+use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -22,6 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class FileToParseType extends AbstractType
 {
+    private const MAX_FILES = 20;
+
     private TranslatorInterface $translator;
     private string $locale;
 
@@ -47,6 +50,8 @@ class FileToParseType extends AbstractType
                 'mapped' => false,
                 'constraints' => [
                     new NotBlank(),
+                    // Their names have to fit in the url of the next page
+                    new Count(max: self::MAX_FILES, maxMessage: 'statements.too_many'),
                     new All([
                         new File(
                             maxSize: '1024k',

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Account;
 use App\Entity\Transaction;
 use App\Exception\AccountNotFoundException;
 use App\Form\FileToParseType;
@@ -158,30 +159,30 @@ class TransactionImportController extends AbstractController
         $accounts = [];
 
         // The statements can cover several accounts
-        foreach ([...$import->existingTransactions, ...$import->newTransactions] as $index => $transaction) {
+        foreach ([...$import->existingTransactions, ...$import->newTransactions] as $transaction) {
+            /** @var Account $transactionAccount an imported transaction always has one */
             $transactionAccount = $transaction->getAccount();
-            $accountId = (string) $transactionAccount->getId();
-            $accounts[$accountId] ??= [
-                'account' => $transactionAccount,
-                'balance' => $transactionRepository->getBalanceByAccount($transactionAccount),
-                'newAmount' => 0,
-                'newCount' => 0,
-                'toCategorizeCount' => 0,
-            ];
-
-            if ($index >= count($import->existingTransactions)) {
-                $accounts[$accountId]['newAmount'] += $transaction->getAmount();
-                ++$accounts[$accountId]['newCount'];
-                $accounts[$accountId]['toCategorizeCount'] += $transaction->isCategorized() ? 0 : 1;
-            }
+            $accounts[(string) $transactionAccount->getId()] = $transactionAccount;
         }
+
+        $summaries = array_map(function (Account $account) use ($import, $transactionRepository) {
+            $transactions = array_filter($import->newTransactions, fn (Transaction $transaction) => $transaction->getAccount() === $account);
+
+            return [
+                'account' => $account,
+                'balance' => $transactionRepository->getBalanceByAccount($account),
+                'newAmount' => array_sum(array_map(fn (Transaction $transaction) => $transaction->getAmount(), $transactions)),
+                'newCount' => count($transactions),
+                'toCategorizeCount' => count(array_filter($transactions, fn (Transaction $transaction) => !$transaction->isCategorized())),
+            ];
+        }, $accounts);
 
         return $this->render('transaction/import/validate_transactions.html.twig', [
             'existingTransactions' => $import->existingTransactions,
             'newTransactions' => $import->newTransactions,
             'emptyFiles' => array_map(StatementUploader::getOriginalName(...), $import->emptyStatements),
             'fileCount' => count($statements),
-            'accounts' => $accounts,
+            'accounts' => $summaries,
             'parserLabel' => $fileParser->getLabel(),
         ]);
     }

@@ -528,13 +528,8 @@ label.flag-fr:after {
 
 .chosen-files {
     margin: .75rem 0 0;
-    padding: 0;
-    list-style: none;
     overflow-wrap: anywhere;
-}
-
-.chosen-files li + li {
-    margin-top: .25rem;
+    white-space: pre-line;
 }
 
 .upload-form .custom-file-input:focus ~ .custom-file-label {

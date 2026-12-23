@@ -56,27 +56,19 @@ class StatementUploadTest extends WebTestCase
 
     public function testSeveralStatementsAreUploadedAtOnce(): void
     {
-        $files = [];
-
-        foreach (['november', 'december'] as $month) {
-            $path = $this->directory.'/'.$month.'.pdf';
-            file_put_contents($path, "%PDF-1.4\n%%EOF\n");
-            $files[] = new UploadedFile($path, $month.'.pdf', test: true);
-        }
-
-        $token = $this->client->request('GET', '/transaction/import/n26/upload')
-            ->filter('[name="file_to_parse[_token]"]')->attr('value');
-        $this->client->request(
-            'POST',
-            '/transaction/import/n26/upload',
-            ['file_to_parse' => ['_token' => $token]],
-            ['file_to_parse' => ['statements' => $files]]
-        );
+        $this->uploadSeveral(['november', 'december']);
 
         $this->assertSame(
             ['november.pdf', 'december.pdf'],
             array_map(StatementUploader::getOriginalName(...), $this->getUploadedStatements())
         );
+    }
+
+    public function testTooManyStatementsAreRejected(): void
+    {
+        $this->uploadSeveral(array_map(strval(...), range(1, 21)));
+
+        $this->assertSelectorTextContains('.upload-form', 'You can import up to 20 files at once.');
     }
 
     public function testAFileIsRequired(): void
@@ -117,6 +109,28 @@ class StatementUploadTest extends WebTestCase
         $this->client->request('GET', '/transaction/import/unknown/upload');
 
         $this->assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * @param string[] $names
+     */
+    private function uploadSeveral(array $names): void
+    {
+        $files = array_map(function (string $name) {
+            $path = $this->directory.'/'.$name.'.pdf';
+            file_put_contents($path, "%PDF-1.4\n%%EOF\n");
+
+            return new UploadedFile($path, $name.'.pdf', test: true);
+        }, $names);
+
+        $token = $this->client->request('GET', '/transaction/import/n26/upload')
+            ->filter('[name="file_to_parse[_token]"]')->attr('value');
+        $this->client->request(
+            'POST',
+            '/transaction/import/n26/upload',
+            ['file_to_parse' => ['_token' => $token]],
+            ['file_to_parse' => ['statements' => $files]]
+        );
     }
 
     /**

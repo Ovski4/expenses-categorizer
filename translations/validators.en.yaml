@@ -3,3 +3,4 @@ transaction_sub_category.is_logical: The value of the transaction amount (%sign%
 rule_sub_category.is_logical: The value of the amount (%sign%) and the selected sub category (a %transaction_type% category) does not make sense.
 rule.is_complete: A rule must have both operator and amount set or none.
 rule.already_exists: A rule with the same values of contains and sub category already exists.
+statements.too_many: You can import up to {{ limit }} files at once.
