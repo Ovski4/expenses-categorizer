@@ -35,9 +35,14 @@ class SubCategoryTransactionRuleType extends AbstractType
         }
 
         $builder
-            ->add('contains')
+            ->add('contains', null, [
+                'help' => 'Part of the label. Case and accents are ignored.',
+                'help_attr' => ['aria-live' => 'polite'],
+                'empty_data' => '',
+            ])
             ->add('subCategory', EntityType::class, [
                 'class' => SubCategory::class,
+                'placeholder' => 'Select a category',
                 'query_builder' => fn (SubCategoryRepository $repository) => $repository->createSortedQueryBuilder(),
                 'group_by' => function ($choice) {
                     return $this->translator->trans($choice->getTransactionType());

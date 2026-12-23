@@ -28,6 +28,10 @@
                     <dd class="new-count">{{ summary.newCount }}</dd>
                 </div>
                 <div>
+                    <dt>{% trans %}To categorize{% endtrans %}</dt>
+                    <dd class="to-categorize-count">{{ summary.toCategorizeCount }}</dd>
+                </div>
+                <div>
                     <dt>{% trans %}Amount{% endtrans %}</dt>
                     <dd class="amount">{{ summary.newAmount|money(summary.account.currency) }}</dd>
                 </div>
@@ -86,6 +90,7 @@
                     <th scope="col">{% trans %}Label{% endtrans %}</th>
                     <th scope="col">{% trans %}Created at{% endtrans %}</th>
                     <th scope="col">{% trans %}Account{% endtrans %}</th>
+                    <th scope="col" class="sub-category-column">{% trans %}Sub category{% endtrans %}</th>
                     <th scope="col" class="amount">{% trans %}Amount{% endtrans %}</th>
                 </tr>
             </thead>
@@ -101,11 +106,11 @@
                 {% endfor %}
                 <tbody>
                     <tr class="section-heading">
-                        <th scope="rowgroup" colspan="3">{{ section.title|trans }}</th>
+                        <th scope="rowgroup" colspan="4">{{ section.title|trans }}</th>
                         <td class="amount">{{ include('_totals.html.twig', {'totals': totals}) }}</td>
                     </tr>
                     {% for transaction in section.items %}
-                        {{ include('transaction/import/_row.html.twig', {'transaction': transaction, 'class': section.class}) }}
+                        {{ include('transaction/import/_row.html.twig', {'transaction': transaction, 'class': section.class, 'several_accounts': accounts|length > 1}) }}
                     {% endfor %}
                 </tbody>
             {% endfor %}

@@ -1,0 +1,55 @@
+{% if preview %}
+    {% set summary = 'rule_matches'|trans({'%count%': preview.count}) %}
+    {% if preview.conflictCount > 0 %}
+        {% set summary = summary ~ ', ' ~ 'conflict_count'|trans({'%count%': preview.conflictCount}) %}
+    {% endif %}
+    <section data-summary="{{ summary }}">
+        {% if preview.count > 0 %}
+            <h2>{% trans %}Matching transactions{% endtrans %}</h2>
+            <div class="preview-help">
+                {% if preview.manualCount + preview.conflictCount + preview.overruledCount == 0 %}
+                    <p>{% trans %}They are categorized when you save the rule.{% endtrans %}</p>
+                {% else %}
+                    <p>{% trans %}They are categorized when you save the rule, except:{% endtrans %}</p>
+                    <ul>
+                        {% if preview.manualCount > 0 %}
+                            <li>{{ 'rule_manual_matches'|trans({'%count%': preview.manualCount}) }}</li>
+                        {% endif %}
+                        {% if preview.overruledCount > 0 %}
+                            <li>
+                                {{ 'rule_overruled_matches'|trans({'%count%': preview.overruledCount}) }}
+                                {{ include('sub_category_transaction_rule/_rivals.html.twig', {'rules': preview.overrulingRules}) }}
+                            </li>
+                        {% endif %}
+                        {% if preview.conflictCount > 0 %}
+                            <li class="preview-conflict">
+                                {{ 'rule_conflicting_matches'|trans({'%count%': preview.conflictCount}) }}
+                                {{ include('sub_category_transaction_rule/_rivals.html.twig', {'rules': preview.conflictingRules}) }}
+                                {% trans %}Raise the priority of the one that should win.{% endtrans %}
+                            </li>
+                        {% endif %}
+                    </ul>
+                {% endif %}
+            </div>
+            <ul class="expenses mt-2">
+                {% for transaction in preview.latest %}
+                    <li>
+                        <span class="text-truncate">{{ transaction.label|capitalize }}</span>
+                        <span class="amount">{{ transaction.amount|signed_money(transaction.account.currency ?? null) }}</span>
+                        <small>
+                            {% if transaction.subCategory is null %}
+                                {%- trans %}To categorize{% endtrans -%}
+                            {% else %}
+                                {{- include('_sub_category.html.twig', {'sub_category': transaction.subCategory}) -}}
+                            {% endif %},
+                            {{ transaction.createdAt|localized_date('d MMM y') }}
+                        </small>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if preview.count > preview.latest|length %}
+                <small class="text-muted">{{ 'more_transactions'|trans({'%count%': preview.count - preview.latest|length}) }}</small>
+            {% endif %}
+        {% endif %}
+    </section>
+{% endif %}

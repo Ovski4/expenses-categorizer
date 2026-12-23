@@ -30,6 +30,9 @@ class TransactionCategorizer
         $this->dispatcher = $dispatcher;
     }
 
+    /**
+     * Nothing is saved here: flushing (and persisting a new transaction) is up to the caller.
+     */
     public function categorizeOne(Transaction $transaction): void
     {
         try {
@@ -46,7 +49,6 @@ class TransactionCategorizer
         if (null !== $newSubCategory) {
             $oldSubCategory = $transaction->getSubCategory();
             $transaction->setSubCategory($newSubCategory);
-            $this->entityManager->persist($transaction);
 
             if (null === $oldSubCategory) {
                 $this->dispatcher->dispatch(

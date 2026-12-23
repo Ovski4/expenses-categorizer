@@ -530,6 +530,45 @@ label.flag-fr:after {
     border-color: var(--button);
 }
 
+/* The rule being written, then what it matches */
+@media (min-width: 992px) {
+    .rule-form {
+        display: grid;
+        grid-template-columns: 35rem minmax(0, 32rem);
+        gap: 3rem;
+        align-items: start;
+    }
+}
+
+#rule-preview h2 {
+    margin: 0 0 .25rem;
+    font-size: 1.125rem;
+}
+
+.preview-help {
+    color: var(--ink-muted);
+    font-size: .875rem;
+}
+
+.preview-help p {
+    margin: 0;
+}
+
+.preview-help ul {
+    margin: .25rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.preview-conflict {
+    color: var(--ink);
+    font-weight: 500;
+}
+
+#rule-form .has-matches {
+    color: var(--ink) !important;
+    font-weight: 500;
+}
+
 .form-footer {
     display: flex;
     flex-wrap: wrap;
@@ -1389,6 +1428,13 @@ label.flag-fr:after {
         color: var(--ink-muted);
         font-size: .875rem;
         text-align: right;
+    }
+
+    #main .list-table .item-account {
+        display: block;
+        grid-area: 3 / 1 / 4 / 4;
+        color: var(--ink-muted);
+        font-size: .875rem;
     }
 
     /* No actions: the amounts go up to the edge */
