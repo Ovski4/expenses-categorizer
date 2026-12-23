@@ -15,8 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
- * The "export transactions to elasticsearch" page, submitted without the web
- * socket (the fallback the page uses when the socket cannot be opened).
+ * The "export transactions to elasticsearch" page.
  * Elasticsearch itself is replaced by a fake client.
  */
 class TransactionElasticsearchExportTest extends WebTestCase

@@ -11,16 +11,13 @@ use App\Entity\TransactionType;
 use App\Event\TransactionCategorizedEvent;
 use App\Event\TransactionCategoryChangedEvent;
 use App\Event\TransactionMatchesMultipleRulesEvent;
-use App\Event\TransactionsCategorizedEvent;
 use App\Exception\TransactionMatchesMultipleRulesException;
 use App\Repository\TransactionRepository;
-use App\Services\ConnectionKeeper;
 use App\Services\RuleChecker;
 use App\Services\TransactionCategorizer;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use React\EventLoop\StreamSelectLoop;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Contracts\EventDispatcher\Event;
 
@@ -31,8 +28,6 @@ class TransactionCategorizerTest extends TestCase
     private EntityManagerInterface&MockObject $entityManager;
 
     private TransactionRepository&MockObject $transactionRepository;
-
-    private ConnectionKeeper&MockObject $connectionKeeper;
 
     private TransactionCategorizer $categorizer;
 
@@ -48,14 +43,12 @@ class TransactionCategorizerTest extends TestCase
         $this->ruleChecker = $this->createMock(RuleChecker::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->transactionRepository = $this->createMock(TransactionRepository::class);
-        $this->connectionKeeper = $this->createMock(ConnectionKeeper::class);
 
         $dispatcher = new EventDispatcher();
         $eventNames = [
             TransactionCategorizedEvent::NAME,
             TransactionCategoryChangedEvent::NAME,
             TransactionMatchesMultipleRulesEvent::NAME,
-            TransactionsCategorizedEvent::NAME,
         ];
         foreach ($eventNames as $eventName) {
             $dispatcher->addListener($eventName, function (Event $event): void {
@@ -68,7 +61,6 @@ class TransactionCategorizerTest extends TestCase
             $this->entityManager,
             $this->transactionRepository,
             $dispatcher,
-            $this->connectionKeeper,
         );
     }
 
@@ -183,52 +175,5 @@ class TransactionCategorizerTest extends TestCase
         $this->assertSame($groceries, $biocoop->getSubCategory());
         $this->assertNull($unknown->getSubCategory());
         $this->assertCount(1, $this->events);
-    }
-
-    public function testCategorizeAllAsyncSpreadsTheWorkOverTheLoopAndEndsWithAGlobalEvent(): void
-    {
-        $biocoop = $this->createTransaction('Biocoop');
-        $carrefour = $this->createTransaction('Carrefour');
-        $groceries = $this->createSubCategory('Groceries');
-        $this->transactionRepository
-            ->method('findAllNotManuallyCategorized')
-            ->willReturn([$biocoop, $carrefour]);
-        $this->ruleChecker->method('getMatchingSubCategory')->willReturn($groceries);
-
-        // The web socket server is a long-running process: the database connection
-        // may have dropped and the rules may have changed since it started.
-        $this->connectionKeeper->expects($this->once())->method('keepAlive');
-        $this->entityManager->expects($this->once())->method('clear');
-        $this->ruleChecker->expects($this->once())->method('setRules');
-        $this->entityManager->expects($this->once())->method('flush');
-
-        $loop = new StreamSelectLoop();
-        $this->categorizer->categorizeAllAsync($loop);
-
-        // Nothing happens until the loop gets a chance to run.
-        $this->assertNull($biocoop->getSubCategory());
-        $this->assertCount(0, $this->events);
-
-        $loop->run();
-
-        $this->assertSame($groceries, $biocoop->getSubCategory());
-        $this->assertSame($groceries, $carrefour->getSubCategory());
-        $this->assertCount(3, $this->events);
-        $this->assertInstanceOf(TransactionCategorizedEvent::class, $this->events[0]);
-        $this->assertInstanceOf(TransactionCategorizedEvent::class, $this->events[1]);
-        $this->assertInstanceOf(TransactionsCategorizedEvent::class, $this->events[2]);
-    }
-
-    public function testCategorizeAllAsyncWithNoTransactionStillEndsWithTheGlobalEvent(): void
-    {
-        $this->transactionRepository->method('findAllNotManuallyCategorized')->willReturn([]);
-        $this->entityManager->expects($this->once())->method('flush');
-
-        $loop = new StreamSelectLoop();
-        $this->categorizer->categorizeAllAsync($loop);
-        $loop->run();
-
-        $this->assertCount(1, $this->events);
-        $this->assertInstanceOf(TransactionsCategorizedEvent::class, $this->events[0]);
     }
 }

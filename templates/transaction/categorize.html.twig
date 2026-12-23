@@ -11,24 +11,24 @@
         <h1>{% trans %}Categorize transactions{% endtrans %}</h1>
     </div>
 
-    <form method="post" action="{{ path('transaction_categorize') }}">
+    <form method="post" action="{{ path('transaction_categorize') }}" data-loading-label="{% trans %}Categorizing{% endtrans %}...">
         <input type="hidden" name="_method" value="PATCH">
         <button class="btn btn-primary">{% trans %}Categorize transactions from rules{% endtrans %}</button>
     </form>
 
-    <table class="table table-cards" {{ transactions is defined ? 'table' : 'style="display: none"' }}>
-        <thead>
-            <tr>
-                <th>{% trans %}Label{% endtrans %}</th>
-                <th>{% trans %}Date{% endtrans %}</th>
-                <th class="amount">{% trans %}Amount{% endtrans %}</th>
-                <th>{% trans %}Type{% endtrans %}</th>
-                <th>{% trans %}Sub category{% endtrans %}</th>
-                <th>{% trans %}Actions{% endtrans %}</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% if transactions is defined %}
+    {% if transactions is defined %}
+        <table class="table table-cards">
+            <thead>
+                <tr>
+                    <th>{% trans %}Label{% endtrans %}</th>
+                    <th>{% trans %}Date{% endtrans %}</th>
+                    <th class="amount">{% trans %}Amount{% endtrans %}</th>
+                    <th>{% trans %}Type{% endtrans %}</th>
+                    <th>{% trans %}Sub category{% endtrans %}</th>
+                    <th>{% trans %}Actions{% endtrans %}</th>
+                </tr>
+            </thead>
+            <tbody>
             {% for error in errors %}
                 <tr>
                     <td>{{ error.transaction.label | capitalize }}</td>
@@ -72,156 +72,16 @@
                     <td colspan="6">{% trans %}No transaction categorized{% endtrans %}</td>
                 </tr>
             {% endfor %}
-        {% endif %}
-        </tbody>
-    </table>
+            </tbody>
+        </table>
+    {% endif %}
 
 {% endblock %}
 
 {% block javascripts %}
-
     {{ parent() }}
-
-    <script type="text/javascript">
-
-        const fadeIn = (el, time) => {
-            el.style.opacity = 0;
-            let last = +new Date();
-            const tick = () => {
-                el.style.opacity = +el.style.opacity + (new Date() - last) / time;
-                last = +new Date();
-
-                if (+el.style.opacity < 1) {
-                    (window.requestAnimationFrame && requestAnimationFrame(tick)) || setTimeout(tick, 16);
-                }
-            };
-
-            tick();
-        }
-
-        const createLastTableRow = (message) => {
-            const tr = document.createElement('tr');
-            tr.style.opacity = 0;
-            tr.innerHTML = `<tr><td colspan="6">{% trans %}No more transactions to categorize{% endtrans %}</td></tr>`;
-            document.querySelector('table tbody').appendChild(tr);
-
-            return tr;
-        }
-
-        const createSuccessTableRow = (message) => {
-
-            let transaction;
-            if (typeof message.data.transaction !== 'undefined') {
-                transaction = message.data.transaction;
-                transaction.sub_category =
-                    message.data.old_sub_category +
-                    ' -> ' +
-                    transaction.sub_category
-                ;
-            } else {
-                transaction = message.data;
-            }
-
-            const tr = document.createElement('tr');
-            tr.style.opacity = 0;
-            tr.innerHTML = `
-                <td>${transaction.label}</td>
-                <td data-label="{{ 'Date'|trans }}">${transaction.created_at.substring(0, 10)}</td>
-                <td class="amount${transaction.amount > 0 ? ' amount-positive' : ''}" data-label="{{ 'Amount'|trans }}">${transaction.amount}</td>
-                <td data-label="{{ 'Type'|trans }}">${transaction.type}</td>
-                <td class="table-info">${transaction.sub_category}</td>
-                <td class="actions">
-                    <a class="icon-button" href="/transaction/${transaction.id}/edit" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}">
-                        <i class="fas fa-edit" aria-hidden="true"></i>
-                    </a>
-                </td>`
-            ;
-            document.querySelector('table tbody').appendChild(tr);
-
-            return tr;
-        }
-
-        const createErrorTableRow = (message) => {
-            const tr = document.createElement('tr');
-            tr.style.opacity = 0;
-            tr.innerHTML = `
-                <td>${message.data.transaction.label}</td>
-                <td data-label="{{ 'Date'|trans }}">${message.data.transaction.created_at.substring(0, 10)}</td>
-                <td class="amount${message.data.transaction.amount > 0 ? ' amount-positive' : ''}" data-label="{{ 'Amount'|trans }}">${message.data.transaction.amount}</td>
-                <td data-label="{{ 'Type'|trans }}">${message.data.transaction.type}</td>
-                <td class="table-danger">{% trans %}Multiple rules with identical priorities match this transaction{% endtrans %}<ul></ul></td>
-                <td class="actions">
-                    <a class="icon-button" href="/transaction/${message.data.transaction.id}/edit" title="{{ 'Edit'|trans }}" aria-label="{{ 'Edit'|trans }}">
-                        <i class="fas fa-edit" aria-hidden="true"></i>
-                    </a>
-                </td>`
-            ;
-
-            document.querySelector('table tbody').appendChild(tr);
-
-            const ul = tr.querySelector('table tbody .table-danger ul');
-            for (let i = 0; i < message.data.rules.length; i++) {
-                const rule = message.data.rules[i];
-                ul.innerHTML += `<li>
-                    <a href="/sub/category/transaction/rule/${rule.id}/edit">
-                        ${rule.sub_category} - {% trans %} rule{% endtrans %} ${i+1}
-                    </a>
-                </li>`;
-            }
-
-            return tr;
-        }
-
-        const form = document.querySelector('form[action="/transaction/categorize"]');
-
-        window.addEventListener('load', () => {
-            form.querySelector('button').addEventListener('click', (event) => {
-                event.preventDefault();
-                const button = event.target;
-                button.disabled = true;
-
-                const hiddenTable = document.querySelector('table[style="display: none"]');
-                if (hiddenTable) {
-                    hiddenTable.style.display = '';
-                }
-
-                document.querySelector('table tbody').innerHTML = '<tr><td colspan="6">{% trans %}Categorizing{% endtrans %}...</td></tr>';
-
-                var ws = new WebSocket('ws{% if app.environment == "prod" %}s{% endif %}://{{ app_domain }}/web-socket/');
-
-                ws.onopen = () => {
-                    ws.send('categorize_transactions');
-                };
-
-                ws.onmessage = (event) => {
-                    try {
-                        const message = JSON.parse(event.data);
-                        if (message.topic === 'single_transaction.categorized') {
-                            const tr = createSuccessTableRow(message);
-                            fadeIn(tr, 1000);
-                        } else if (message.topic === 'transactions.categorized') {
-                            const tr = createLastTableRow(message);
-                            fadeIn(tr, 1000);
-                            button.disabled = false;
-                            ws.close();
-                        } else if (message.topic === 'single_transaction.matches_multiple_rules') {
-                            const tr = createErrorTableRow(message);
-                            fadeIn(tr, 1000);
-                        } else if (message.topic === 'single_transaction.category_changed') {
-                            const tr = createSuccessTableRow(message);
-                            fadeIn(tr, 1000);
-                        }
-                    } catch (e) {
-                        console.log(e);
-                        console.log(event.data);
-                    }
-                };
-
-                ws.onerror = () => {
-                    form.submit();
-                };
-            });
-        });
+    <script type="module">
+        import lib from '/js/loading_form.js';
+        lib.init();
     </script>
-
 {% endblock %}

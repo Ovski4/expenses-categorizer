@@ -74,24 +74,6 @@ class SubCategoryTransactionRule
         }
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function toArray(): array
-    {
-        $array = [
-            'id' => $this->id,
-            'contains' => $this->contains,
-            'operator' => $this->operator,
-            'amount' => $this->amount,
-            'sub_category' => $this->subCategory->getName(),
-            'type' => $this->getTransactionType(),
-            'priority' => $this->getPriority(),
-        ];
-
-        return $array;
-    }
-
     public function getId(): ?string
     {
         return $this->id;

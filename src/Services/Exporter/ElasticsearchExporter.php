@@ -5,12 +5,9 @@ namespace App\Services\Exporter;
 use App\Entity\Transaction;
 use App\Event\TransactionExportedEvent;
 use App\Event\TransactionsExportedEvent;
-use App\Event\TransactionsExportingEvent;
-use App\Services\ConnectionKeeper;
 use App\Services\ElasticsearchClientFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Elasticsearch\Client;
-use React\EventLoop\LoopInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
@@ -26,20 +23,17 @@ class ElasticsearchExporter
      */
     private $client;
     private EventDispatcherInterface $dispatcher;
-    private ConnectionKeeper $connectionKeeper;
     private ElasticsearchClientFactory $clientFactory;
 
     public function __construct(
         EventDispatcherInterface $dispatcher,
         EntityManagerInterface $entityManager,
         ParameterBagInterface $params,
-        ConnectionKeeper $connectionKeeper,
         ElasticsearchClientFactory $clientFactory,
     ) {
         $this->elasticsearchIndex = $params->get('app.elasticsearch_index');
         $this->entityManager = $entityManager;
         $this->dispatcher = $dispatcher;
-        $this->connectionKeeper = $connectionKeeper;
         $this->clientFactory = $clientFactory;
     }
 
@@ -96,11 +90,6 @@ class ElasticsearchExporter
             ->findBy(['toSyncInElasticsearch' => true])
         ;
 
-        $this->dispatcher->dispatch(
-            new TransactionsExportingEvent(count($transactions)),
-            TransactionsExportingEvent::NAME
-        );
-
         foreach (array_chunk($transactions, self::BATCH_SIZE) as $batch) {
             $this->exportBatch($batch);
         }
@@ -109,53 +98,6 @@ class ElasticsearchExporter
             new TransactionsExportedEvent(),
             TransactionsExportedEvent::NAME
         );
-    }
-
-    /**
-     * @param Transaction[]           $transactions
-     * @param array<string, \Closure> $listeners
-     */
-    public function exportInNextTick(LoopInterface $loop, array $transactions, array $listeners): void
-    {
-        $loop->futureTick(function () use ($loop, $transactions, $listeners) {
-            if (count($transactions) > 0) {
-                $this->exportBatch(array_splice($transactions, 0, self::BATCH_SIZE));
-                $this->exportInNextTick($loop, $transactions, $listeners);
-            } else {
-                $this->dispatcher->dispatch(
-                    new TransactionsExportedEvent(),
-                    TransactionsExportedEvent::NAME
-                );
-
-                foreach ($listeners as $eventName => $listener) {
-                    $this->dispatcher->removeListener($eventName, $listener);
-                }
-            }
-        });
-    }
-
-    /**
-     * @param array<string, \Closure> $listeners
-     */
-    public function exportAllAsync(LoopInterface $loop, array $listeners): void
-    {
-        $this->client = $this->clientFactory->create();
-        $this->createIndexIfNotExists();
-
-        $this->connectionKeeper->keepAlive();
-        $this->entityManager->clear();
-
-        $transactions = $this->entityManager
-            ->getRepository(Transaction::class)
-            ->findBy(['toSyncInElasticsearch' => true])
-        ;
-
-        $this->dispatcher->dispatch(
-            new TransactionsExportingEvent(count($transactions)),
-            TransactionsExportingEvent::NAME
-        );
-
-        $this->exportInNextTick($loop, $transactions, $listeners);
     }
 
     private function createIndexIfNotExists(): void

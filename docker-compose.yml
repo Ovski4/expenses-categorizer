@@ -29,7 +29,6 @@ services:
       args:
         XDEBUG: ${XDEBUG:-FALSE}
     environment:
-      APP_DOMAIN: localhost
       MYSQL_USER: expenses_categorizer
       MYSQL_DATABASE: expenses_categorizer
       MYSQL_PASSWORD: expenses_categorizer
@@ -50,27 +49,6 @@ services:
     volumes:
       - statements:/var/statements
 
-  web_socket:
-    build:
-      context: ./
-      dockerfile: ./docker/build/php/Dockerfile
-      args:
-        XDEBUG: ${XDEBUG:-FALSE}
-    volumes:
-      - ./:/var/www/html
-      - composer:/root/.composer
-    depends_on:
-      - mysql
-      - php
-    command: php bin/console app:start-web-socket-server
-    environment:
-      MYSQL_USER: expenses_categorizer
-      MYSQL_DATABASE: expenses_categorizer
-      MYSQL_PASSWORD: expenses_categorizer
-      MYSQL_HOST: mysql
-      APP_ENV: dev
-      LOCALE: en
-
   nginx:
     build:
       context: ./
@@ -79,6 +57,5 @@ services:
       - ./:/var/www/html
     depends_on:
       - php
-      - web_socket
     ports:
       - 80:80

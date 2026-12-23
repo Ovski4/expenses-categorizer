@@ -6,8 +6,6 @@ use App\Entity\Account;
 use App\Entity\Transaction;
 use App\Event\TransactionExportedEvent;
 use App\Event\TransactionsExportedEvent;
-use App\Event\TransactionsExportingEvent;
-use App\Services\ConnectionKeeper;
 use App\Services\ElasticsearchClientFactory;
 use App\Services\Exporter\ElasticsearchExporter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,7 +14,6 @@ use Elasticsearch\Client;
 use Elasticsearch\Namespaces\IndicesNamespace;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use React\EventLoop\StreamSelectLoop;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Contracts\EventDispatcher\Event;
@@ -33,8 +30,6 @@ class ElasticsearchExporterTest extends TestCase
      * @var EntityRepository<Transaction>&MockObject
      */
     private EntityRepository&MockObject $repository;
-
-    private ConnectionKeeper&MockObject $connectionKeeper;
 
     private EventDispatcher $dispatcher;
 
@@ -90,11 +85,8 @@ class ElasticsearchExporterTest extends TestCase
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager->method('getRepository')->with(Transaction::class)->willReturn($this->repository);
 
-        $this->connectionKeeper = $this->createMock(ConnectionKeeper::class);
-
         $this->dispatcher = new EventDispatcher();
         $eventNames = [
-            TransactionsExportingEvent::NAME,
             TransactionExportedEvent::NAME,
             TransactionsExportedEvent::NAME,
         ];
@@ -119,7 +111,6 @@ class ElasticsearchExporterTest extends TestCase
                 'app.elasticsearch_host' => 'elasticsearch:9200',
                 'app.elasticsearch_index' => 'transactions',
             ]),
-            $this->connectionKeeper,
             $clientFactory,
         );
     }
@@ -177,7 +168,7 @@ class ElasticsearchExporterTest extends TestCase
         $this->assertSame('id-2', $this->indexed[1]['id']);
     }
 
-    public function testTheExportAnnouncesTheCountThenEachTransactionThenTheEnd(): void
+    public function testTheExportAnnouncesEachTransactionThenTheEnd(): void
     {
         $biocoop = $this->createTransaction('id-1', 'Biocoop');
         $this->repository->method('findBy')->willReturn([$biocoop, $this->createTransaction('id-2', 'Payslip')]);
@@ -185,17 +176,12 @@ class ElasticsearchExporterTest extends TestCase
         $this->exporter->exportAllSync();
 
         $this->assertSame([
-            TransactionsExportingEvent::class,
             TransactionExportedEvent::class,
             TransactionExportedEvent::class,
             TransactionsExportedEvent::class,
         ], $this->getEventClasses());
 
-        $exporting = $this->events[0];
-        $this->assertInstanceOf(TransactionsExportingEvent::class, $exporting);
-        $this->assertSame(2, $exporting->getTransactionCount());
-
-        $exported = $this->events[1];
+        $exported = $this->events[0];
         $this->assertInstanceOf(TransactionExportedEvent::class, $exported);
         $this->assertSame($biocoop, $exported->getTransaction());
         $this->assertSame(['result' => 'created', '_id' => 'id-1'], $exported->getResponse());
@@ -217,7 +203,7 @@ class ElasticsearchExporterTest extends TestCase
         }
 
         // The transaction is not announced as exported, so it keeps its "to sync" flag.
-        $this->assertSame([TransactionsExportingEvent::class], $this->getEventClasses());
+        $this->assertSame([], $this->getEventClasses());
     }
 
     public function testARejectedTransactionStopsTheExportWithoutHidingTheAcceptedOnes(): void
@@ -240,10 +226,10 @@ class ElasticsearchExporterTest extends TestCase
         }
 
         $this->assertSame(
-            [TransactionsExportingEvent::class, TransactionExportedEvent::class],
+            [TransactionExportedEvent::class],
             $this->getEventClasses()
         );
-        $exported = $this->events[1];
+        $exported = $this->events[0];
         $this->assertInstanceOf(TransactionExportedEvent::class, $exported);
         $this->assertSame($accepted, $exported->getTransaction());
     }
@@ -298,45 +284,5 @@ class ElasticsearchExporterTest extends TestCase
         $exporter->exportAllSync();
 
         $this->assertCount(1, $this->indexed);
-    }
-
-    public function testTheAsyncExportSpreadsTheWorkOverTheLoopThenRemovesItsListeners(): void
-    {
-        $this->repository->method('findBy')->willReturn([
-            $this->createTransaction('id-1', 'Biocoop'),
-            $this->createTransaction('id-2', 'Payslip'),
-        ]);
-
-        // The web socket server is a long-running process: the database connection
-        // may have dropped, and entities loaded by an earlier export may be stale.
-        $this->connectionKeeper->expects($this->once())->method('keepAlive');
-        $this->entityManager->expects($this->once())->method('clear');
-
-        // What a web socket handler registers for the time of one export.
-        $listenerCalls = 0;
-        $listeners = [
-            TransactionExportedEvent::NAME => function () use (&$listenerCalls): void {
-                ++$listenerCalls;
-            },
-        ];
-        $this->dispatcher->addListener(TransactionExportedEvent::NAME, $listeners[TransactionExportedEvent::NAME]);
-
-        $loop = new StreamSelectLoop();
-        $this->exporter->exportAllAsync($loop, $listeners);
-
-        // Only the count is announced until the loop gets a chance to run.
-        $this->assertSame([], $this->indexed);
-        $this->assertSame([TransactionsExportingEvent::class], $this->getEventClasses());
-
-        $loop->run();
-
-        $this->assertCount(2, $this->indexed);
-        $this->assertSame(2, $listenerCalls);
-        $this->assertSame(TransactionsExportedEvent::class, $this->getEventClasses()[3]);
-        // Left in place, the listener would run twice during the next export.
-        $this->assertNotContains(
-            $listeners[TransactionExportedEvent::NAME],
-            $this->dispatcher->getListeners(TransactionExportedEvent::NAME)
-        );
     }
 }
