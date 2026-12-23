@@ -1,151 +1,60 @@
-Expenses categorizer
-====================
+# Expenses categorizer
 
-![PHPUnit build Status](https://github.com/Ovski4/expenses-categorizer/actions/workflows/run-phpunit-and-build-coverage-report.yml/badge.svg) [![Coverage Status](https://coveralls.io/repos/github/Ovski4/expenses-categorizer/badge.svg?branch=master)](https://coveralls.io/github/Ovski4/expenses-categorizer?branch=master)
+![Tests](https://github.com/Ovski4/expenses-categorizer/actions/workflows/run-phpunit-and-build-coverage-report.yml/badge.svg) [![Coverage](https://coveralls.io/repos/github/Ovski4/expenses-categorizer/badge.svg?branch=master)](https://coveralls.io/github/Ovski4/expenses-categorizer?branch=master)
 
-An application written in PHP (Symfony 8 framework) to import, categorize and analyze transactions.
+**Know where your money goes.** Import your bank statements, let your rules categorize them, and see what you spend, save and own.
 
-Core values
------------
+Self-hosted: your bank data stays on your server.
 
-* Being able to categorize transactions from a monthly account statement in seconds, not minutes (obviously initial setup will take longer).
-* Build every chart one can think of to make sense of expenses and revenues.
+![A year of revenues and expenses, by month and by category](docs/images/year.png)
 
-How to use it?
---------------
+## How it works
 
-Follow [the workflow](docs/workflow.md) to get to know how to use the app.
+| 1. Import your statements | 2. Categorize with rules |
+| --- | --- |
+| ![Choice of the bank to import from](docs/images/import.png) | ![List of the categorization rules](docs/images/rules.png) |
+| **3. Review your transactions** | **4. Follow each month** |
+| ![List of the transactions by day](docs/images/transactions.png) | ![Spending of the month compared to the average](docs/images/month.png) |
 
-Installation with docker
-------------------------
+## On your phone too
 
-### Run the app in dev
+<p align="center">
+  <img src="docs/images/mobile-year.png" width="30%" alt="Graphs of the year on a phone">
+  <img src="docs/images/mobile-transactions.png" width="30%" alt="Transactions on a phone">
+  <img src="docs/images/mobile-assets.png" width="30%" alt="Assets on a phone">
+</p>
 
-```bash
-docker compose up -d mysql
-docker compose logs -f mysql # wait for mysql to be ready
-docker compose up -d # doctrine migrations will run as soon as the php container get started
-docker compose run php composer install
+## Features
 
-# allow the web user from the php container to write in the /var/statements folder
-docker exec -it expenses-categorizer-account_statement_parser-1 chown 1000 -R /var/statements
+- **Banks:** Boursorama, Caisse d'Épargne, Crédit Mutuel, Fortuneo, N26 (PDF) and National Bank of Canada (CSV). [Add yours](docs/development.md#add-a-bank).
+- **Accounts:** checking, credit card, savings and investment, in several currencies.
+- **Languages:** English and French, categories included.
+- **Exports:** CSV, or Elasticsearch to build your own dashboards.
 
-# optionally, create some default transaction categories
-docker compose run php php bin/console doctrine:fixtures:load --append
+## Quick start
 
-# or import a dump
-docker compose exec -T mysql mysql -uexpenses_categorizer -pexpenses_categorizer expenses_categorizer < dump.sql
-```
-
-Browse [http://localhost](http://localhost)
-
-### Build the images with XDEBUG enabled
+With [Docker](https://docs.docker.com/get-docker/):
 
 ```bash
-XDEBUG=TRUE docker compose up -d --build
+git clone https://github.com/Ovski4/expenses-categorizer.git
+cd expenses-categorizer
+docker compose run --rm php composer install
+
+# load the demo data: two years of invented transactions
+docker compose run --rm php php bin/console doctrine:fixtures:load --group=demo --append
+
+docker compose up -d
+
+# allow the app to store the uploaded statements
+docker compose exec account_statement_parser chown -R 1000 /var/statements
 ```
 
-### Run the tests
+Open [http://localhost](http://localhost).
 
-```bash
-docker compose run php php vendor/bin/phpunit
-```
+To start with your own data, replace `demo` with `SubCategoryFixtures`: only a set of categories is loaded.
 
-Create new parsers
-------------------
+This setup is meant for trying the app and developing. The app has no login: do not expose it to the internet without protection.
 
-The current implementation can import transactions from account statements coming from the following banks:
- * Boursorama: pdf statement
- * Caisse d'épargne: pdf statement
- * Crédit Mutuel: pdf statement
- * Fortuneo: pdf statement
- * N26: pdf statement
- * National Bank of Canada (Banque National du Canada): csv export
+## Contributing
 
-Source code for these parsers can be found at https://github.com/Ovski4/account-statement-parsers.
-
-To add a new file parser, create a new class that implements **AbstractFileParser**. The symfony framework will take care of creating tagged services automatically and update the user interface (the forms) accordingly.
-
-You will have to implement the following methods:
- * parse() : returns an array of [Transactions objects](src/Entity/Transaction.php).
- * getName() : returns a string that will appear in urls
- * getLabel() : returns a string that will be used in forms and alerts (a human readable string).
-
-Here is an example below:
-
-```php
-<?php
-
-namespace App\Services\FileParser;
-
-use App\Entity\Transaction;
-
-class HelloBankAccountStatementParser extends AbstractFileParser 
-{
-    private $accountRepository;
-
-    public function __construct(AccountRepository $accountRepository)
-    {
-        $this->accountRepository = $accountRepository;
-    }
-
-    public function getName(): string
-    {
-        return 'hello-bank';
-    }
-
-    public function getLabel(): string
-    {
-        return 'Hello Bank account statement';
-    }
-
-    public function parse(string $filepath, array $options = []): array
-    {
-        $results = ... // do your magic here with the file
-
-        $transactions = [];
-
-        foreach($results as $result) {
-            
-            $transaction = new Transaction();
-            $transaction
-                ->setAmount($result['value'])
-                ->setCreatedAt(
-                    (\DateTime::createFromFormat('d/m/Y', $result['date']))->setTime(0, 0, 0)
-                )
-                ->setLabel($result['label'])
-                ->setAccount($this->accountRepository->findByAliasOrName($result['account']))
-            ;
-
-            $transactions[] = $transaction;
-
-        }
-
-        return $transactions;
-    }
-}
-
-```
-
-
-Linting
--------
-
-Code style follows the `@Symfony` standard, enforced by php-cs-fixer. PHPStan runs
-at level 5, with the pre-existing errors captured in `phpstan-baseline.neon`.
-
-Run every check:
-
-```
-docker compose run --rm --no-deps -e RUN_MIGRATIONS=false php composer lint
-```
-
-Rewrite files to match the coding standard:
-
-```
-docker compose run --rm --no-deps -e RUN_MIGRATIONS=false php composer fix:style
-```
-
-Individual checks are available as `composer lint:style`, `lint:stan`, `lint:yaml`,
-`lint:twig` and `lint:container`. The same checks run on every push through the
-`run-linters` workflow. VS Code users get these as tasks (`Tasks: Run Task`).
+Tests, linters and new banks: see the [development guide](docs/development.md).
