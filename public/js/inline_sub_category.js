@@ -86,9 +86,9 @@ const createRuleSuggestion = (row, subCategoryId, text) => {
 
 /**
  * Replaces the form with the plain category name, as on a row that was already
- * categorized on page load, and offers to create a rule from this choice.
+ * categorized on page load, and offers to create a rule if other transactions have the same label.
  */
-const settleRow = (form, select, subCategoryName, labels) => {
+const settleRow = (form, select, { subCategory, suggestRule }, labels) => {
     const cell = form.parentNode;
     const row = form.closest('tr');
     const dot = document.createElement('span');
@@ -98,13 +98,18 @@ const settleRow = (form, select, subCategoryName, labels) => {
 
     clearMarkers(cell);
     form.remove();
-    cell.prepend(dot, subCategoryName);
+    cell.prepend(dot, subCategory.name);
     decrementUncategorizedCount();
 
     row.classList.remove('uncategorized-transaction');
 
     const marker = createMarker('sub-category-marker text-success', `✓ ${labels.saved}`);
-    cell.append(marker, createRuleSuggestion(row, select.value, labels.suggestion));
+    cell.append(marker);
+
+    if (suggestRule) {
+        cell.append(createRuleSuggestion(row, select.value, labels.suggestion));
+    }
+
     window.setTimeout(() => marker.remove(), SAVED_MARKER_DURATION);
 };
 
@@ -141,7 +146,7 @@ const submit = async (form, select, labels) => {
         return;
     }
 
-    settleRow(form, select, payload.subCategory.name, labels);
+    settleRow(form, select, payload, labels);
 };
 
 const init = () => {

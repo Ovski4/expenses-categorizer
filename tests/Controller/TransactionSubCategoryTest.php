@@ -244,9 +244,23 @@ class TransactionSubCategoryTest extends WebTestCase
                     'id' => (string) $this->groceries->getId(),
                     'name' => 'Groceries',
                 ],
+                'suggestRule' => false,
             ],
             json_decode((string) $this->client->getResponse()->getContent(), true)
         );
+    }
+
+    public function testARuleIsSuggestedWhenOtherTransactionsHaveTheSameLabel(): void
+    {
+        $this->createTransaction($this->expense->getAccount(), 'CB BIOCOOP PARIS', -12.0);
+        $this->manager->flush();
+
+        $this->patch($this->expense, [
+            '_token' => $this->getToken($this->expense),
+            'subCategory' => (string) $this->groceries->getId(),
+        ], true);
+
+        $this->assertTrue(json_decode((string) $this->client->getResponse()->getContent(), true)['suggestRule']);
     }
 
     public function testAnInvalidCsrfTokenIsRejected(): void

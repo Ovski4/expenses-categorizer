@@ -21,6 +21,20 @@ class RuleApplier
     ) {
     }
 
+    /**
+     * Whether a rule made from the label and the sub category of a transaction would match others.
+     */
+    public function hasSimilarTransactions(Transaction $transaction): bool
+    {
+        $rule = (new SubCategoryTransactionRule())
+            ->setContains($transaction->getLabel())
+            ->setSubCategory($transaction->getSubCategory())
+        ;
+
+        // The transaction itself is one of the matches
+        return count($this->findMatches($rule)) > 1;
+    }
+
     public function preview(SubCategoryTransactionRule $rule): RulePreview
     {
         $matches = $this->findMatches($rule);
