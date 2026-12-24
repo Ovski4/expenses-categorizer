@@ -6,7 +6,6 @@ use App\Repository\SubCategoryTransactionRuleRepository;
 use App\Validator\Constraints\RuleIsCompleteConstraint;
 use App\Validator\Constraints\RuleIsLogicalConstraint;
 use Doctrine\ORM\Mapping as ORM;
-use Ramsey\Uuid\Doctrine\UuidGenerator;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -26,9 +25,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 class SubCategoryTransactionRule
 {
     #[ORM\Id]
-    #[ORM\Column(type: 'uuid', unique: true)]
+    #[ORM\Column(type: 'guid', unique: true)]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
-    #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
+    #[ORM\CustomIdGenerator(class: 'doctrine.uuid_generator')]
     protected ?string $id = null;
 
     #[ORM\Column(type: 'string', length: 255)]
