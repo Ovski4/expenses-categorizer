@@ -44,6 +44,20 @@ class AccountControllerTest extends WebTestCase
         $this->assertResponseRedirects('/account/');
     }
 
+    public function testAnAccountCannotBeClosedBeforeItIsOpened(): void
+    {
+        $this->client->request('GET', '/account/new');
+        $values = ['account[name]' => 'Old account', 'account[currency]' => 'EUR', 'account[openedAt]' => '2024-02-10'];
+
+        $this->client->submitForm('Save', $values + ['account[closedAt]' => '2024-02-09']);
+        $this->assertStringContainsString('The closing date cannot be before the opening date.', $this->client->getCrawler()->filter('.form-panel')->text());
+
+        $this->client->submitForm('Save', $values + ['account[closedAt]' => '2024-02-10']);
+        $this->assertResponseRedirects('/account/');
+        $this->client->followRedirect();
+        $this->assertSelectorTextContains('.item-title', 'Closed on 10 Feb 2024');
+    }
+
     private function listAccounts(): void
     {
         $this->client->request('GET', '/account/');

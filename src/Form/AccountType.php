@@ -7,6 +7,7 @@ use App\Entity\AccountType as AccountTypeEnum;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\CurrencyType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -43,6 +44,19 @@ class AccountType extends AbstractType
                 'required' => false,
                 'empty_data' => '0',
                 'help' => 'What was in the account before its first transaction here. Leave 0 if you have its whole history.',
+            ])
+            ->add('openedAt', DateType::class, [
+                'label' => 'Opening date',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'required' => false,
+            ])
+            ->add('closedAt', DateType::class, [
+                'label' => 'Closing date',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'required' => false,
+                'help' => 'The graphs only offer the accounts open during the displayed period. Leave empty if there is no limit.',
             ])
         ;
     }

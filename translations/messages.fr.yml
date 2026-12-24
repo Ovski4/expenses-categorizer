@@ -310,7 +310,11 @@ Each graph has its own scale: Chaque graphique a sa propre échelle
 What you have, at the end of each month: "Ce que vous avez, à la fin de chaque mois"
 account_count: "{0,1}%count% compte|]1,Inf[ %count% comptes"
 average_of_months: "{0}Moyenne|{1}Mois précédent|]1,Inf[ Moyenne sur %count% mois"
-Closed accounts only: Comptes clôturés uniquement
+No account open in this period: Aucun compte ouvert sur cette période
+Opening date: Date d'ouverture
+Closing date: Date de clôture
+The graphs only offer the accounts open during the displayed period. Leave empty if there is no limit.: "Les graphiques ne proposent que les comptes ouverts pendant la période affichée. Laissez vide s'il n'y a pas de limite."
+Closed on %date%: Clôturé le %date%
 Name in English: Nom en anglais
 Name in French: Nom en français
 Excluded from graphs: Exclure des graphiques

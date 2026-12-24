@@ -49,7 +49,7 @@
                             <span>{{ account.name }}<small>{{ account.type.label|trans }}</small></span>
                         </label>
                     {% else %}
-                        <p>{% trans %}Closed accounts only{% endtrans %}</p>
+                        <p>{% trans %}No account open in this period{% endtrans %}</p>
                     {% endfor %}
                 </fieldset>
             {% endfor %}
