@@ -988,6 +988,10 @@ label.flag-fr:after {
     border-width: 1px 0;
 }
 
+.account-picker label[hidden] {
+    display: none;
+}
+
 .account-picker .accounts label {
     padding: .625rem .5rem .625rem 0;
     border-bottom: 1px solid var(--line);

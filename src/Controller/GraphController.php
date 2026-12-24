@@ -47,7 +47,7 @@ class GraphController extends AbstractController
         $isCurrentMonth = $month->format('Y-m') === date('Y-m');
 
         return $this->render('graph/month.html.twig', [
-            'selection' => $selection,
+            'selection' => $selection->during($month, $month->modify('last day of')),
             'report' => $this->spendingReporter->report($selection->selected, max($first, $month->modify('-12 months')), $month),
             'top_categories' => $this->getTopCategories(),
             'biggest_expenses' => $this->transactionRepository->findBiggestExpenses(
@@ -79,7 +79,7 @@ class GraphController extends AbstractController
         $year = max($firstYear, min($lastYear, $request->query->getInt('year', $lastYear)));
 
         return $this->render('graph/year.html.twig', [
-            'selection' => $selection,
+            'selection' => $selection->during(new \DateTimeImmutable("$year-01-01"), new \DateTimeImmutable("$year-12-31")),
             'report' => $this->spendingReporter->report(
                 $selection->selected,
                 max($first, new \DateTimeImmutable("$year-01-01")),
@@ -111,7 +111,7 @@ class GraphController extends AbstractController
         $report = $this->spendingReporter->report($selection->selected, $from, $to);
 
         return $this->render('graph/categories.html.twig', [
-            'selection' => $selection,
+            'selection' => $selection->during($from, $to->modify('last day of')),
             'report' => $report,
             'top_categories' => $this->getTopCategories(),
             'current_category' => $this->readCategory($request, $report),

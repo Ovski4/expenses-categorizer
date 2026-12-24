@@ -39,7 +39,7 @@
                 <fieldset data-currency="{{ currency }}"{{ selection.oneCurrency and currency != selection.currency ? ' hidden' }}>
                     {% if not selection.oneCurrency %}<legend>{{ currency|currency_name }}</legend>{% endif %}
                     {% for account in accounts %}
-                        <label>
+                        <label{{ account in selection.hidden ? ' hidden' }}>
                             <input
                                 type="checkbox"
                                 name="accounts[]"
@@ -48,9 +48,10 @@
                             >
                             <span>{{ account.name }}<small>{{ account.type.label|trans }}</small></span>
                         </label>
-                    {% else %}
-                        <p>{% trans %}Closed accounts only{% endtrans %}</p>
                     {% endfor %}
+                    {% if accounts|filter(account => account not in selection.hidden) is empty %}
+                        <p>{% trans %}No account open in this period{% endtrans %}</p>
+                    {% endif %}
                 </fieldset>
             {% endfor %}
         </div>

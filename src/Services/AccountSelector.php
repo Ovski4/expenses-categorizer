@@ -11,8 +11,9 @@ use Symfony\Component\HttpFoundation\Request;
  * Reads the accounts and the currency of a graph from the query string.
  *
  * Every account is selected by default, in the currency of the last used one.
- * Closed accounts cannot be picked. They only count when every account is
- * selected, otherwise the past would be incomplete.
+ * Closed accounts cannot be picked, except for the past spending when their closing
+ * date is known. The other ones only count when every account is selected, otherwise
+ * the past would be incomplete.
  */
 class AccountSelector
 {
@@ -21,7 +22,8 @@ class AccountSelector
     }
 
     /**
-     * Spending is shown one currency at a time.
+     * Spending is shown one currency at a time. The displayed period depends on the
+     * selected accounts: once known, use it to leave out the ones that were not open.
      */
     public function selectForSpending(Request $request): AccountSelection
     {
@@ -52,7 +54,7 @@ class AccountSelector
         $available = [];
         foreach ($accounts as $account) {
             $available[(string) $account->getCurrency()] ??= [];
-            if (in_array($account, $open, true)) {
+            if (in_array($account, $open, true) || ($oneCurrency && null !== $account->getClosedAt())) {
                 $available[(string) $account->getCurrency()][] = $account;
             }
         }
