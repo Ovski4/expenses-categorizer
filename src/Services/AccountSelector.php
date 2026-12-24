@@ -50,8 +50,7 @@ class AccountSelector
      */
     private function select(Request $request, array $accounts, bool $oneCurrency): AccountSelection
     {
-        $today = new \DateTimeImmutable('today');
-        $open = array_filter($this->accountRepository->findOpen(), fn (Account $account) => $account->isOpenBetween($today, $today));
+        $open = $this->accountRepository->findOpen();
         $available = [];
         foreach ($accounts as $account) {
             $available[(string) $account->getCurrency()] ??= [];

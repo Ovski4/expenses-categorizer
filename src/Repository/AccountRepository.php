@@ -36,8 +36,8 @@ class AccountRepository extends ServiceEntityRepository
     }
 
     /**
-     * Leaves out the closed accounts: an empty one is only kept when it was used
-     * lately, like a credit card that was just paid off.
+     * Leaves out the accounts not open today according to their dates, and the empty
+     * ones, unless they were used lately, like a credit card that was just paid off.
      *
      * @return Account[] last used first
      */
@@ -45,6 +45,9 @@ class AccountRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('a')
             ->leftJoin(Transaction::class, 't', Join::ON, 't.account = a')
+            ->where('a.openedAt IS NULL OR a.openedAt <= :today')
+            ->andWhere('a.closedAt IS NULL OR a.closedAt >= :today')
+            ->setParameter('today', new \DateTimeImmutable('today'))
             ->groupBy('a.id')
             ->having('ABS(a.startingBalance + COALESCE(SUM(t.amount), 0)) >= 0.005')
             ->orHaving('MAX(t.createdAt) >= :recently')
