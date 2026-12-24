@@ -154,6 +154,25 @@ class TransactionCategorizeControllerTest extends WebTestCase
         $this->assertNull($this->getStoredSubCategoryName($transaction));
     }
 
+    public function testOnlyTheLatestUnmatchedTransactionsAreListed(): void
+    {
+        for ($i = 1; $i <= 22; ++$i) {
+            $this->createTransaction("Shop $i")->setCreatedAt(new \DateTime("2025-04-$i"));
+        }
+
+        $crawler = $this->categorize();
+
+        $this->assertSame('22', $crawler->filter('.summary dd')->eq(2)->text());
+        $unmatched = $crawler->filter('.unmatched');
+        $this->assertCount(20, $unmatched->filter('tr.transaction'));
+        $this->assertStringContainsString('Shop 22', $unmatched->filter('tr.transaction')->first()->text());
+        $this->assertStringContainsString('and 2 more', $unmatched->filter('.section-note')->text());
+
+        $crawler = $this->client->click($unmatched->filter('.section-note a')->link());
+
+        $this->assertSame('22', $crawler->filter('#transaction-count')->text());
+    }
+
     public function testRulesInConflictAreListedAndTheTransactionStaysUncategorized(): void
     {
         $rentRule = $this->createRule('biocoop', $this->rent);

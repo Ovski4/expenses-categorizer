@@ -250,6 +250,7 @@ rule_conflicting_matches: "{1}1 en conflit avec une règle de même priorité :|
 "They are categorized when you save the rule, except:": "Elles sont catégorisées à l'enregistrement de la règle, sauf :"
 Raise the priority of the one that should win.: "Augmentez la priorité de celle qui doit l'emporter."
 No matching rule: "Aucune règle correspondante"
+See all the transactions to categorize: Voir toutes les transactions à catégoriser
 Several rules with the same priority match these transactions. Raise the priority of the one that should win.: "Plusieurs règles de même priorité correspondent à ces transactions. Augmentez la priorité de celle qui doit l'emporter."
 Everything is synced. Only new or changed transactions are sent next time.: "Tout est synchronisé. Seules les transactions nouvelles ou modifiées seront envoyées la prochaine fois."
 Sends the transactions that are new or changed since the last export.: "Envoie les transactions nouvelles ou modifiées depuis le dernier export."
