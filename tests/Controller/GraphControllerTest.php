@@ -121,6 +121,7 @@ class GraphControllerTest extends WebTestCase
         $this->assertEquals([150, 0], $categories['datasets'][1]['data']);
 
         $this->assertSame(['Transaction of -180', 'Transaction of -20'], $this->getTexts($crawler, '.expenses a'));
+        $this->assertSame(['Food › Groceries, Wed 5 Mar', 'To categorize, Mon 31 Mar'], $this->getTexts($crawler, '.expenses small'));
     }
 
     public function testShortMonthsAreComparedWithWholeMonths(): void

@@ -84,7 +84,8 @@
                         <a class="text-truncate" href="{{ path('transaction_edit', {'id': transaction.id}) }}">{{ transaction.label|capitalize }}</a>
                         <span class="amount">{{ transaction.amount|money(selection.currency) }}</span>
                         <small>
-                            {{ include('graph/_category.html.twig', {'id': transaction.subCategory ? transaction.subCategory.topCategory.id : ''}) }},
+                            {{ include('graph/_category.html.twig', {'id': transaction.subCategory ? transaction.subCategory.topCategory.id : ''}) }}
+                            {%- if transaction.subCategory %} › {{ transaction.subCategory }}{% endif %},
                             {{ transaction.createdAt|localized_date('EEE d MMM') }}
                         </small>
                     </li>
