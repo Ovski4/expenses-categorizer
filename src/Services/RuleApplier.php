@@ -97,7 +97,7 @@ class RuleApplier
         $transactions = [];
 
         foreach ($this->transactionRepository->findAllToMatch() as $row) {
-            $transactions[(string) $row['id']] = (new Transaction())
+            $transactions[$row['id']] = (new Transaction())
                 ->setLabel($row['label'])
                 ->setAmount($row['amount'])
                 ->setCategorizedManually($row['categorizedManually'])
