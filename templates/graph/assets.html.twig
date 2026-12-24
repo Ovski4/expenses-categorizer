@@ -50,7 +50,8 @@
                     <th scope="rowgroup" colspan="3">{{ code|currency_name }}</th>
                     <td class="amount">{{ report.balance|money(code) }}</td>
                 </tr>
-                {% for row in report.accounts|filter(row => row.account in selection.available[code]) %}
+                {# A closed account that is not empty is still in the total #}
+                {% for row in report.accounts|filter(row => row.account in selection.available[code] or row.balance|abs >= 0.005) %}
                     <tr class="item">
                         <td class="item-title">{{ row.account.name }}</td>
                         <td class="item-meta">{{ row.account.type.label|trans }}</td>
