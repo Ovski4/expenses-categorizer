@@ -44,6 +44,17 @@ class ElasticsearchSyncStatusUpdaterTest extends KernelTestCase
         $this->assertSyncStatus(false, $transaction);
     }
 
+    public function testATransactionThatDidNotChangeIsNotUpdated(): void
+    {
+        $id = $this->createSyncedTransaction()->getId();
+        $this->manager->clear();
+
+        $this->manager->find(Transaction::class, $id);
+        $this->manager->getUnitOfWork()->computeChangeSets();
+
+        $this->assertSame([], $this->manager->getUnitOfWork()->getScheduledEntityUpdates());
+    }
+
     /**
      * A transaction already synced in elasticsearch. Inserts are not watched by
      * the listener, so the flag stays false until the transaction is updated.

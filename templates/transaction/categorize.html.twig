@@ -33,7 +33,7 @@
             </div>
             <div>
                 <dt>{% trans %}No matching rule{% endtrans %}</dt>
-                <dd>{{ unmatched_transactions|length }}</dd>
+                <dd>{{ unmatched_count }}</dd>
             </div>
             <div class="summary-action">{{ run_form }}</div>
         </dl>
@@ -92,9 +92,9 @@
                     </tr>
                 </tbody>
             {% endfor %}
-            {% if unmatched_transactions|length > 0 %}
+            {% if unmatched_count > 0 %}
                 <tbody class="unmatched">
-                    {{ include('_section_heading.html.twig', {'title': 'No matching rule'|trans, 'colspan': 3, 'detail': unmatched_transactions|length}) }}
+                    {{ include('_section_heading.html.twig', {'title': 'No matching rule'|trans, 'colspan': 3, 'detail': unmatched_count}) }}
                     {% for transaction in unmatched_transactions %}
                         {% embed 'transaction/_categorize_row.html.twig' with {'transaction': transaction, 'pending': true} %}
                             {% block sub_category %}
@@ -102,6 +102,14 @@
                             {% endblock %}
                         {% endembed %}
                     {% endfor %}
+                    {% if unmatched_count > unmatched_transactions|length %}
+                        <tr class="section-note">
+                            <td colspan="5">
+                                {{ 'more_transactions'|trans({'%count%': unmatched_count - unmatched_transactions|length}) }}
+                                - <a href="{{ path('transaction_index', {'item_filter': {'categorized': 'n'}}) }}">{% trans %}See all the transactions to categorize{% endtrans %}</a>
+                            </td>
+                        </tr>
+                    {% endif %}
                 </tbody>
             {% endif %}
         </table>

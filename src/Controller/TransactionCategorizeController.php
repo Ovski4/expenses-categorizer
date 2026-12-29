@@ -18,6 +18,8 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/transaction')]
 class TransactionCategorizeController extends AbstractController
 {
+    private const UNMATCHED_SHOWN = 20;
+
     #[Route('/categorize', name: 'transaction_categorize', methods: ['PATCH', 'GET'])]
     public function categorize(Request $request, TransactionCategorizer $transactionCategorizer, EventDispatcherInterface $dispatcher, TransactionRepository $transactionRepository, TransactionDayLister $dayLister): Response
     {
@@ -59,16 +61,19 @@ class TransactionCategorizeController extends AbstractController
                 fn (array $a, array $b) => $b['transaction']->getCreatedAt() <=> $a['transaction']->getCreatedAt()
             );
             $conflicts = array_column($errors, 'transaction');
+            $unmatched = array_filter(
+                $transactionRepository->findUncategorized(),
+                fn (Transaction $transaction) => !in_array($transaction, $conflicts, true)
+            );
 
             return $this->render('transaction/categorize.html.twig', [
                 'days' => $dayLister->groupByDay($transactions),
                 'old_sub_categories' => $oldSubCategories,
                 'categorized_count' => count($transactions),
                 'errors' => $errors,
-                'unmatched_transactions' => array_filter(
-                    $transactionRepository->findUncategorized(),
-                    fn (Transaction $transaction) => !in_array($transaction, $conflicts, true)
-                ),
+                'unmatched_count' => count($unmatched),
+                // There may be thousands: the page would be slow to load
+                'unmatched_transactions' => array_slice($unmatched, 0, self::UNMATCHED_SHOWN),
             ]);
         }
 
