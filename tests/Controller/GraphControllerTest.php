@@ -220,6 +220,14 @@ class GraphControllerTest extends WebTestCase
         $this->assertSame(['750.00 €', '75 % of what came in'], array_slice($this->getTexts($crawler, '.summary dd'), -2));
     }
 
+    public function testAPeriodWithoutExpenses(): void
+    {
+        $this->createTransaction($this->createAccount('Main'), 1000.0, '2025-01-10');
+
+        $this->assertSame(['No expenses in this period'], $this->getTexts($this->request('/graph/month'), '.expenses li'));
+        $this->assertSame(['No expenses in this period'], $this->getTexts($this->request('/graph/categories'), '#graphs p'));
+    }
+
     public function testCategoriesAreSplitIntoSubCategories(): void
     {
         $account = $this->createAccount('Main');
