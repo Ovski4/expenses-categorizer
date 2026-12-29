@@ -415,6 +415,22 @@ class GraphControllerTest extends WebTestCase
         $this->assertSame(['Closed', 'Open'], $this->getTexts($crawler, '.item-title'));
     }
 
+    public function testAssetsListAClosedAccountThatWasPicked(): void
+    {
+        $open = $this->createAccount('Open');
+        $this->createTransaction($open, 10.0, '2020-01-10');
+        $closed = $this->createAccount('Closed', 'CAD')->setClosedAt(new \DateTimeImmutable('2020-01-11'));
+        $this->createTransaction($closed, -40.0, '2020-01-10');
+        $this->createTransaction($closed, 40.0, '2020-01-11');
+
+        $crawler = $this->request('/graph/assets?accounts[]='.$closed->getId());
+        $this->assertSame(['Closed'], $this->getTexts($crawler, '.item-title'));
+        $this->assertSame('0.00 CA$', $this->getTexts($crawler, '.summary dd')[0]);
+
+        $crawler = $this->request("/graph/assets?accounts[]={$closed->getId()}&accounts[]={$open->getId()}");
+        $this->assertEqualsCanonicalizing(['Closed', 'Open'], $this->getTexts($crawler, '.item-title'));
+    }
+
     public function testAssetsListAClosedAccountEmptiedThisYear(): void
     {
         $lastYear = (int) date('Y') - 1;

@@ -129,10 +129,11 @@ class GraphController extends AbstractController
         $selection = $this->accountSelector->selectForAssets($request);
         $openAccounts = $accountRepository->findAllOpenToday();
 
-        // Leave out the currencies whose accounts were all closed long ago
+        // Leave out the currencies whose accounts were all closed long ago, unless one was picked
         $reports = array_filter(
             $assetsReporter->report($selection->selected),
-            fn (AssetsReport $report) => $report->hasHistory()
+            fn (AssetsReport $report) => !$selection->isEverySelected
+                || $report->hasHistory()
                 || array_any($report->accounts, fn (array $row) => in_array($row['account'], $openAccounts, true))
         );
 
