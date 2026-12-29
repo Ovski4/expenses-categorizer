@@ -30,7 +30,10 @@
         <tbody>
         {% for account in accounts %}
             <tr class="item">
-                <td class="item-title">{{ account.name }}</td>
+                <td class="item-title">
+                    {{- account.name -}}
+                    {% if account.closedAt %} <span class="item-date">{{ 'Closed on %date%'|trans({'%date%': account.closedAt|localized_date('d MMM y')}) }}</span>{% endif -%}
+                </td>
                 <td class="item-meta">{{ account.aliases | join(', ') }}</td>
                 <td class="d-none d-lg-table-cell">{{ account.type.label|trans }}</td>
                 <td class="item-side">{{ account.currency }}</td>

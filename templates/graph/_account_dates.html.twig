@@ -1,0 +1,9 @@
+{%- set opened_at = account.openedAt ? account.openedAt|localized_date('d MMM y') -%}
+{%- set closed_at = account.closedAt ? account.closedAt|localized_date('d MMM y') -%}
+{%- if opened_at and closed_at -%}
+    , {{ opened_at }} - {{ closed_at }}
+{%- elseif opened_at -%}
+    , {{ 'since %date%'|trans({'%date%': opened_at}) }}
+{%- elseif closed_at -%}
+    , {{ 'until %date%'|trans({'%date%': closed_at}) }}
+{%- endif -%}

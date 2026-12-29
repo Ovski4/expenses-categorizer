@@ -12,7 +12,7 @@
     {% set this_month = 'now'|date('Y-m') %}
 
     {% if current_category is null %}
-        <p>{% trans %}No transactions found{% endtrans %}</p>
+        <p>{% trans %}No expenses in this period{% endtrans %}</p>
     {% else %}
         <section>
             <h2>{{ include('graph/_category.html.twig', {'id': current_category}) }}</h2>

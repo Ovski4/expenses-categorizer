@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Request;
  * Reads the accounts and the currency of a graph from the query string.
  *
  * Every account is selected by default, in the currency of the last used one.
- * Closed accounts cannot be picked. They only count when every account is
- * selected, otherwise the past would be incomplete.
+ * The accounts can always be picked, even when they are not open during the displayed
+ * period: what counts is what is ticked.
  */
 class AccountSelector
 {
@@ -48,18 +48,14 @@ class AccountSelector
      */
     private function select(Request $request, array $accounts, bool $oneCurrency): AccountSelection
     {
-        $open = $this->accountRepository->findOpen();
         $available = [];
         foreach ($accounts as $account) {
-            $available[(string) $account->getCurrency()] ??= [];
-            if (in_array($account, $open, true)) {
-                $available[(string) $account->getCurrency()][] = $account;
-            }
+            $available[(string) $account->getCurrency()][] = $account;
         }
 
         $currency = $request->query->getString('currency');
         if (!isset($available[$currency])) {
-            $lastUsed = array_find($open, fn (Account $account) => in_array($account, $accounts, true));
+            $lastUsed = array_find($this->accountRepository->findAllOpenToday(), fn (Account $account) => in_array($account, $accounts, true));
             $currency = $lastUsed?->getCurrency() ?? (string) array_key_first($available);
         }
 
@@ -73,7 +69,7 @@ class AccountSelector
         $isEverySelected = [] === $selected;
 
         if ($isEverySelected) {
-            $selected = array_filter($accounts, fn (Account $account) => !$oneCurrency || $account->getCurrency() === $currency);
+            $selected = $lists[$currency] ?? [];
         }
 
         return new AccountSelection(

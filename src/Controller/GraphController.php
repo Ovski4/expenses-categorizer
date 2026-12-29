@@ -6,6 +6,7 @@ use App\Dto\AccountSelection;
 use App\Dto\AssetsReport;
 use App\Dto\SpendingReport;
 use App\Entity\TopCategory;
+use App\Repository\AccountRepository;
 use App\Repository\TopCategoryRepository;
 use App\Repository\TransactionRepository;
 use App\Services\AccountSelector;
@@ -123,15 +124,17 @@ class GraphController extends AbstractController
     }
 
     #[Route('/assets', name: 'graph_assets')]
-    public function assets(Request $request, AssetsReporter $assetsReporter): Response
+    public function assets(Request $request, AssetsReporter $assetsReporter, AccountRepository $accountRepository): Response
     {
         $selection = $this->accountSelector->selectForAssets($request);
+        $openAccounts = $accountRepository->findAllOpenToday();
 
-        // Leave out the currencies whose accounts were all closed long ago
+        // Leave out the currencies whose accounts were all closed long ago, unless one was picked
         $reports = array_filter(
             $assetsReporter->report($selection->selected),
-            fn (AssetsReport $report, string $currency) => [] !== $selection->available[$currency] || $report->hasHistory(),
-            ARRAY_FILTER_USE_BOTH
+            fn (AssetsReport $report) => !$selection->isEverySelected
+                || $report->hasHistory()
+                || array_any($report->accounts, fn (array $row) => in_array($row['account'], $openAccounts, true))
         );
 
         if ([] === $reports) {
@@ -141,6 +144,7 @@ class GraphController extends AbstractController
         return $this->render('graph/assets.html.twig', [
             'selection' => $selection,
             'reports' => $reports,
+            'open_accounts' => $openAccounts,
             'currency' => isset($reports[$selection->currency]) ? $selection->currency : array_key_first($reports),
         ]);
     }

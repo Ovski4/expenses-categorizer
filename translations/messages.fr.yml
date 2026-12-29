@@ -310,7 +310,13 @@ Each graph has its own scale: Chaque graphique a sa propre échelle
 What you have, at the end of each month: "Ce que vous avez, à la fin de chaque mois"
 account_count: "{0,1}%count% compte|]1,Inf[ %count% comptes"
 average_of_months: "{0}Moyenne|{1}Mois précédent|]1,Inf[ Moyenne sur %count% mois"
-Closed accounts only: Comptes clôturés uniquement
+No expenses in this period: Aucune dépense sur cette période
+Opening date: Date d'ouverture
+Closing date: Date de clôture
+Leave empty if the account is still open.: Laissez vide si le compte est encore ouvert.
+since %date%: depuis le %date%
+until %date%: jusqu'au %date%
+Closed on %date%: Clôturé le %date%
 Name in English: Nom en anglais
 Name in French: Nom en français
 Excluded from graphs: Exclure des graphiques

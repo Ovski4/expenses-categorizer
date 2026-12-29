@@ -27,7 +27,7 @@ class ElasticsearchSyncStatusUpdater
             // For some reason the ramsey uuid ends up in the changeset since upgrading to symfony 6. Ignore it.
             $changes = $unitOfWork->getEntityChangeSet($entity);
             // What is not exported does not matter either.
-            if ([] === array_diff(array_keys($changes), ['id', 'nameFr', 'excludedFromGraphs'])) {
+            if ([] === array_diff(array_keys($changes), ['id', 'nameFr', 'excludedFromGraphs', 'openedAt', 'closedAt'])) {
                 continue;
             }
 

@@ -46,10 +46,8 @@
                                 value="{{ account.id }}"
                                 {{ account in selection.ticked ? 'checked' }}
                             >
-                            <span>{{ account.name }}<small>{{ account.type.label|trans }}</small></span>
+                            <span>{{ account.name }}<small>{{ account.type.label|trans }}{{ include('graph/_account_dates.html.twig') }}</small></span>
                         </label>
-                    {% else %}
-                        <p>{% trans %}Closed accounts only{% endtrans %}</p>
                     {% endfor %}
                 </fieldset>
             {% endfor %}

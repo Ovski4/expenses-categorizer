@@ -220,6 +220,14 @@ class GraphControllerTest extends WebTestCase
         $this->assertSame(['750.00 €', '75 % of what came in'], array_slice($this->getTexts($crawler, '.summary dd'), -2));
     }
 
+    public function testAPeriodWithoutExpenses(): void
+    {
+        $this->createTransaction($this->createAccount('Main'), 1000.0, '2025-01-10');
+
+        $this->assertSame(['No expenses in this period'], $this->getTexts($this->request('/graph/month'), '.expenses li'));
+        $this->assertSame(['No expenses in this period'], $this->getTexts($this->request('/graph/categories'), '#graphs p'));
+    }
+
     public function testCategoriesAreSplitIntoSubCategories(): void
     {
         $account = $this->createAccount('Main');
@@ -275,24 +283,29 @@ class GraphControllerTest extends WebTestCase
         $this->assertEquals([850, 500], array_map(fn (array $dataset) => $dataset['data'][date('Y-m')], array_values($datasets)));
     }
 
-    public function testClosedAccountsAreHidden(): void
+    public function testClosedAccountsAreNotListedInTheAssets(): void
     {
         $this->createTransaction($this->createAccount('Open'), 10.0, '2020-01-10');
 
-        $closed = $this->createAccount('Closed');
+        $closed = $this->createAccount('Closed')->setClosedAt(new \DateTimeImmutable('2020-01-12'));
         $this->createTransaction($closed, 0.3, '2020-01-10');
         $this->createTransaction($closed, -0.1, '2020-01-11');
         $this->createTransaction($closed, -0.2, '2020-01-12');
 
-        // Just paid off, but still in use
-        $creditCard = $this->createAccount('Credit card', type: AccountType::CreditCard);
-        $this->createTransaction($creditCard, -30.0, '-3 days');
-        $this->createTransaction($creditCard, 30.0, '-2 days');
-
         $crawler = $this->request('/graph/assets');
 
-        $this->assertSame(['Credit card', 'Open'], $this->getTexts($crawler, '.item-title'));
-        $this->assertCount(2, $crawler->filter('.account-picker [type=checkbox]'));
+        $this->assertSame(['Open'], $this->getTexts($crawler, '.item-title'));
+    }
+
+    public function testAnEmptyAccountIsOpenUntilItsClosingDate(): void
+    {
+        $unused = $this->createAccount('Unused for years');
+        $this->createTransaction($unused, -30.0, '2020-01-10');
+        $this->createTransaction($unused, 30.0, '2020-01-11');
+        $this->createAccount('Never used');
+        $this->createAccount('Starting balance only', startingBalance: 10.0);
+
+        $this->assertSame(['Starting balance only', 'Unused for years'], $this->getTexts($this->request('/graph/assets'), '.item-title'));
     }
 
     public function testClosedAccountsStillCountInThePast(): void
@@ -300,7 +313,7 @@ class GraphControllerTest extends WebTestCase
         $open = $this->createAccount('Open');
         $this->createTransaction($open, 1000.0, '-20 months');
         $this->createTransaction($open, -5.0, 'first day of -5 months');
-        $closed = $this->createAccount('Closed');
+        $closed = $this->createAccount('Closed')->setClosedAt(new \DateTimeImmutable('first day of -5 months'));
         $this->createTransaction($closed, 300.0, 'first day of -6 months');
         $this->createTransaction($closed, -300.0, 'first day of -5 months');
         $getMonth = fn (string $date) => (new \DateTimeImmutable($date))->format('Y-m');
@@ -309,7 +322,6 @@ class GraphControllerTest extends WebTestCase
         $history = $this->getGraph($crawler)['datasets']['Checking and credit']['data'];
         $this->assertEquals(1300, $history[$getMonth('first day of -6 months')]);
         $this->assertEquals(995, $history[$getMonth('first day of -5 months')]);
-        $this->assertSame(['Open'], $this->getTexts($crawler, '.item-title'));
 
         $url = '/graph/month?month='.$getMonth('first day of -5 months');
         $this->assertSame('305.00 €', $this->getTexts($this->request($url), '.summary dd')[0]);
@@ -319,7 +331,7 @@ class GraphControllerTest extends WebTestCase
     {
         $picked = $this->createAccount('Picked');
         $other = $this->createAccount('Other');
-        $closed = $this->createAccount('Closed');
+        $closed = $this->createAccount('Closed')->setClosedAt(new \DateTimeImmutable('2020-01-11'));
         $this->createTransaction($picked, -10.0, '2020-01-10');
         $this->createTransaction($other, -20.0, '2020-01-10');
         $this->createTransaction($closed, -40.0, '2020-01-10');
@@ -332,7 +344,7 @@ class GraphControllerTest extends WebTestCase
     public function testAnAccountLeftOutStaysOutOnceClosed(): void
     {
         $picked = $this->createAccount('Picked');
-        $closed = $this->createAccount('Closed');
+        $closed = $this->createAccount('Closed')->setClosedAt(new \DateTimeImmutable('2020-01-11'));
         $this->createTransaction($picked, -10.0, '2020-01-10');
         $this->createTransaction($closed, -40.0, '2020-01-10');
         $this->createTransaction($closed, 40.0, '2020-01-11');
@@ -341,6 +353,118 @@ class GraphControllerTest extends WebTestCase
 
         $this->assertSame('10.00 €', $this->getTexts($crawler, '.summary dd')[0]);
         $this->assertStringNotContainsString('All accounts', $crawler->filter('.account-picker summary')->text());
+    }
+
+    /**
+     * @return string[]
+     */
+    private function getAccountsToPick(string $url): array
+    {
+        return $this->request($url)->filter('.accounts input')->each(fn (Crawler $node) => $node->nextAll()->getNode(0)->firstChild->textContent);
+    }
+
+    public function testEveryAccountCanBePickedWhateverThePeriod(): void
+    {
+        $this->createTransaction($this->createAccount('Always'), -10.0, '2023-01-10');
+        $old = $this->createAccount('Old')->setClosedAt(new \DateTimeImmutable('2024-03-15'));
+        $this->createTransaction($old, -20.0, '2023-01-10');
+        $new = $this->createAccount('New')->setOpenedAt(new \DateTimeImmutable('2024-04-15'));
+        $this->createTransaction($new, -40.0, '2025-12-10');
+
+        foreach (['month?month=2023-01', 'month?month=2025-12', 'year?year=2023', 'categories?month=2025-12', 'assets'] as $page) {
+            $this->assertSame(['Always', 'New', 'Old'], $this->getAccountsToPick('/graph/'.$page));
+        }
+    }
+
+    public function testTheDatesOfTheAccountsAreShown(): void
+    {
+        $opened = new \DateTimeImmutable('2019-02-03');
+        $closed = new \DateTimeImmutable('2024-03-15');
+        $this->createTransaction($this->createAccount('A'), -10.0, '2023-01-10');
+        $this->createAccount('B')->setOpenedAt($opened);
+        $this->createAccount('C')->setClosedAt($closed);
+        $this->createAccount('D')->setOpenedAt($opened)->setClosedAt($closed);
+
+        $this->assertSame(
+            [
+                'Checking account',
+                'Checking account, since 3 Feb 2019',
+                'Checking account, until 15 Mar 2024',
+                'Checking account, 3 Feb 2019 - 15 Mar 2024',
+            ],
+            $this->getTexts($this->request('/graph/month'), '.accounts small')
+        );
+    }
+
+    public function testATransactionAfterTheClosingDateCanBeLeftOut(): void
+    {
+        $open = $this->createAccount('Open');
+        $this->createTransaction($open, -10.0, '2024-04-10');
+        $closed = $this->createAccount('Closed')->setClosedAt(new \DateTimeImmutable('2024-03-15'));
+        $this->createTransaction($closed, -20.0, '2024-04-02');
+
+        $crawler = $this->request('/graph/month?month=2024-04');
+        $this->assertSame('30.00 €', $this->getTexts($crawler, '.summary dd')[0]);
+        $this->assertCount(2, $crawler->filter('.accounts [checked]'));
+
+        $crawler = $this->request('/graph/month?month=2024-04&accounts[]='.$open->getId());
+        $this->assertSame('10.00 €', $this->getTexts($crawler, '.summary dd')[0]);
+        $this->assertCount(1, $crawler->filter('.accounts [checked]'));
+    }
+
+    public function testAssetsListAClosedAccountThatIsNotEmpty(): void
+    {
+        $this->createTransaction($this->createAccount('Open'), 10.0, '2020-01-10');
+        $this->createTransaction($this->createAccount('Closed')->setClosedAt(new \DateTimeImmutable('2020-02-10')), 5.0, '2020-01-10');
+
+        $crawler = $this->request('/graph/assets');
+
+        $this->assertSame('15.00 €', $this->getTexts($crawler, '.summary dd')[0]);
+        $this->assertSame(['Closed', 'Open'], $this->getTexts($crawler, '.item-title'));
+    }
+
+    public function testAssetsListAClosedAccountThatWasPicked(): void
+    {
+        $open = $this->createAccount('Open');
+        $this->createTransaction($open, 10.0, '2020-01-10');
+        $closed = $this->createAccount('Closed', 'CAD')->setClosedAt(new \DateTimeImmutable('2020-01-11'));
+        $this->createTransaction($closed, -40.0, '2020-01-10');
+        $this->createTransaction($closed, 40.0, '2020-01-11');
+
+        $crawler = $this->request('/graph/assets?accounts[]='.$closed->getId());
+        $this->assertSame(['Closed'], $this->getTexts($crawler, '.item-title'));
+        $this->assertSame('0.00 CA$', $this->getTexts($crawler, '.summary dd')[0]);
+
+        $crawler = $this->request("/graph/assets?accounts[]={$closed->getId()}&accounts[]={$open->getId()}");
+        $this->assertEqualsCanonicalizing(['Closed', 'Open'], $this->getTexts($crawler, '.item-title'));
+    }
+
+    public function testAssetsListAClosedAccountEmptiedThisYear(): void
+    {
+        $lastYear = (int) date('Y') - 1;
+        $closed = $this->createAccount('Closed')->setClosedAt(new \DateTimeImmutable(date('Y-01-01')));
+        $this->createTransaction($closed, 500.0, "$lastYear-06-10");
+        $this->createTransaction($closed, -500.0, date('Y-01-01'));
+        $this->createTransaction($this->createAccount('Open'), 500.0, date('Y-01-01'));
+
+        $crawler = $this->request('/graph/assets');
+
+        $this->assertSame(['500.00 €', '0.00 € since January'], $this->getTexts($crawler, '.summary dd'));
+        $this->assertSame(['Closed', 'Open'], $this->getTexts($crawler, '.item-title'));
+        $this->assertSame(['−500.00 €', '+500.00 €'], $this->getTexts($crawler, '.account-change'));
+    }
+
+    public function testAClosedAccountCanBePickedForThePast(): void
+    {
+        $this->createTransaction($this->createAccount('Open'), -10.0, '2024-01-10');
+        $closed = $this->createAccount('Closed')->setClosedAt(new \DateTimeImmutable('2024-02-15'));
+        $this->createTransaction($closed, -20.0, '2024-01-10');
+        $this->createTransaction($closed, 20.0, '2024-02-15');
+
+        $crawler = $this->request('/graph/month?month=2024-01&accounts[]='.$closed->getId());
+
+        $this->assertSame('20.00 €', $this->getTexts($crawler, '.summary dd')[0]);
+        $this->assertSame([$closed->getId()], $crawler->filter('.accounts [checked]')->each(fn (Crawler $node) => $node->attr('value')));
     }
 
     public function testAssetsShowAnOpenAccountThatWasAlwaysPaidOff(): void
@@ -355,13 +479,12 @@ class GraphControllerTest extends WebTestCase
     public function testCurrencyWithOnlyClosedAccountsCanStillBeSeen(): void
     {
         $this->createTransaction($this->createAccount('Open'), -10.0, '2020-02-10');
-        $closed = $this->createAccount('Closed', 'CAD');
+        $closed = $this->createAccount('Closed', 'CAD')->setClosedAt(new \DateTimeImmutable('2020-01-11'));
         $this->createTransaction($closed, -40.0, '2020-01-10');
         $this->createTransaction($closed, 40.0, '2020-01-11');
 
         $crawler = $this->request('/graph/month?currency=CAD');
         $this->assertSame('40.00 CA$', $this->getTexts($crawler, '.summary dd')[0]);
-        $this->assertStringContainsString('Closed accounts only', $crawler->filter('.accounts')->text());
 
         $this->assertSame(['Euro'], $this->getTexts($this->request('/graph/assets'), '.summary dt'));
     }
