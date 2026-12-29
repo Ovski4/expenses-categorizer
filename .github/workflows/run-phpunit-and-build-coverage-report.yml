@@ -25,6 +25,9 @@ jobs:
       - name: Run composer install
         run: docker compose run php composer install
 
+      - name: Create the tables
+        run: docker compose run php php bin/console doctrine:migrations:migrate --no-interaction
+
       - name: Create a folder to store the coverage xml report
         run: sudo mkdir -p build/logs
 
