@@ -57,4 +57,4 @@ This setup is meant for trying the app and developing. The app has no login: do 
 
 ## Contributing
 
-Tests, linters and new banks: see the [development guide](docs/development.md).
+Tests, linters and new banks: see the [development guide](docs/development.md). How the code is written: see the [guidelines](docs/guidelines.md).
