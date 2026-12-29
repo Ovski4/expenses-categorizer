@@ -274,6 +274,15 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     with_constructor_extractor?: bool|Param, // Registers the constructor extractor. // Resolved at compile time // Default: true
  * }
+ * @psalm-type UidConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     default_uuid_version?: 7|6|4|1|Param, // Default: 7
+ *     name_based_uuid_version?: 5|3|Param, // Default: 5
+ *     name_based_uuid_namespace?: scalar|Param|null,
+ *     time_based_uuid_version?: 7|6|1|Param, // Default: 7
+ *     time_based_uuid_node?: scalar|Param|null,
+ *     uuid47_secret?: scalar|Param|null, // A high-entropy secret used by the "uuid47_transformer" service. Defaults to the "kernel.secret" parameter; the service is not registered when neither is defined. // Default: null
+ * }
  * @psalm-type HttpClientConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     max_host_connections?: int|Param, // The maximum number of connections to a single host.
@@ -481,7 +490,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     mailer?: mixed,
  *     notifier?: mixed,
  *     rate_limiter?: mixed,
- *     uid?: mixed,
+ *     uid?: UidConfig,
  *     html_sanitizer?: mixed,
  *     webhook?: mixed,
  *     remote_event?: mixed,
@@ -1617,6 +1626,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     type_info?: TypeInfoConfig,
  *     property_access?: PropertyAccessConfig,
  *     property_info?: PropertyInfoConfig,
+ *     uid?: UidConfig,
  *     http_client?: HttpClientConfig,
  *     framework?: FrameworkConfig,
  *     doctrine?: DoctrineConfig,
@@ -1640,6 +1650,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
+ *         uid?: UidConfig,
  *         http_client?: HttpClientConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
@@ -1667,6 +1678,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
+ *         uid?: UidConfig,
  *         http_client?: HttpClientConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
@@ -1691,6 +1703,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
+ *         uid?: UidConfig,
  *         http_client?: HttpClientConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,

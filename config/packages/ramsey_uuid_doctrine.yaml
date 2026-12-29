@@ -1,6 +1,0 @@
-doctrine:
-    dbal:
-        types:
-            # Not the type of Ramsey: it reads the ids as objects, while the entities hold strings.
-            # Doctrine then sees every loaded entity as changed, and updates them all on each flush.
-            uuid: 'Doctrine\DBAL\Types\GuidType'

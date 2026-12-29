@@ -7,7 +7,6 @@ use App\Validator\Constraints\TransactionSubCategoryIsLogicalConstraint;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Ramsey\Uuid\Doctrine\UuidGenerator;
 
 #[ORM\Entity(repositoryClass: TransactionRepository::class)]
 #[ORM\Index(name: 'transaction_balance', columns: ['account_id', 'created_at', 'amount'])]
@@ -16,9 +15,9 @@ use Ramsey\Uuid\Doctrine\UuidGenerator;
 class Transaction
 {
     #[ORM\Id]
-    #[ORM\Column(type: 'uuid', unique: true)]
+    #[ORM\Column(type: 'guid', unique: true)]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
-    #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
+    #[ORM\CustomIdGenerator(class: 'doctrine.uuid_generator')]
     protected ?string $id = null;
 
     #[ORM\Column(type: 'string', length: 255)]
