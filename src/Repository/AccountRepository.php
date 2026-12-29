@@ -41,7 +41,7 @@ class AccountRepository extends ServiceEntityRepository
      *
      * @return Account[] last used first
      */
-    public function findOpen(): array
+    public function findAllOpenToday(): array
     {
         return $this->createQueryBuilder('a')
             ->leftJoin(Transaction::class, 't', Join::ON, 't.account = a')

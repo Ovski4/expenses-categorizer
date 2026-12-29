@@ -50,7 +50,7 @@ class AccountSelector
      */
     private function select(Request $request, array $accounts, bool $oneCurrency): AccountSelection
     {
-        $open = $this->accountRepository->findOpen();
+        $open = $this->accountRepository->findAllOpenToday();
         $available = [];
         foreach ($accounts as $account) {
             $available[(string) $account->getCurrency()] ??= [];
