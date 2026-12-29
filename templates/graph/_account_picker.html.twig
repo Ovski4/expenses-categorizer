@@ -14,7 +14,7 @@
 </script>
 <details class="account-picker" data-storage-key="{{ storage_key }}">
     <summary class="btn btn-outline-secondary">
-        {{ selection.isEverySelected ? 'All accounts'|trans : 'account_count'|trans({'%count%': selection.selected|length}) }}
+        {{ selection.isEverySelected ? 'All accounts'|trans : 'account_count'|trans({'%count%': selection.selected|filter(account => account not in selection.hidden)|length}) }}
         {%- if selection.oneCurrency %} ({{ selection.currency }}){% endif %}
         <i class="fas fa-chevron-down" aria-hidden="true"></i>
     </summary>

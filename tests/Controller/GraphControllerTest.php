@@ -387,6 +387,22 @@ class GraphControllerTest extends WebTestCase
         $this->assertSame([[$old->getId(), false]], $getInputs('&accounts[]='.$always->getId()));
     }
 
+    public function testTheAccountsHiddenByThePeriodAreNotCounted(): void
+    {
+        $always = $this->createAccount('Always');
+        $this->createTransaction($always, -10.0, '2024-01-10');
+        $this->createTransaction($always, -10.0, '2024-04-10');
+        $this->createTransaction($this->createAccount('Left out'), -10.0, '2024-01-10');
+        $old = $this->createAccount('Old')->setClosedAt(new \DateTimeImmutable('2024-03-15'));
+        $this->createTransaction($old, -20.0, '2024-01-10');
+        $getLabel = fn (string $month) => $this->request("/graph/month?month=$month&accounts[]={$always->getId()}&accounts[]={$old->getId()}")
+            ->filter('.account-picker summary')
+            ->text();
+
+        $this->assertSame('2 accounts (EUR)', $getLabel('2024-01'));
+        $this->assertSame('1 account (EUR)', $getLabel('2024-04'));
+    }
+
     public function testAssetsListAClosedAccountThatIsNotEmpty(): void
     {
         $this->createTransaction($this->createAccount('Open'), 10.0, '2020-01-10');
