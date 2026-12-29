@@ -35,7 +35,7 @@ services:
       MYSQL_HOST: mysql
       APP_ENV: dev
       LOCALE: en
-      RUN_MIGRATIONS: 'true'
+      RUN_MIGRATIONS: 'false'
       VERSION: dev
     volumes:
       - ./:/var/www/html

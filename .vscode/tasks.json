@@ -4,7 +4,7 @@
         {
             "label": "Lint: everything",
             "type": "shell",
-            "command": "docker compose run --rm --no-deps -e RUN_MIGRATIONS=false php composer lint",
+            "command": "docker compose run --rm --no-deps php composer lint",
             "group": "test",
             "problemMatcher": []
         },
@@ -13,7 +13,7 @@
             "type": "shell",
             // PHPStan reports container paths, so strip the mount prefix to make
             // the results clickable in the Problems panel.
-            "command": "docker compose run --rm --no-deps -e RUN_MIGRATIONS=false php composer lint:stan -- --error-format=raw | sed 's#/var/www/html/##'",
+            "command": "docker compose run --rm --no-deps php composer lint:stan -- --error-format=raw | sed 's#/var/www/html/##'",
             "group": "test",
             "problemMatcher": {
                 "owner": "phpstan",
@@ -29,20 +29,20 @@
         {
             "label": "Lint: code style",
             "type": "shell",
-            "command": "docker compose run --rm --no-deps -e RUN_MIGRATIONS=false php composer lint:style",
+            "command": "docker compose run --rm --no-deps php composer lint:style",
             "group": "test",
             "problemMatcher": []
         },
         {
             "label": "Fix: code style (whole project)",
             "type": "shell",
-            "command": "docker compose run --rm --no-deps -e RUN_MIGRATIONS=false php composer fix:style",
+            "command": "docker compose run --rm --no-deps php composer fix:style",
             "problemMatcher": []
         },
         {
             "label": "Fix: code style (current file)",
             "type": "shell",
-            "command": "docker compose run --rm --no-deps -e RUN_MIGRATIONS=false php vendor/bin/php-cs-fixer fix '${relativeFile}'",
+            "command": "docker compose run --rm --no-deps php vendor/bin/php-cs-fixer fix '${relativeFile}'",
             "problemMatcher": []
         }
     ]
