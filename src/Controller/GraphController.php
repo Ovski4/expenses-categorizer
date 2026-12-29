@@ -6,6 +6,7 @@ use App\Dto\AccountSelection;
 use App\Dto\AssetsReport;
 use App\Dto\SpendingReport;
 use App\Entity\TopCategory;
+use App\Repository\AccountRepository;
 use App\Repository\TopCategoryRepository;
 use App\Repository\TransactionRepository;
 use App\Services\AccountSelector;
@@ -47,7 +48,7 @@ class GraphController extends AbstractController
         $isCurrentMonth = $month->format('Y-m') === date('Y-m');
 
         return $this->render('graph/month.html.twig', [
-            'selection' => $selection->during($month, $month->modify('last day of')),
+            'selection' => $selection,
             'report' => $this->spendingReporter->report($selection->selected, max($first, $month->modify('-12 months')), $month),
             'top_categories' => $this->getTopCategories(),
             'biggest_expenses' => $this->transactionRepository->findBiggestExpenses(
@@ -79,7 +80,7 @@ class GraphController extends AbstractController
         $year = max($firstYear, min($lastYear, $request->query->getInt('year', $lastYear)));
 
         return $this->render('graph/year.html.twig', [
-            'selection' => $selection->during(new \DateTimeImmutable("$year-01-01"), new \DateTimeImmutable("$year-12-31")),
+            'selection' => $selection,
             'report' => $this->spendingReporter->report(
                 $selection->selected,
                 max($first, new \DateTimeImmutable("$year-01-01")),
@@ -111,7 +112,7 @@ class GraphController extends AbstractController
         $report = $this->spendingReporter->report($selection->selected, $from, $to);
 
         return $this->render('graph/categories.html.twig', [
-            'selection' => $selection->during($from, $to->modify('last day of')),
+            'selection' => $selection,
             'report' => $report,
             'top_categories' => $this->getTopCategories(),
             'current_category' => $this->readCategory($request, $report),
@@ -123,15 +124,16 @@ class GraphController extends AbstractController
     }
 
     #[Route('/assets', name: 'graph_assets')]
-    public function assets(Request $request, AssetsReporter $assetsReporter): Response
+    public function assets(Request $request, AssetsReporter $assetsReporter, AccountRepository $accountRepository): Response
     {
         $selection = $this->accountSelector->selectForAssets($request);
+        $openAccounts = $accountRepository->findAllOpenToday();
 
         // Leave out the currencies whose accounts were all closed long ago
         $reports = array_filter(
             $assetsReporter->report($selection->selected),
-            fn (AssetsReport $report, string $currency) => [] !== $selection->available[$currency] || $report->hasHistory(),
-            ARRAY_FILTER_USE_BOTH
+            fn (AssetsReport $report) => $report->hasHistory()
+                || array_any($report->accounts, fn (array $row) => in_array($row['account'], $openAccounts, true))
         );
 
         if ([] === $reports) {
@@ -141,6 +143,7 @@ class GraphController extends AbstractController
         return $this->render('graph/assets.html.twig', [
             'selection' => $selection,
             'reports' => $reports,
+            'open_accounts' => $openAccounts,
             'currency' => isset($reports[$selection->currency]) ? $selection->currency : array_key_first($reports),
         ]);
     }

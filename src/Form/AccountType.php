@@ -56,7 +56,7 @@ class AccountType extends AbstractType
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
                 'required' => false,
-                'help' => 'The graphs only offer the accounts open during the displayed period. Leave empty if there is no limit.',
+                'help' => 'Leave empty if the account is still open.',
             ])
         ;
     }

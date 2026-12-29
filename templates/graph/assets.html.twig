@@ -51,7 +51,7 @@
                     <td class="amount">{{ report.balance|money(code) }}</td>
                 </tr>
                 {# The closed accounts are in the totals: list the ones that make a difference #}
-                {% for row in report.accounts|filter(row => row.account in selection.available[code] or row.balance|abs >= 0.005 or row.change|abs >= 0.005) %}
+                {% for row in report.accounts|filter(row => row.account in open_accounts or row.balance|abs >= 0.005 or row.change|abs >= 0.005) %}
                     <tr class="item">
                         <td class="item-title">{{ row.account.name }}</td>
                         <td class="item-meta">{{ row.account.type.label|trans }}</td>

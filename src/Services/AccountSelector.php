@@ -11,9 +11,8 @@ use Symfony\Component\HttpFoundation\Request;
  * Reads the accounts and the currency of a graph from the query string.
  *
  * Every account is selected by default, in the currency of the last used one.
- * An account is only closed by its closing date. It can still be picked for the past
- * spending, but not for the assets: there, it only counts when every account is
- * selected, otherwise the past would be incomplete.
+ * The accounts can always be picked, even when they are not open during the displayed
+ * period: what counts is what is ticked.
  */
 class AccountSelector
 {
@@ -22,8 +21,7 @@ class AccountSelector
     }
 
     /**
-     * Spending is shown one currency at a time. The displayed period depends on the
-     * selected accounts: once known, use it to leave out the ones that were not open.
+     * Spending is shown one currency at a time.
      */
     public function selectForSpending(Request $request): AccountSelection
     {
@@ -50,18 +48,14 @@ class AccountSelector
      */
     private function select(Request $request, array $accounts, bool $oneCurrency): AccountSelection
     {
-        $open = $this->accountRepository->findAllOpenToday();
         $available = [];
         foreach ($accounts as $account) {
-            $available[(string) $account->getCurrency()] ??= [];
-            if (in_array($account, $open, true) || ($oneCurrency && null !== $account->getClosedAt())) {
-                $available[(string) $account->getCurrency()][] = $account;
-            }
+            $available[(string) $account->getCurrency()][] = $account;
         }
 
         $currency = $request->query->getString('currency');
         if (!isset($available[$currency])) {
-            $lastUsed = array_find($open, fn (Account $account) => in_array($account, $accounts, true));
+            $lastUsed = array_find($this->accountRepository->findAllOpenToday(), fn (Account $account) => in_array($account, $accounts, true));
             $currency = $lastUsed?->getCurrency() ?? (string) array_key_first($available);
         }
 
@@ -75,7 +69,7 @@ class AccountSelector
         $isEverySelected = [] === $selected;
 
         if ($isEverySelected) {
-            $selected = array_filter($accounts, fn (Account $account) => !$oneCurrency || $account->getCurrency() === $currency);
+            $selected = $lists[$currency] ?? [];
         }
 
         return new AccountSelection(

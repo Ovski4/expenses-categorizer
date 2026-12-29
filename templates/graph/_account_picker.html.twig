@@ -14,7 +14,7 @@
 </script>
 <details class="account-picker" data-storage-key="{{ storage_key }}">
     <summary class="btn btn-outline-secondary">
-        {{ selection.isEverySelected ? 'All accounts'|trans : 'account_count'|trans({'%count%': selection.selected|filter(account => account not in selection.hidden)|length}) }}
+        {{ selection.isEverySelected ? 'All accounts'|trans : 'account_count'|trans({'%count%': selection.selected|length}) }}
         {%- if selection.oneCurrency %} ({{ selection.currency }}){% endif %}
         <i class="fas fa-chevron-down" aria-hidden="true"></i>
     </summary>
@@ -39,19 +39,16 @@
                 <fieldset data-currency="{{ currency }}"{{ selection.oneCurrency and currency != selection.currency ? ' hidden' }}>
                     {% if not selection.oneCurrency %}<legend>{{ currency|currency_name }}</legend>{% endif %}
                     {% for account in accounts %}
-                        <label{{ account in selection.hidden ? ' hidden' }}>
+                        <label>
                             <input
                                 type="checkbox"
                                 name="accounts[]"
                                 value="{{ account.id }}"
                                 {{ account in selection.ticked ? 'checked' }}
                             >
-                            <span>{{ account.name }}<small>{{ account.type.label|trans }}</small></span>
+                            <span>{{ account.name }}<small>{{ account.type.label|trans }}{{ include('graph/_account_dates.html.twig') }}</small></span>
                         </label>
                     {% endfor %}
-                    {% if accounts|filter(account => account not in selection.hidden) is empty %}
-                        <p>{% trans %}No account open in this period{% endtrans %}</p>
-                    {% endif %}
                 </fieldset>
             {% endfor %}
         </div>

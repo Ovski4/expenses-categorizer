@@ -148,13 +148,4 @@ class Account
 
         return $this;
     }
-
-    /**
-     * Whether the account was open for at least one day of the period. A missing date is no limit.
-     */
-    public function isOpenBetween(\DateTimeInterface $from, \DateTimeInterface $to): bool
-    {
-        return (null === $this->openedAt || $this->openedAt <= $to)
-            && (null === $this->closedAt || $this->closedAt >= $from);
-    }
 }
