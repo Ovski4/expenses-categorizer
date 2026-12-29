@@ -11,9 +11,9 @@ use Symfony\Component\HttpFoundation\Request;
  * Reads the accounts and the currency of a graph from the query string.
  *
  * Every account is selected by default, in the currency of the last used one.
- * Closed accounts cannot be picked, except for the past spending when their closing
- * date is known. The other ones only count when every account is selected, otherwise
- * the past would be incomplete.
+ * An account is only closed by its closing date. It can still be picked for the past
+ * spending, but not for the assets: there, it only counts when every account is
+ * selected, otherwise the past would be incomplete.
  */
 class AccountSelector
 {
