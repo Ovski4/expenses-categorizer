@@ -40,6 +40,9 @@ git clone https://github.com/Ovski4/expenses-categorizer.git
 cd expenses-categorizer
 docker compose run --rm php composer install
 
+# create the tables, to run again after each update
+docker compose run --rm php php bin/console doctrine:migrations:migrate --no-interaction
+
 # load the demo data: two years of invented transactions
 docker compose run --rm php php bin/console doctrine:fixtures:load --group=demo --append
 
