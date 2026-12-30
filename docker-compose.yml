@@ -1,19 +1,24 @@
 volumes:
-  mysql:
+  mysql97:
   composer:
   statements:
 
 services:
 
   mysql:
-    image: mysql:5.7
+    image: mysql:9.7
     environment:
       MYSQL_ROOT_PASSWORD: toor
       MYSQL_USER: expenses_categorizer
       MYSQL_DATABASE: expenses_categorizer
       MYSQL_PASSWORD: expenses_categorizer
     volumes:
-      - mysql:/var/lib/mysql
+      - mysql97:/var/lib/mysql
+    healthcheck:
+      # Over TCP: while it initializes, MySQL only listens on its socket
+      test: mysqladmin ping --host=127.0.0.1 --silent
+      interval: 2s
+      retries: 60
 
   adminer:
     image: adminer:4.7.6-standalone
@@ -42,7 +47,8 @@ services:
       - statements:/var/statements
       - composer:/root/.composer
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
 
   account_statement_parser:
     image: ovski/account-statement-parser:v1.0.5

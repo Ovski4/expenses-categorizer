@@ -33,6 +33,27 @@ This **empties the database**, then loads invented accounts, rules and transacti
 docker compose exec -T mysql mysql -uexpenses_categorizer -pexpenses_categorizer expenses_categorizer < dump.sql
 ```
 
+## Upgrade from MySQL 5.7
+
+MySQL 9.7 cannot open the files of MySQL 5.7, so it uses a new volume, empty at first. Installed the app before this change? Dump the database **before pulling it**:
+
+```bash
+docker compose stop nginx php
+docker compose exec -T mysql mysqldump -uroot -ptoor --single-transaction --default-character-set=utf8mb4 expenses_categorizer > dump.sql
+tail -n 1 dump.sql # must start with "-- Dump completed"
+```
+
+Pull the change, then load the dump:
+
+```bash
+docker compose up -d --wait mysql
+docker compose exec -T mysql mysql -uexpenses_categorizer -pexpenses_categorizer --default-character-set=utf8mb4 expenses_categorizer < dump.sql
+docker compose run --rm php php bin/console doctrine:migrations:migrate --no-interaction
+docker compose up -d
+```
+
+The former volume is left untouched: to go back, check out the previous version and start it again. Once everything works, find it with `docker volume ls` (its name ends with `_mysql`) and remove it.
+
 ## Add a bank
 
 Create a class extending [AbstractFileParser](../src/Services/FileParser/AbstractFileParser.php) in `src/Services/FileParser`. It is registered automatically and appears in the import page.
