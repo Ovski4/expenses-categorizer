@@ -680,6 +680,15 @@ label.flag-fr:after {
     border-bottom: 1px solid var(--line);
 }
 
+#categories .sub-category > :last-child {
+    flex: none;
+}
+
+.budget-level {
+    margin-right: .5rem;
+    color: var(--ink-muted);
+}
+
 /* Import */
 
 .parsers {

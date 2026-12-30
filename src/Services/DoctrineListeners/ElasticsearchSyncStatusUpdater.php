@@ -26,7 +26,7 @@ class ElasticsearchSyncStatusUpdater
         foreach ($unitOfWork->getScheduledEntityUpdates() as $entity) {
             $changes = $unitOfWork->getEntityChangeSet($entity);
             // What is not exported does not matter
-            if ([] === array_diff(array_keys($changes), ['nameFr', 'excludedFromGraphs', 'openedAt', 'closedAt'])) {
+            if ([] === array_diff(array_keys($changes), ['nameFr', 'excludedFromGraphs', 'budgetLevel', 'openedAt', 'closedAt'])) {
                 continue;
             }
 

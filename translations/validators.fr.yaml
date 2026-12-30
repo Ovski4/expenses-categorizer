@@ -5,3 +5,4 @@ rule.is_complete: Une règle doit avoir à la fois un montant et une opérande, 
 rule.already_exists: Une règle avec les mêmes valeur de "contient" et "sous-catégorie" existe déjà.
 statements.too_many: Vous pouvez importer {{ limit }} fichiers au maximum à la fois.
 account.closed_before_opened: La date de clôture ne peut pas être avant la date d'ouverture.
+sub_category.budget_level_is_logical: "Une dépense est fixe, essentielle ou optionnelle. Un revenu est fixe ou variable."

@@ -2,10 +2,12 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\BudgetLevel;
 use App\Entity\SubCategory;
 use App\Entity\TopCategory;
 use App\Entity\TransactionType;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -96,12 +98,16 @@ class CategoryControllerTest extends WebTestCase
             'sub_category[nameEn]' => 'Climbing',
             'sub_category[nameFr]' => 'Climbing (fr)',
             'sub_category[topCategory]' => (string) $topCategory->getId(),
+            'sub_category[budgetLevel]' => 'essential',
         ]);
         $this->assertResponseRedirects('/category/');
 
         $subCategory = $this->findSubCategory('Climbing');
         $this->assertNotNull($subCategory);
         $this->assertSame('Hobbies', $subCategory->getTopCategory()->getName());
+        $this->assertSame(BudgetLevel::Essential, $subCategory->getBudgetLevel());
+        $this->client->followRedirect();
+        $this->assertSelectorTextSame('#categories .budget-level', 'Essential');
 
         $this->client->request('GET', sprintf('/sub/category/%s/edit', $subCategory->getId()));
         $this->client->submitForm('Save', ['sub_category[nameEn]' => 'Bouldering']);
@@ -112,6 +118,56 @@ class CategoryControllerTest extends WebTestCase
         $this->client->submitForm('Delete this sub category');
         $this->assertResponseRedirects('/category/');
         $this->assertNull($this->findSubCategory('Bouldering'));
+    }
+
+    public function testTheBudgetLevelIsRequired(): void
+    {
+        $this->submitLevel($this->createTopCategory('Hobbies'), '');
+
+        $this->assertStringContainsString('This value should not be null.', $this->client->getCrawler()->filter('form')->text());
+    }
+
+    #[TestWith([TransactionType::EXPENSES, 'fixed', true])]
+    #[TestWith([TransactionType::EXPENSES, 'optional', true])]
+    #[TestWith([TransactionType::EXPENSES, 'variable', false])]
+    #[TestWith([TransactionType::REVENUES, 'fixed', true])]
+    #[TestWith([TransactionType::REVENUES, 'variable', true])]
+    #[TestWith([TransactionType::REVENUES, 'essential', false])]
+    public function testExpensesAndRevenuesHaveTheirOwnLevels(string $transactionType, string $level, bool $isAllowed): void
+    {
+        $this->submitLevel($this->createTopCategory('Hobbies', $transactionType), $level);
+
+        if ($isAllowed) {
+            $this->assertResponseRedirects('/category/');
+        } else {
+            $this->assertSelectorTextContains('form', 'A revenue is fixed or variable.');
+        }
+    }
+
+    public function testLevelsStayLogicalWhenTheTransactionTypeChanges(): void
+    {
+        $topCategory = $this->createTopCategory('Hobbies');
+        $this->manager->persist((new SubCategory())->setName('Climbing')->setTopCategory($topCategory)->setBudgetLevel(BudgetLevel::Essential));
+        $this->manager->persist((new SubCategory())->setName('Club')->setTopCategory($topCategory)->setBudgetLevel(BudgetLevel::Fixed));
+        $this->manager->flush();
+        $this->manager->clear();
+
+        $this->client->request('GET', sprintf('/top/category/%s/edit', $topCategory->getId()));
+        $this->client->submitForm('Save', ['top_category[transactionType]' => TransactionType::REVENUES]);
+
+        $this->assertSame(BudgetLevel::Variable, $this->findSubCategory('Climbing')->getBudgetLevel());
+        $this->assertSame(BudgetLevel::Fixed, $this->findSubCategory('Club')->getBudgetLevel());
+    }
+
+    private function submitLevel(TopCategory $topCategory, string $level): void
+    {
+        $this->client->request('GET', '/sub/category/new');
+        $this->client->submitForm('Save', [
+            'sub_category[nameEn]' => 'Climbing',
+            'sub_category[nameFr]' => 'Escalade',
+            'sub_category[topCategory]' => (string) $topCategory->getId(),
+            'sub_category[budgetLevel]' => $level,
+        ]);
     }
 
     public function testATopCategoryInUseCannotBeDeleted(): void
@@ -129,9 +185,9 @@ class CategoryControllerTest extends WebTestCase
         $this->assertSelectorTextContains('#main', 'This top category cannot be deleted while sub categories belong to it.');
     }
 
-    private function createTopCategory(string $name): TopCategory
+    private function createTopCategory(string $name, string $type = TransactionType::EXPENSES): TopCategory
     {
-        $topCategory = (new TopCategory())->setName($name)->setTransactionType(TransactionType::EXPENSES);
+        $topCategory = (new TopCategory())->setName($name)->setTransactionType($type);
         $this->manager->persist($topCategory);
         $this->manager->flush();
 

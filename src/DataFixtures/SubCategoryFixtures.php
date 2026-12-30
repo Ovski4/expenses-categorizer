@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\BudgetLevel;
 use App\Entity\SubCategory;
 use App\Entity\TopCategory;
 use App\Entity\TransactionType;
@@ -69,16 +70,19 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Loan',
                 'topCategoryName' => 'Accommodation',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Power (Electricity, gas...)',
                 'topCategoryName' => 'Accommodation',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Rent',
                 'topCategoryName' => 'Accommodation',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -159,11 +163,13 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Internet subscription',
                 'topCategoryName' => 'Communication',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Mobile subscription',
                 'topCategoryName' => 'Communication',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -203,6 +209,7 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Hosting',
                 'topCategoryName' => 'Tech',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -228,11 +235,13 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Bank fee',
                 'topCategoryName' => 'Fees',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Condominium fees',
                 'topCategoryName' => 'Fees',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -243,11 +252,13 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Property tax',
                 'topCategoryName' => 'Fees',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Tax',
                 'topCategoryName' => 'Fees',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -258,6 +269,7 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Insurance',
                 'topCategoryName' => 'Fees',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -268,6 +280,7 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Bakery',
                 'topCategoryName' => 'Food',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -288,11 +301,13 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Supermarket and groceries',
                 'topCategoryName' => 'Food',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Outdoor Market',
                 'topCategoryName' => 'Food',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -312,11 +327,13 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Doctor, medical centre',
                 'topCategoryName' => 'Health',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Pharmacy',
                 'topCategoryName' => 'Health',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -327,6 +344,7 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Plumbing',
                 'topCategoryName' => 'House',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -342,31 +360,37 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Laundry',
                 'topCategoryName' => 'Personal care',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Shampoo',
                 'topCategoryName' => 'Personal care',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Tissues',
                 'topCategoryName' => 'Personal care',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Train',
                 'topCategoryName' => 'Transport',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Tramway or subway',
                 'topCategoryName' => 'Transport',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Bus',
                 'topCategoryName' => 'Transport',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -382,6 +406,7 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Gasoline',
                 'topCategoryName' => 'Transport',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -397,11 +422,13 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Car park',
                 'topCategoryName' => 'Transport',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
                 'name' => 'Highway toll',
                 'topCategoryName' => 'Transport',
+                'budgetLevel' => BudgetLevel::Essential,
             ],
             [
                 'transactionType' => TransactionType::EXPENSES,
@@ -427,11 +454,13 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 'transactionType' => TransactionType::REVENUES,
                 'name' => 'Salary',
                 'topCategoryName' => 'Salary',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
             [
                 'transactionType' => TransactionType::REVENUES,
                 'name' => 'Rent',
                 'topCategoryName' => 'Rent',
+                'budgetLevel' => BudgetLevel::Fixed,
             ],
         ];
 
@@ -448,6 +477,7 @@ class SubCategoryFixtures extends Fixture implements DependentFixtureInterface, 
                 ->setNameEn($subCategoryItem['name'])
                 ->setNameFr($this->translator->trans($subCategoryItem['name'], locale: 'fr'))
                 ->setTopCategory($topCategory)
+                ->setBudgetLevel($subCategoryItem['budgetLevel'] ?? BudgetLevel::getDefault($subCategoryItem['transactionType']))
             ;
             $manager->persist($subCategory);
         }

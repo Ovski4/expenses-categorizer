@@ -92,6 +92,13 @@ class TopCategory
 
         $this->transactionType = $transactionType;
 
+        // Expenses and revenues do not have the same levels
+        foreach ($this->subCategories as $subCategory) {
+            if (!$subCategory->isBudgetLevelLogical()) {
+                $subCategory->setBudgetLevel(BudgetLevel::getDefault($transactionType));
+            }
+        }
+
         return $this;
     }
 
