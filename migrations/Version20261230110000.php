@@ -11,7 +11,7 @@ final class Version20261230110000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Drop the settings table, unused since the last parsers used are no longer remembered';
+        return 'Drop the settings table: it stored the last bank chosen for an import, which nothing reads anymore';
     }
 
     public function up(Schema $schema): void
