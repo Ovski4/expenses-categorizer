@@ -1,5 +1,5 @@
 volumes:
-  mysql97:
+  mysql:
   composer:
   statements:
 
@@ -13,9 +13,8 @@ services:
       MYSQL_DATABASE: expenses_categorizer
       MYSQL_PASSWORD: expenses_categorizer
     volumes:
-      - mysql97:/var/lib/mysql
+      - mysql:/var/lib/mysql
     healthcheck:
-      # Over TCP: while it initializes, MySQL only listens on its socket
       test: mysqladmin ping --host=127.0.0.1 --silent
       interval: 2s
       retries: 60
