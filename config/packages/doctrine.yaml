@@ -3,7 +3,6 @@ doctrine:
     dbal:
         url: 'mysql://%env(resolve:MYSQL_USER)%:%env(resolve:MYSQL_PASSWORD)%@%env(resolve:MYSQL_HOST)%:3306/%env(resolve:MYSQL_DATABASE)%'
         driver: 'mysql'
-        # Doctrine treats every version from 8.4 up alike, and what it generates for them also runs on 5.7
         server_version: '9.7.0'
         charset: utf8mb4
         profiling_collect_backtrace: '%kernel.debug%'
