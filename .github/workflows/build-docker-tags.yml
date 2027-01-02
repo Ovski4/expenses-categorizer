@@ -4,27 +4,66 @@ on:
       - '*'
 
 jobs:
+  check-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout git repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check that the tag is on master
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/master
+
+  linters:
+    needs: check-tag
+    uses: ./.github/workflows/run-linters.yml
+
+  phpunit:
+    needs: check-tag
+    uses: ./.github/workflows/run-phpunit-and-build-coverage-report.yml
+    # gives access to the secrets of the ci environment
+    secrets: inherit
+
   build-docker-tags:
+    needs: [linters, phpunit]
     environment: ci
     runs-on: ubuntu-latest
     steps:
       - name: Checkout git repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
 
       - name: Login to DockerHub
-        uses: docker/login-action@v1
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build the nginx image
-        run: docker build -f docker/build/nginx/Dockerfile -t ovski/expenses-categorizer-nginx:${{ github.ref_name }} .
-
-      - name: Push the nginx image
-        run: docker push ovski/expenses-categorizer-nginx:${{ github.ref_name }}
+        run: docker build -f docker/build/nginx/Dockerfile -t "ovski/expenses-categorizer-nginx:$GITHUB_REF_NAME" .
 
       - name: Build the php image
-        run: docker build -f docker/build/php/Dockerfile -t ovski/expenses-categorizer-php:${{ github.ref_name }} .
+        run: docker build -f docker/build/php/Dockerfile -t "ovski/expenses-categorizer-php:$GITHUB_REF_NAME" .
+
+      - name: Push the nginx image
+        run: docker push "ovski/expenses-categorizer-nginx:$GITHUB_REF_NAME"
 
       - name: Push the php image
-        run: docker push ovski/expenses-categorizer-php:${{ github.ref_name }}
+        run: docker push "ovski/expenses-categorizer-php:$GITHUB_REF_NAME"
+
+  deploy:
+    needs: build-docker-tags
+    environment: ci
+    runs-on: ubuntu-latest
+    steps:
+      # The stack and the access to the server are in a private GitLab project
+      - name: Trigger the deployment pipeline on GitLab
+        env:
+          TOKEN: ${{ secrets.GITLAB_TRIGGER_TOKEN }}
+          PROJECT_ID: ${{ secrets.GITLAB_PROJECT_ID }}
+        run: >
+          curl --silent --show-error --fail --output /dev/null -X POST
+          --form-string "token=$TOKEN"
+          --form-string "ref=master"
+          --form-string "variables[VERSION]=$GITHUB_REF_NAME"
+          "https://gitlab.com/api/v4/projects/$PROJECT_ID/trigger/pipeline"
