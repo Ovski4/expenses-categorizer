@@ -3,7 +3,10 @@
 namespace App\Tests\Services\DoctrineListeners;
 
 use App\Entity\Account;
+use App\Entity\SubCategory;
+use App\Entity\TopCategory;
 use App\Entity\Transaction;
+use App\Entity\TransactionType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -53,6 +56,24 @@ class ElasticsearchSyncStatusUpdaterTest extends KernelTestCase
         $this->manager->getUnitOfWork()->computeChangeSets();
 
         $this->assertSame([], $this->manager->getUnitOfWork()->getScheduledEntityUpdates());
+    }
+
+    public function testFixedAndEssentialAreNotExported(): void
+    {
+        $topCategory = (new TopCategory())->setName(uniqid('Food '))->setTransactionType(TransactionType::EXPENSES);
+        $subCategory = (new SubCategory())->setName('Groceries')->setTopCategory($topCategory);
+        $this->manager->persist($topCategory);
+        $this->manager->persist($subCategory);
+        $transaction = $this->createSyncedTransaction();
+        $transaction->setSubCategory($subCategory);
+        $this->manager->flush();
+        $transaction->setToSyncInElasticsearch(false);
+        $this->manager->flush();
+
+        $subCategory->setFixed(true)->setEssential(true);
+        $this->manager->flush();
+
+        $this->assertSyncStatus(false, $transaction);
     }
 
     /**

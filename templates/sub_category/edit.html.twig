@@ -20,3 +20,8 @@
         {{ include('sub_category/_delete_form.html.twig') }}
     </div>
 {% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="module" src="{{ asset('js/sub_category_form.js') }}"></script>
+{% endblock %}

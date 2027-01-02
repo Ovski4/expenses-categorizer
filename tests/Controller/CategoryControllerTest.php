@@ -96,12 +96,18 @@ class CategoryControllerTest extends WebTestCase
             'sub_category[nameEn]' => 'Climbing',
             'sub_category[nameFr]' => 'Climbing (fr)',
             'sub_category[topCategory]' => (string) $topCategory->getId(),
+            'sub_category[fixed]' => '1',
+            'sub_category[essential]' => '0',
         ]);
         $this->assertResponseRedirects('/category/');
 
         $subCategory = $this->findSubCategory('Climbing');
         $this->assertNotNull($subCategory);
         $this->assertSame('Hobbies', $subCategory->getTopCategory()->getName());
+        $this->assertTrue($subCategory->isFixed());
+        $this->assertFalse($subCategory->isEssential());
+        $this->client->followRedirect();
+        $this->assertSelectorTextSame('#categories .budget-type', 'Fixed · Optional');
 
         $this->client->request('GET', sprintf('/sub/category/%s/edit', $subCategory->getId()));
         $this->client->submitForm('Save', ['sub_category[nameEn]' => 'Bouldering']);
@@ -112,6 +118,35 @@ class CategoryControllerTest extends WebTestCase
         $this->client->submitForm('Delete this sub category');
         $this->assertResponseRedirects('/category/');
         $this->assertNull($this->findSubCategory('Bouldering'));
+    }
+
+    public function testSubCategoriesAreVariableAndOptionalByDefault(): void
+    {
+        $form = $this->client->request('GET', '/sub/category/new')->selectButton('Save')->form();
+
+        $values = $form->getPhpValues();
+        $this->assertSame('0', $values['sub_category']['fixed']);
+        $this->assertSame('0', $values['sub_category']['essential']);
+
+        unset($values['sub_category']['fixed'], $values['sub_category']['essential']);
+        $values['sub_category'] = ['nameEn' => 'Climbing', 'nameFr' => 'Escalade', 'topCategory' => $this->createTopCategory('Hobbies')->getId()] + $values['sub_category'];
+        $this->client->request('POST', $form->getUri(), $values);
+
+        $this->assertResponseRedirects('/category/');
+        $this->assertFalse($this->findSubCategory('Climbing')->isFixed());
+        $this->assertFalse($this->findSubCategory('Climbing')->isEssential());
+    }
+
+    public function testRevenuesAreNeitherEssentialNorOptional(): void
+    {
+        $topCategory = $this->createTopCategory('Work', TransactionType::REVENUES);
+        $this->manager->persist((new SubCategory())->setName('Wages')->setTopCategory($topCategory)->setFixed(true));
+        $this->manager->flush();
+        $this->manager->clear();
+
+        $this->client->request('GET', '/category/');
+
+        $this->assertSelectorTextSame('#categories .budget-type', 'Fixed');
     }
 
     public function testATopCategoryInUseCannotBeDeleted(): void
@@ -129,9 +164,9 @@ class CategoryControllerTest extends WebTestCase
         $this->assertSelectorTextContains('#main', 'This top category cannot be deleted while sub categories belong to it.');
     }
 
-    private function createTopCategory(string $name): TopCategory
+    private function createTopCategory(string $name, string $type = TransactionType::EXPENSES): TopCategory
     {
-        $topCategory = (new TopCategory())->setName($name)->setTransactionType(TransactionType::EXPENSES);
+        $topCategory = (new TopCategory())->setName($name)->setTransactionType($type);
         $this->manager->persist($topCategory);
         $this->manager->flush();
 

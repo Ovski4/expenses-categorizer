@@ -28,6 +28,18 @@ class SubCategory
     protected ?TopCategory $topCategory = null;
 
     /**
+     * A contract or the law commits to pay it, even if the amount changes, or it is received regularly. Variable otherwise.
+     */
+    #[ORM\Column(type: 'boolean')]
+    protected bool $fixed = false;
+
+    /**
+     * Meets a basic need, maintains the current situation or is required by law. Optional otherwise. Means nothing for a revenue.
+     */
+    #[ORM\Column(type: 'boolean')]
+    protected bool $essential = false;
+
+    /**
      * @var Collection<int, Transaction>
      */
     #[ORM\OneToMany(targetEntity: Transaction::class, mappedBy: 'subCategory')]
@@ -62,6 +74,30 @@ class SubCategory
     public function setTopCategory(?TopCategory $topCategory): self
     {
         $this->topCategory = $topCategory;
+
+        return $this;
+    }
+
+    public function isFixed(): bool
+    {
+        return $this->fixed;
+    }
+
+    public function setFixed(bool $fixed): self
+    {
+        $this->fixed = $fixed;
+
+        return $this;
+    }
+
+    public function isEssential(): bool
+    {
+        return $this->essential;
+    }
+
+    public function setEssential(bool $essential): self
+    {
+        $this->essential = $essential;
 
         return $this;
     }
