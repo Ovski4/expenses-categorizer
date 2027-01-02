@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% set route = app.request.attributes.get('_route') %}
-{% set spending_tabs = {'graph_month': 'Month', 'graph_year': 'Year', 'graph_categories': 'Top categories'} %}
+{% set spending_tabs = {'graph_month': 'Month', 'graph_year': 'Year', 'graph_categories': 'Top categories', 'graph_budget': 'Budget'} %}
 {% set is_assets = route == 'graph_assets' %}
 
 {% block title %}{% trans %}Graphs{% endtrans %}{% endblock %}

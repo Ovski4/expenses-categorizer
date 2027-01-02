@@ -15,7 +15,7 @@ use Symfony\Component\DomCrawler\Crawler;
 
 class GraphControllerTest extends WebTestCase
 {
-    private const PAGES = ['/graph/month', '/graph/year', '/graph/categories', '/graph/assets'];
+    private const PAGES = ['/graph/month', '/graph/year', '/graph/categories', '/graph/budget', '/graph/assets'];
 
     private KernelBrowser $client;
 
@@ -227,6 +227,7 @@ class GraphControllerTest extends WebTestCase
 
         $this->assertSame(['No expenses in this period'], $this->getTexts($this->request('/graph/month'), '.expenses li'));
         $this->assertSame(['No expenses in this period'], $this->getTexts($this->request('/graph/categories'), '#graphs p'));
+        $this->assertSame(['No expenses in this period'], $this->getTexts($this->request('/graph/budget'), '#graphs p'));
     }
 
     public function testCategoriesAreSplitIntoSubCategories(): void
@@ -257,6 +258,64 @@ class GraphControllerTest extends WebTestCase
         $crawler = $this->client->click($crawler->filter('.category-card')->last()->link());
 
         $this->assertSame('To categorize', $crawler->filter('h2')->first()->text());
+    }
+
+    public function testTheBudgetCrossesFixedAndEssential(): void
+    {
+        $account = $this->createAccount('Main');
+        $rent = $this->createSubCategory('Home', 'Rent')->setFixed(true)->setEssential(true);
+        $streaming = $this->createSubCategory('Culture', 'Streaming')->setFixed(true);
+        $groceries = $this->createSubCategory('Food', 'Groceries')->setEssential(true);
+        $cinema = $this->createSubCategory('Leisure', 'Cinema');
+        $salary = $this->createSubCategory('Work', 'Salary', TransactionType::REVENUES);
+        $transfer = $this->createSubCategory('Transfer', 'To savings');
+        $transfer->getTopCategory()->setExcludedFromGraphs(true);
+        foreach (['2025-01-05', '2025-02-05'] as $date) {
+            $this->createTransaction($account, -500.0, $date, $rent);
+            $this->createTransaction($account, 2000.0, $date, $salary);
+        }
+        $this->createTransaction($account, -20.0, '2025-01-10', $streaming);
+        $this->createTransaction($account, -300.0, '2025-01-10', $groceries);
+        $this->createTransaction($account, -80.0, '2025-02-10', $cinema);
+        $this->createTransaction($account, -40.0, '2025-02-10');
+        $this->createTransaction($account, -900.0, '2025-02-10', $transfer);
+
+        $crawler = $this->request('/graph/budget');
+
+        $this->assertSame('Jan 2025 - Feb 2025', $crawler->filter('.period strong')->text());
+        $this->assertSame([
+            '500 €To renegotiate', '10 €To cancel', '510 €26 % of revenues',
+            '150 €To keep an eye on', '40 €To reduce', '190 €10 % of revenues',
+            '650 €33 % of revenues', '50 €3 % of revenues', '700 €35 % of revenues',
+        ], $this->getTexts($crawler, '.budget-table tbody td, .budget-table tfoot td'));
+        $this->assertStringContainsString('Averages over 2 months, without the current one. Without 20 € a month to categorize.', $this->getTexts($crawler, '.graph-detail')[0]);
+    }
+
+    public function testTheBudgetCoversTwelveWholeMonths(): void
+    {
+        $account = $this->createAccount('Main');
+        $rent = $this->createSubCategory('Home', 'Rent')->setFixed(true)->setEssential(true);
+        foreach (range(0, 13) as $monthsAgo) {
+            $this->createTransaction($account, 0 === $monthsAgo ? -9000.0 : -100.0 * $monthsAgo, "first day of -$monthsAgo months", $rent);
+        }
+
+        $crawler = $this->request('/graph/budget');
+
+        // From 1 to 12 months ago
+        $this->assertSame('650 €To renegotiate', $this->getTexts($crawler, '.budget-table tbody td')[0]);
+        $this->assertCount(1, $crawler->filter('.period a'));
+
+        $crawler = $this->client->click($crawler->filter('.period a')->link());
+
+        $this->assertSame('1,300 €To renegotiate', $this->getTexts($crawler, '.budget-table tbody td')[0]);
+        $this->assertStringContainsString('Over one month.', $crawler->filter('.graph-detail')->text());
+    }
+
+    public function testTheBudgetShowsTheCurrentMonthWhenThereIsNoOther(): void
+    {
+        $this->createTransaction($this->createAccount('Main'), -50.0, 'first day of this month', $this->createSubCategory('Leisure', 'Cinema'));
+
+        $this->assertSame('50 €To reduce', $this->getTexts($this->request('/graph/budget'), '.budget-table tbody td')[4]);
     }
 
     public function testAssetsKeepCurrenciesApart(): void

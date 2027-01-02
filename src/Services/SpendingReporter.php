@@ -27,13 +27,18 @@ class SpendingReporter
         $report = new SpendingReport($months);
 
         foreach ($this->transactionRepository->sumByDayAndCategory($accounts, $from, $to->modify('last day of')) as $row) {
+            $date = new \DateTimeImmutable($row['day']);
             $report->add(
-                new \DateTimeImmutable($row['day']),
+                $date,
                 $row['topCategoryId'],
                 $row['subCategoryName'],
                 (float) $row['spent'],
                 (float) $row['received'],
             );
+
+            if (null !== $row['fixed']) {
+                $report->addToBudget($date, $row['fixed'], $row['essential'], (float) $row['spent']);
+            }
         }
 
         $byTotal = fn (array $a, array $b) => array_sum($b) <=> array_sum($a);

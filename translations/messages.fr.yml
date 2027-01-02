@@ -343,3 +343,13 @@ Essential or optional: Essentiel ou optionnel
 Essential: Essentiel
 Optional: Optionnel
 "For expenses only. Essential for a basic need, to keep your home, car or schooling, or when the law requires it. Optional when you could do without it or postpone it.": "Pour les dépenses seulement. Essentiel pour un besoin de base, pour garder votre logement, votre voiture ou votre scolarité, ou si la loi l'impose. Optionnel si vous pourriez vous en passer ou le reporter."
+Budget: Budget
+Average spending per month: Dépenses moyennes par mois
+To renegotiate: À renégocier
+To cancel: À résilier
+To keep an eye on: À surveiller
+To reduce: À réduire
+"%percent% % of revenues": "%percent% % des revenus"
+whole_months: "{0,1}Sur un mois.|]1,Inf[ Moyennes sur %count% mois, sans celui en cours."
+Without %amount% a month to categorize.: Sans %amount% par mois à catégoriser.
+Choose what is fixed or essential in the categories: Choisir ce qui est fixe ou essentiel dans les catégories
