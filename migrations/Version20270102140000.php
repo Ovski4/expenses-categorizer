@@ -7,10 +7,10 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-final class Version20261230200000 extends AbstractMigration
+final class Version20270102140000 extends AbstractMigration
 {
     /** The default categories in English and in French: databases created in French may hold French names in both columns */
-    private const FIXED = [
+    private const array FIXED_AND_ESSENTIAL = [
         'Rent', 'Loyer',
         'Loan', 'Prêt',
         'Power (Electricity, gas...)', 'Énergie (électricité, gaz...)',
@@ -20,11 +20,14 @@ final class Version20261230200000 extends AbstractMigration
         'Property tax', 'Taxe foncière',
         'Condominium fees', 'Taxe de copropriété',
         'Tax', 'Taxe',
+    ];
+
+    private const array FIXED = [
         'Hosting', 'Hébergement de serveurs',
         'Salary', 'Salaire',
     ];
 
-    private const ESSENTIAL = [
+    private const array ESSENTIAL = [
         'Supermarket and groceries', 'Supermarchés et épiceries',
         'Outdoor Market', 'Marché d\'extérieur',
         'Bakery', 'Boulangerie',
@@ -45,29 +48,31 @@ final class Version20261230200000 extends AbstractMigration
 
     public function getDescription(): string
     {
-        return 'Add a budget level to the sub categories, guessed for the default ones';
+        return 'Tell fixed sub categories from variable ones, and essential from optional ones, guessed for the default ones';
     }
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE sub_category ADD budget_level VARCHAR(20) DEFAULT NULL');
-        $this->addSql("UPDATE sub_category s INNER JOIN top_category t ON t.id = s.top_category_id SET s.budget_level = IF(t.transaction_type = 'Revenues', 'variable', 'optional')");
-        $this->setLevel('fixed', self::FIXED);
-        $this->setLevel('essential', self::ESSENTIAL, " AND budget_level = 'optional'");
-        $this->addSql('ALTER TABLE sub_category CHANGE budget_level budget_level VARCHAR(20) NOT NULL');
+        $this->addSql('ALTER TABLE sub_category ADD fixed TINYINT DEFAULT 0 NOT NULL, ADD essential TINYINT DEFAULT 0 NOT NULL');
+        $this->check('fixed', [...self::FIXED_AND_ESSENTIAL, ...self::FIXED]);
+        $this->check('essential', [...self::FIXED_AND_ESSENTIAL, ...self::ESSENTIAL], " AND t.transaction_type = 'Expenses'");
+        $this->addSql('ALTER TABLE sub_category CHANGE fixed fixed TINYINT NOT NULL, CHANGE essential essential TINYINT NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE sub_category DROP budget_level');
+        $this->addSql('ALTER TABLE sub_category DROP fixed, DROP essential');
     }
 
     /**
      * @param string[] $names
      */
-    private function setLevel(string $level, array $names, string $condition = ''): void
+    private function check(string $column, array $names, string $condition = ''): void
     {
         $marks = implode(', ', array_fill(0, count($names), '?'));
-        $this->addSql("UPDATE sub_category SET budget_level = ? WHERE (name_en IN ($marks) OR name_fr IN ($marks))$condition", [$level, ...$names, ...$names]);
+        $this->addSql(
+            "UPDATE sub_category s INNER JOIN top_category t ON t.id = s.top_category_id SET s.$column = 1 WHERE (s.name_en IN ($marks) OR s.name_fr IN ($marks))$condition",
+            [...$names, ...$names],
+        );
     }
 }

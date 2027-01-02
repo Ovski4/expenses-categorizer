@@ -77,9 +77,3 @@ rule_matches: "{0}Matches no transaction yet|{1}Matches 1 transaction|]1,Inf[ Ma
 rule_manual_matches: "{1}1 that you categorized yourself.|]1,Inf[ %count% that you categorized yourself."
 more_transactions: "{1}and 1 more|]1,Inf[ and %count% more"
 Always do this for this label?: Always do this for this label?
-budget_level_help: >
-    <strong>Expenses</strong>:
-    fixed when committed in advance (rent, subscriptions),
-    essential when you need it but the amount is up to you (groceries),
-    optional when you can do without it or postpone it.<br>
-    <strong>Revenues</strong>: fixed or variable.

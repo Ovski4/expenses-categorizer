@@ -19,3 +19,8 @@
         </a>
     </div>
 {% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="module" src="{{ asset('js/sub_category_form.js') }}"></script>
+{% endblock %}

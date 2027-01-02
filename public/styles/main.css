@@ -684,7 +684,7 @@ label.flag-fr:after {
     flex: none;
 }
 
-.budget-level {
+.budget-type {
     margin-right: .5rem;
     color: var(--ink-muted);
 }

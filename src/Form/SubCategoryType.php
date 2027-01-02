@@ -2,13 +2,12 @@
 
 namespace App\Form;
 
-use App\Entity\BudgetLevel;
 use App\Entity\SubCategory;
 use App\Entity\TopCategory;
 use App\Repository\TopCategoryRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -36,13 +35,21 @@ class SubCategoryType extends AbstractType
                 'group_by' => function ($choice) {
                     return $this->translator->trans($choice->getTransactionType());
                 },
+                'choice_attr' => fn (TopCategory $choice) => ['data-transaction-type' => $choice->getTransactionType()],
             ])
-            ->add('budgetLevel', EnumType::class, [
-                'class' => BudgetLevel::class,
-                'choice_label' => fn (BudgetLevel $level) => $level->getLabel(),
-                'placeholder' => 'Choose a level',
-                'help' => 'budget_level_help',
-                'help_html' => true,
+            ->add('fixed', ChoiceType::class, [
+                'label' => 'Fixed or variable',
+                'choices' => ['Fixed' => true, 'Variable' => false],
+                'expanded' => true,
+                'empty_data' => '0',
+                'help' => 'Fixed when committed in advance: rent, subscriptions, salary. Variable when the amount depends on the month: groceries, outings.',
+            ])
+            ->add('essential', ChoiceType::class, [
+                'label' => 'Essential or optional',
+                'choices' => ['Essential' => true, 'Optional' => false],
+                'expanded' => true,
+                'empty_data' => '0',
+                'help' => 'For expenses only. Essential when you cannot do without it, optional when you could do without it or postpone it.',
             ])
         ;
     }

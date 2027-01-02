@@ -3,7 +3,6 @@
 namespace App\Tests\Services\DoctrineListeners;
 
 use App\Entity\Account;
-use App\Entity\BudgetLevel;
 use App\Entity\SubCategory;
 use App\Entity\TopCategory;
 use App\Entity\Transaction;
@@ -59,7 +58,7 @@ class ElasticsearchSyncStatusUpdaterTest extends KernelTestCase
         $this->assertSame([], $this->manager->getUnitOfWork()->getScheduledEntityUpdates());
     }
 
-    public function testTheBudgetLevelIsNotExported(): void
+    public function testFixedAndEssentialAreNotExported(): void
     {
         $topCategory = (new TopCategory())->setName(uniqid('Food '))->setTransactionType(TransactionType::EXPENSES);
         $subCategory = (new SubCategory())->setName('Groceries')->setTopCategory($topCategory);
@@ -71,7 +70,7 @@ class ElasticsearchSyncStatusUpdaterTest extends KernelTestCase
         $transaction->setToSyncInElasticsearch(false);
         $this->manager->flush();
 
-        $subCategory->setBudgetLevel(BudgetLevel::Essential);
+        $subCategory->setFixed(true)->setEssential(true);
         $this->manager->flush();
 
         $this->assertSyncStatus(false, $transaction);

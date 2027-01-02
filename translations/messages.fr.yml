@@ -335,15 +335,11 @@ Matching transactions: Transactions correspondantes
 They are categorized when you save the rule.: Elles sont catégorisées à l'enregistrement de la règle.
 Part of the label. Case and accents are ignored.: Une partie du libellé. La casse et les accents sont ignorés.
 Always do this for this label?: Toujours faire ainsi pour ce libellé ?
-Budget level: Niveau de budget
-Choose a level: Choisir un niveau
+Fixed or variable: Fixe ou variable
 Fixed: Fixe
+Variable: Variable
+"Fixed when committed in advance: rent, subscriptions, salary. Variable when the amount depends on the month: groceries, outings.": "Fixe si c'est engagé d'avance : loyer, abonnements, salaire. Variable si le montant dépend du mois : courses, sorties."
+Essential or optional: Essentiel ou optionnel
 Essential: Essentiel
 Optional: Optionnel
-Variable: Variable
-budget_level_help: >
-    <strong>Dépenses</strong> :
-    fixe si elle est engagée d'avance (loyer, abonnements),
-    essentielle si elle est indispensable mais que le montant dépend de vous (courses),
-    optionnelle si vous pouvez vous en passer ou la reporter.<br>
-    <strong>Revenus</strong> : fixe ou variable.
+For expenses only. Essential when you cannot do without it, optional when you could do without it or postpone it.: Pour les dépenses seulement. Essentiel si vous ne pouvez pas vous en passer, optionnel si vous pourriez vous en passer ou le reporter.

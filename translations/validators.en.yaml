@@ -5,4 +5,3 @@ rule.is_complete: A rule must have both operator and amount set or none.
 rule.already_exists: A rule with the same values of contains and sub category already exists.
 statements.too_many: You can import up to {{ limit }} files at once.
 account.closed_before_opened: The closing date cannot be before the opening date.
-sub_category.budget_level_is_logical: "An expense is fixed, essential or optional. A revenue is fixed or variable."

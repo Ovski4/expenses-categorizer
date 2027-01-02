@@ -7,7 +7,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
-use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SubCategoryRepository::class)]
 #[ORM\UniqueConstraint(name: 'sub_category_unique', columns: ['name_en', 'top_category_id'])]
@@ -29,12 +28,16 @@ class SubCategory
     protected ?TopCategory $topCategory = null;
 
     /**
-     * Set along with the top category, unless it was chosen before.
+     * Committed in advance, like a rent, or received every month. Variable otherwise.
      */
-    #[ORM\Column(type: 'string', length: 20, enumType: BudgetLevel::class)]
-    #[Assert\NotNull]
-    #[Assert\Expression('this.isBudgetLevelLogical()', message: 'sub_category.budget_level_is_logical')]
-    protected ?BudgetLevel $budgetLevel = null;
+    #[ORM\Column(type: 'boolean')]
+    protected bool $fixed = false;
+
+    /**
+     * Cannot be avoided, like groceries. Optional otherwise. Means nothing for a revenue.
+     */
+    #[ORM\Column(type: 'boolean')]
+    protected bool $essential = false;
 
     /**
      * @var Collection<int, Transaction>
@@ -71,32 +74,32 @@ class SubCategory
     public function setTopCategory(?TopCategory $topCategory): self
     {
         $this->topCategory = $topCategory;
-        $transactionType = $topCategory?->getTransactionType();
-
-        if (null !== $transactionType) {
-            $this->budgetLevel ??= BudgetLevel::getDefault($transactionType);
-        }
 
         return $this;
     }
 
-    public function getBudgetLevel(): ?BudgetLevel
+    public function isFixed(): bool
     {
-        return $this->budgetLevel;
+        return $this->fixed;
     }
 
-    public function setBudgetLevel(?BudgetLevel $budgetLevel): self
+    public function setFixed(bool $fixed): self
     {
-        $this->budgetLevel = $budgetLevel;
+        $this->fixed = $fixed;
 
         return $this;
     }
 
-    public function isBudgetLevelLogical(): bool
+    public function isEssential(): bool
     {
-        $transactionType = $this->topCategory?->getTransactionType();
+        return $this->essential;
+    }
 
-        return null === $this->budgetLevel || null === $transactionType || $this->budgetLevel->isAllowedFor($transactionType);
+    public function setEssential(bool $essential): self
+    {
+        $this->essential = $essential;
+
+        return $this;
     }
 
     /**

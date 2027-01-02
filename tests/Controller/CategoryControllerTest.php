@@ -2,12 +2,10 @@
 
 namespace App\Tests\Controller;
 
-use App\Entity\BudgetLevel;
 use App\Entity\SubCategory;
 use App\Entity\TopCategory;
 use App\Entity\TransactionType;
 use Doctrine\ORM\EntityManagerInterface;
-use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -98,16 +96,18 @@ class CategoryControllerTest extends WebTestCase
             'sub_category[nameEn]' => 'Climbing',
             'sub_category[nameFr]' => 'Climbing (fr)',
             'sub_category[topCategory]' => (string) $topCategory->getId(),
-            'sub_category[budgetLevel]' => 'essential',
+            'sub_category[fixed]' => '1',
+            'sub_category[essential]' => '0',
         ]);
         $this->assertResponseRedirects('/category/');
 
         $subCategory = $this->findSubCategory('Climbing');
         $this->assertNotNull($subCategory);
         $this->assertSame('Hobbies', $subCategory->getTopCategory()->getName());
-        $this->assertSame(BudgetLevel::Essential, $subCategory->getBudgetLevel());
+        $this->assertTrue($subCategory->isFixed());
+        $this->assertFalse($subCategory->isEssential());
         $this->client->followRedirect();
-        $this->assertSelectorTextSame('#categories .budget-level', 'Essential');
+        $this->assertSelectorTextSame('#categories .budget-type', 'Fixed · Optional');
 
         $this->client->request('GET', sprintf('/sub/category/%s/edit', $subCategory->getId()));
         $this->client->submitForm('Save', ['sub_category[nameEn]' => 'Bouldering']);
@@ -120,54 +120,33 @@ class CategoryControllerTest extends WebTestCase
         $this->assertNull($this->findSubCategory('Bouldering'));
     }
 
-    public function testTheBudgetLevelIsRequired(): void
+    public function testSubCategoriesAreVariableAndOptionalByDefault(): void
     {
-        $this->submitLevel($this->createTopCategory('Hobbies'), '');
+        $form = $this->client->request('GET', '/sub/category/new')->selectButton('Save')->form();
 
-        $this->assertStringContainsString('This value should not be null.', $this->client->getCrawler()->filter('form')->text());
+        $values = $form->getPhpValues();
+        $this->assertSame('0', $values['sub_category']['fixed']);
+        $this->assertSame('0', $values['sub_category']['essential']);
+
+        unset($values['sub_category']['fixed'], $values['sub_category']['essential']);
+        $values['sub_category'] = ['nameEn' => 'Climbing', 'nameFr' => 'Escalade', 'topCategory' => $this->createTopCategory('Hobbies')->getId()] + $values['sub_category'];
+        $this->client->request('POST', $form->getUri(), $values);
+
+        $this->assertResponseRedirects('/category/');
+        $this->assertFalse($this->findSubCategory('Climbing')->isFixed());
+        $this->assertFalse($this->findSubCategory('Climbing')->isEssential());
     }
 
-    #[TestWith([TransactionType::EXPENSES, 'fixed', true])]
-    #[TestWith([TransactionType::EXPENSES, 'optional', true])]
-    #[TestWith([TransactionType::EXPENSES, 'variable', false])]
-    #[TestWith([TransactionType::REVENUES, 'fixed', true])]
-    #[TestWith([TransactionType::REVENUES, 'variable', true])]
-    #[TestWith([TransactionType::REVENUES, 'essential', false])]
-    public function testExpensesAndRevenuesHaveTheirOwnLevels(string $transactionType, string $level, bool $isAllowed): void
+    public function testRevenuesAreNeitherEssentialNorOptional(): void
     {
-        $this->submitLevel($this->createTopCategory('Hobbies', $transactionType), $level);
-
-        if ($isAllowed) {
-            $this->assertResponseRedirects('/category/');
-        } else {
-            $this->assertSelectorTextContains('form', 'A revenue is fixed or variable.');
-        }
-    }
-
-    public function testLevelsStayLogicalWhenTheTransactionTypeChanges(): void
-    {
-        $topCategory = $this->createTopCategory('Hobbies');
-        $this->manager->persist((new SubCategory())->setName('Climbing')->setTopCategory($topCategory)->setBudgetLevel(BudgetLevel::Essential));
-        $this->manager->persist((new SubCategory())->setName('Club')->setTopCategory($topCategory)->setBudgetLevel(BudgetLevel::Fixed));
+        $topCategory = $this->createTopCategory('Work', TransactionType::REVENUES);
+        $this->manager->persist((new SubCategory())->setName('Wages')->setTopCategory($topCategory)->setFixed(true));
         $this->manager->flush();
         $this->manager->clear();
 
-        $this->client->request('GET', sprintf('/top/category/%s/edit', $topCategory->getId()));
-        $this->client->submitForm('Save', ['top_category[transactionType]' => TransactionType::REVENUES]);
+        $this->client->request('GET', '/category/');
 
-        $this->assertSame(BudgetLevel::Variable, $this->findSubCategory('Climbing')->getBudgetLevel());
-        $this->assertSame(BudgetLevel::Fixed, $this->findSubCategory('Club')->getBudgetLevel());
-    }
-
-    private function submitLevel(TopCategory $topCategory, string $level): void
-    {
-        $this->client->request('GET', '/sub/category/new');
-        $this->client->submitForm('Save', [
-            'sub_category[nameEn]' => 'Climbing',
-            'sub_category[nameFr]' => 'Escalade',
-            'sub_category[topCategory]' => (string) $topCategory->getId(),
-            'sub_category[budgetLevel]' => $level,
-        ]);
+        $this->assertSelectorTextSame('#categories .budget-type', 'Fixed');
     }
 
     public function testATopCategoryInUseCannotBeDeleted(): void
