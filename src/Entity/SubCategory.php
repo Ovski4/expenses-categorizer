@@ -28,13 +28,13 @@ class SubCategory
     protected ?TopCategory $topCategory = null;
 
     /**
-     * Committed in advance, like a rent, or received every month. Variable otherwise.
+     * A contract or the law commits to pay it, even if the amount changes, or it is received regularly. Variable otherwise.
      */
     #[ORM\Column(type: 'boolean')]
     protected bool $fixed = false;
 
     /**
-     * Cannot be avoided, like groceries. Optional otherwise. Means nothing for a revenue.
+     * Meets a basic need, maintains the current situation or is required by law. Optional otherwise. Means nothing for a revenue.
      */
     #[ORM\Column(type: 'boolean')]
     protected bool $essential = false;

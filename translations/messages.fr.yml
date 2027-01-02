@@ -338,8 +338,8 @@ Always do this for this label?: Toujours faire ainsi pour ce libellé ?
 Fixed or variable: Fixe ou variable
 Fixed: Fixe
 Variable: Variable
-"Fixed when committed in advance: rent, subscriptions, salary. Variable when the amount depends on the month: groceries, outings.": "Fixe si c'est engagé d'avance : loyer, abonnements, salaire. Variable si le montant dépend du mois : courses, sorties."
+"Fixed when a contract or the law commits you to pay, even if the amount changes: rent, power, subscriptions, taxes. Variable when you decide each time: groceries, outings. A revenue is fixed when it comes in regularly, like a salary.": "Fixe si un contrat ou la loi vous engage à payer, même si le montant change : loyer, électricité, abonnements, impôts. Variable si vous décidez à chaque achat : courses, sorties. Un revenu est fixe s'il tombe régulièrement, comme un salaire."
 Essential or optional: Essentiel ou optionnel
 Essential: Essentiel
 Optional: Optionnel
-For expenses only. Essential when you cannot do without it, optional when you could do without it or postpone it.: Pour les dépenses seulement. Essentiel si vous ne pouvez pas vous en passer, optionnel si vous pourriez vous en passer ou le reporter.
+"For expenses only. Essential for a basic need, to keep your home, car or schooling, or when the law requires it. Optional when you could do without it or postpone it.": "Pour les dépenses seulement. Essentiel pour un besoin de base, pour garder votre logement, votre voiture ou votre scolarité, ou si la loi l'impose. Optionnel si vous pourriez vous en passer ou le reporter."

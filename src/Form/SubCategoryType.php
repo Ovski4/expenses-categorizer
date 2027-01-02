@@ -41,13 +41,13 @@ class SubCategoryType extends AbstractType
                 'label' => 'Fixed or variable',
                 'choices' => ['Fixed' => true, 'Variable' => false],
                 'empty_data' => '0',
-                'help' => 'Fixed when committed in advance: rent, subscriptions, salary. Variable when the amount depends on the month: groceries, outings.',
+                'help' => 'Fixed when a contract or the law commits you to pay, even if the amount changes: rent, power, subscriptions, taxes. Variable when you decide each time: groceries, outings. A revenue is fixed when it comes in regularly, like a salary.',
             ])
             ->add('essential', ChoiceType::class, [
                 'label' => 'Essential or optional',
                 'choices' => ['Essential' => true, 'Optional' => false],
                 'empty_data' => '0',
-                'help' => 'For expenses only. Essential when you cannot do without it, optional when you could do without it or postpone it.',
+                'help' => 'For expenses only. Essential for a basic need, to keep your home, car or schooling, or when the law requires it. Optional when you could do without it or postpone it.',
             ])
         ;
     }
