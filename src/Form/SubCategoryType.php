@@ -40,14 +40,12 @@ class SubCategoryType extends AbstractType
             ->add('fixed', ChoiceType::class, [
                 'label' => 'Fixed or variable',
                 'choices' => ['Fixed' => true, 'Variable' => false],
-                'expanded' => true,
                 'empty_data' => '0',
                 'help' => 'Fixed when committed in advance: rent, subscriptions, salary. Variable when the amount depends on the month: groceries, outings.',
             ])
             ->add('essential', ChoiceType::class, [
                 'label' => 'Essential or optional',
                 'choices' => ['Essential' => true, 'Optional' => false],
-                'expanded' => true,
                 'empty_data' => '0',
                 'help' => 'For expenses only. Essential when you cannot do without it, optional when you could do without it or postpone it.',
             ])
