@@ -1,4 +1,9 @@
-on: [push]
+on:
+  push:
+    # On tags, build-docker-tags.yml calls this workflow
+    branches:
+      - '**'
+  workflow_call:
 
 jobs:
   run-linters:

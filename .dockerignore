@@ -2,3 +2,10 @@
 docker-compose.yml
 README.md
 docs/
+.git
+.github
+.env.local
+.env.local.php
+.env.*.local
+var/
+vendor/

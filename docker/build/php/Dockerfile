@@ -25,9 +25,12 @@ RUN printf 'post_max_size=50M\nmax_file_uploads=50\n' > /usr/local/etc/php/conf.
 COPY ./docker/build/php/install-composer.sh /tmp/install-composer.sh
 RUN bash /tmp/install-composer.sh
 
+# docker-compose.yml overrides it for the development
+ENV APP_ENV=prod
+
 # install dependencies
 COPY . /var/www/html
-RUN COMPOSER_ALLOW_SUPERUSER=1 composer install
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction
 
 RUN useradd --create-home --uid 1000 --shell /bin/bash web
 RUN chown web:web -R /var/www/html

@@ -49,3 +49,11 @@ Create a class extending [AbstractFileParser](../src/Services/FileParser/Abstrac
 Add its logo as `public/images/logo-<name>.svg`.
 
 [NbcCsvCheckingOrSavingsAccountParser](../src/Services/FileParser/NbcCsvCheckingOrSavingsAccountParser.php) is an example for a CSV file. PDF statements are read by a separate service, [account-statement-parsers](https://github.com/Ovski4/account-statement-parsers).
+
+## Release
+
+```bash
+git tag v1.2.3 && git push origin v1.2.3
+```
+
+The tag must be on master. Once the tests and the linters pass, the images are pushed to Docker Hub and the deployment pipeline is triggered on GitLab. It needs the secrets `GITLAB_TRIGGER_TOKEN` and `GITLAB_PROJECT_ID` in the `ci` environment.
