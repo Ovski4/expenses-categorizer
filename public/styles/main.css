@@ -1100,6 +1100,46 @@ label.flag-fr:after {
     color: var(--ink-muted);
 }
 
+.budget-table {
+    width: 100%;
+    margin-bottom: 1rem;
+    table-layout: fixed;
+}
+
+.budget-table th,
+.budget-table td {
+    padding: .75rem .5rem;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    vertical-align: top;
+}
+
+.budget-table th {
+    font-weight: 600;
+}
+
+.budget-table th[scope=row] {
+    text-align: left;
+}
+
+.budget-table tbody td,
+.budget-table tfoot td {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.budget-table small {
+    display: block;
+    color: var(--ink-muted);
+    font-size: .8125rem;
+}
+
+.budget-table tfoot th,
+.budget-table .budget-total {
+    background-color: #f1f3f5;
+}
+
 #main .spending-table {
     margin: 0;
     border: 0;

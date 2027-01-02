@@ -1,0 +1,76 @@
+{% extends 'graph/layout.html.twig' %}
+
+{% block period %}
+    {{ include('graph/_period.html.twig', {
+        'label': from == to ? to|localized_date('MMM y') : from|localized_date('MMM y') ~ ' - ' ~ to|localized_date('MMM y'),
+        'previous': previous ? {'month': previous|date('Y-m')},
+        'next': next ? {'month': next|date('Y-m')},
+    }) }}
+{% endblock %}
+
+{% block graphs %}
+    {% set after = to|date_modify('+1 month')|date('Y-m') %}
+
+    {% if report.spent|sum == 0 %}
+        <p>{% trans %}No expenses in this period{% endtrans %}</p>
+    {% else %}
+        {% set received = report.averageBefore(after, report.received) %}
+        {% set hints = {
+            'fixed': {'essential': 'To renegotiate', 'optional': 'To cancel'},
+            'variable': {'essential': 'To keep an eye on', 'optional': 'To reduce'},
+        } %}
+        {% set totals = {'essential': 0, 'optional': 0} %}
+        <section>
+            <h2>{% trans %}Average spending per month{% endtrans %}</h2>
+            <table class="budget-table">
+                <thead>
+                    <tr>
+                        <td></td>
+                        <th scope="col">{% trans %}Essential{% endtrans %}</th>
+                        <th scope="col">{% trans %}Optional{% endtrans %}</th>
+                        <th scope="col">{% trans %}Total{% endtrans %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row, label in {'fixed': 'Fixed', 'variable': 'Variable'} %}
+                        {% set row_total = 0 %}
+                        <tr>
+                            <th scope="row">{{ label|trans }}</th>
+                            {% for column, by_month in report.budget[row] %}
+                                {% set average = report.averageBefore(after, by_month) %}
+                                {% set row_total = row_total + average %}
+                                {% set totals = totals|merge({(column): totals[column] + average}) %}
+                                <td>{{ average|rounded_money(selection.currency) }}<small>{{ hints[row][column]|trans }}</small></td>
+                            {% endfor %}
+                            {{ _self.total(row_total, received, selection.currency) }}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">{% trans %}Total{% endtrans %}</th>
+                        {% for total in totals|merge([totals|sum]) %}
+                            {{ _self.total(total, received, selection.currency) }}
+                        {% endfor %}
+                    </tr>
+                </tfoot>
+            </table>
+            <p class="graph-detail">
+                {{ 'whole_months'|trans({'%count%': report.activeMonthsBefore(after)|length}) }}
+                {% set uncategorized = report.categories[constant('App\\Dto\\SpendingReport::UNCATEGORIZED')] ?? [] %}
+                {% if uncategorized is not empty %}
+                    {{ 'Without %amount% a month to categorize.'|trans({'%amount%': report.averageBefore(after, uncategorized)|rounded_money(selection.currency)}) }}
+                {% endif %}
+                <br>
+                <a href="{{ path('category_index') }}">{% trans %}Choose what is fixed or essential in the categories{% endtrans %}</a>
+            </p>
+        </section>
+    {% endif %}
+{% endblock %}
+
+{% macro total(amount, received, currency) %}
+    <td class="budget-total">
+        {{- amount|rounded_money(currency) -}}
+        {% if received > 0 %}<small>{{ '%percent% % of revenues'|trans({'%percent%': (amount / received * 100)|round}) }}</small>{% endif -%}
+    </td>
+{% endmacro %}

@@ -161,7 +161,7 @@ class TransactionRepository extends ServiceEntityRepository
      *
      * @param Account[] $accounts
      *
-     * @return array<array{day: string, topCategoryId: ?string, subCategoryName: ?string, spent: float, received: float}>
+     * @return array<array{day: string, topCategoryId: ?string, subCategoryName: ?string, fixed: ?bool, essential: ?bool, spent: float, received: float}>
      */
     public function sumByDayAndCategory(array $accounts, \DateTimeInterface $from, \DateTimeInterface $to): array
     {
@@ -169,10 +169,10 @@ class TransactionRepository extends ServiceEntityRepository
 
         return $this->createSpendingQueryBuilder($accounts, $from, $to)
             ->select('SUBSTRING(t.createdAt, 1, 10) AS day')
-            ->addSelect('topCategory.id AS topCategoryId', $subCategoryName.' AS subCategoryName')
+            ->addSelect('topCategory.id AS topCategoryId', $subCategoryName.' AS subCategoryName', 'subCategory.fixed', 'subCategory.essential')
             ->addSelect('SUM(CASE WHEN t.amount < 0 THEN -t.amount ELSE 0 END) AS spent')
             ->addSelect('SUM(CASE WHEN t.amount > 0 THEN t.amount ELSE 0 END) AS received')
-            ->groupBy('day', 'topCategory.id', $subCategoryName)
+            ->groupBy('day', 'topCategory.id', $subCategoryName, 'subCategory.fixed', 'subCategory.essential')
             ->getQuery()
             ->getArrayResult()
         ;

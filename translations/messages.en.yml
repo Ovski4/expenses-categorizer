@@ -77,3 +77,4 @@ rule_matches: "{0}Matches no transaction yet|{1}Matches 1 transaction|]1,Inf[ Ma
 rule_manual_matches: "{1}1 that you categorized yourself.|]1,Inf[ %count% that you categorized yourself."
 more_transactions: "{1}and 1 more|]1,Inf[ and %count% more"
 Always do this for this label?: Always do this for this label?
+whole_months: "{0,1}Over one month.|]1,Inf[ Averages over %count% months, without the current one."

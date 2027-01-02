@@ -30,6 +30,11 @@ class SpendingReport
     public array $subCategories = [];
 
     /**
+     * @var array<'fixed'|'variable', array<'essential'|'optional', array<string, float>>> amounts spent by month, without what is not categorized
+     */
+    public array $budget;
+
+    /**
      * @var array<string, array<int, float>> amounts spent by day of the month, indexed by month
      */
     private array $days = [];
@@ -39,7 +44,8 @@ class SpendingReport
      */
     public function __construct(array $months)
     {
-        $this->spent = $this->received = array_fill_keys($months, 0.0);
+        $this->spent = $this->received = $noMonths = array_fill_keys($months, 0.0);
+        $this->budget = array_fill_keys(['fixed', 'variable'], ['essential' => $noMonths, 'optional' => $noMonths]);
     }
 
     public function add(\DateTimeImmutable $date, ?string $topCategoryId, ?string $subCategoryName, float $spent, float $received): void
@@ -61,6 +67,11 @@ class SpendingReport
         $this->categories[$id][$month] += $spent;
         $this->subCategories[$id][(string) $subCategoryName][$month] += $spent;
         $this->days[$month][$day] = ($this->days[$month][$day] ?? 0.0) + $spent;
+    }
+
+    public function addToBudget(\DateTimeImmutable $date, bool $fixed, bool $essential, float $spent): void
+    {
+        $this->budget[$fixed ? 'fixed' : 'variable'][$essential ? 'essential' : 'optional'][$date->format('Y-m')] += $spent;
     }
 
     /**

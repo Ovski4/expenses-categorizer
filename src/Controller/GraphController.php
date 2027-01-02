@@ -123,6 +123,35 @@ class GraphController extends AbstractController
         ]);
     }
 
+    /**
+     * Twelve whole months, so that yearly expenses count once.
+     */
+    #[Route('/budget', name: 'graph_budget')]
+    public function budget(Request $request): Response
+    {
+        $selection = $this->accountSelector->selectForSpending($request);
+        $range = $this->getMonthRange($selection);
+
+        if (null === $range) {
+            return $this->renderEmpty($selection);
+        }
+
+        [$first, $last] = $range;
+        // The current month is not over, but may be all there is
+        $last = max($first, min($last, new \DateTimeImmutable('first day of last month midnight')));
+        $to = $this->readMonth($request, $first, $last);
+        $from = max($first, $to->modify('-11 months'));
+
+        return $this->render('graph/budget.html.twig', [
+            'selection' => $selection,
+            'report' => $this->spendingReporter->report($selection->selected, $from, $to),
+            'from' => $from,
+            'to' => $to,
+            'previous' => $from > $first ? $from->modify('-1 month') : null,
+            'next' => $to < $last ? min($last, $to->modify('+12 months')) : null,
+        ]);
+    }
+
     #[Route('/assets', name: 'graph_assets')]
     public function assets(Request $request, AssetsReporter $assetsReporter, AccountRepository $accountRepository): Response
     {
